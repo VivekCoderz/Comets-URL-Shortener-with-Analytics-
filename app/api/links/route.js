@@ -123,12 +123,9 @@ export async function POST(request) {
     createdVia: user ? "dashboard" : "guest",
     expiresAt: expiresAt ?? null,
     maxClicks: maxClicks ?? null,
-<<<<<<< HEAD
     ...(passwordHash ? { passwordHash } : {}),
-=======
     safetyStatus,
     safetyCheckedAt: safetyStatus === "unchecked" ? null : new Date(),
->>>>>>> origin/imran/cmt-52-safe-browsing
   };
 
   // getCurrentUser() only connects when there is a cookie, so connect for guests too.
