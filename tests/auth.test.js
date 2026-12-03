@@ -37,10 +37,13 @@ const LOGIN_ROUTE = "app/api/auth/login/route.js";
 // Vivek's routes (CMT-7) may not be merged yet. Until they are, these tests are skipped.
 const routesReady = existsSync(SIGNUP_ROUTE) && existsSync(LOGIN_ROUTE);
 
+// Each request comes from its own made-up IP (TEST-NET-2), so the login and
+// sign-up limit (10 tries per IP in 15 minutes, CMT-67) never blocks these tests.
+let ipCounter = 0;
 function jsonRequest(path, body) {
   return new Request(`http://localhost:3000${path}`, {
     method: "POST",
-    headers: { "content-type": "application/json", "x-forwarded-for": "127.0.0.1" },
+    headers: { "content-type": "application/json", "x-forwarded-for": `198.51.100.${(++ipCounter % 250) + 1}` },
     body: JSON.stringify(body),
   });
 }
