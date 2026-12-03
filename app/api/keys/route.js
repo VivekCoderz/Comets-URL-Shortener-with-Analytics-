@@ -1,6 +1,7 @@
 import { createApiKeySchema, generateApiKey, hashApiKey, KEY_PREFIX_LENGTH, MAX_ACTIVE_KEYS, publicApiKey } from "@/lib/apiKey";
 import { getCurrentUser } from "@/lib/auth";
 import { apiError, readJson } from "@/lib/errors";
+import { planFor } from "@/lib/plans";
 import { firstIssue } from "@/lib/validators";
 import { ApiKeyModel } from "@/models/ApiKey";
 
@@ -19,12 +20,14 @@ export async function POST(request) {
   if (!parsed.success) return apiError("VALIDATION_ERROR", firstIssue(parsed.error), 400);
   const { name, scopes } = parsed.data;
 
-  // Max 5 working keys. Revoked keys don't count, so revoking one frees a slot.
+  // Max 5 working keys on Free (more on Pro). Revoked keys don't count, so revoking one frees a slot.
+  const plan = planFor(user);
+  const maxKeys = Math.max(MAX_ACTIVE_KEYS, plan.apiKeys);
   const active = await ApiKeyModel.countDocuments({ userId: user._id, revokedAt: null });
-  if (active >= MAX_ACTIVE_KEYS) {
+  if (active >= maxKeys) {
     return apiError(
       "KEY_LIMIT_REACHED",
-      `You can have at most ${MAX_ACTIVE_KEYS} active API keys. Revoke one to create a new key.`,
+      `You can have at most ${maxKeys} active API keys. Revoke one to create a new key.`,
       409,
     );
   }
@@ -36,6 +39,7 @@ export async function POST(request) {
     scopes,
     keyPrefix: key.slice(0, KEY_PREFIX_LENGTH),
     keyHash: hashApiKey(key), // only the hash is saved, never `key` itself
+    rateLimitPerMin: plan.apiPerMinute,
   });
 
   return Response.json({ key, apiKey: publicApiKey(doc) }, { status: 201 });

@@ -3,6 +3,7 @@ import { flushClicks } from "@/lib/clicks";
 import { enrichClick } from "@/lib/enrich";
 import { getEnv } from "@/lib/env";
 import { apiError } from "@/lib/errors";
+import { recheckLinks } from "@/lib/safetyRecheck";
 
 // POST /api/cron/flush-clicks  (board task CMT-23, PRD section 4.2)
 //
@@ -49,6 +50,14 @@ export async function POST(request) {
   }
 
   const result = await flushClicks({ enrich });
+
+  // Same scheduler, second job: re-check unchecked and old links with Safe
+  // Browsing (PRD FR-13). A failure here must not hide the flush result.
+  try {
+    result.safety = await recheckLinks();
+  } catch (error) {
+    console.warn(`[safety] re-check failed: ${error?.message ?? error}`);
+  }
 
   // One log line per run, so failures and batch sizes show up in Vercel logs (PRD section 6).
   console.info(`[flush-clicks] ${JSON.stringify(result)}`);

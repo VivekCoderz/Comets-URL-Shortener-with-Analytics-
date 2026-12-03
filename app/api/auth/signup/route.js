@@ -1,12 +1,18 @@
 import { connectDB } from "@/lib/db";
 import { createToken, hashPassword, publicUser, setAuthCookie } from "@/lib/auth";
 import { apiError, readJson } from "@/lib/errors";
+import { loginLimitResponse, checkLoginLimit, clientIp } from "@/lib/rateLimit";
 import { firstIssue, signupSchema } from "@/lib/validators";
 import { UserModel } from "@/models/User";
 
 // POST /api/auth/signup  { email, password, name? }  →  201 { user }
 // Creates the account and logs the user in (sets the cookie).
 export async function POST(request) {
+  // Brute-force protection (PRD FR-11, CMT-67): checked first, before the body
+  // is even read, so a blocked IP costs us one Redis call and nothing else.
+  const limit = await checkLoginLimit(clientIp(request));
+  if (!limit.ok) return loginLimitResponse(limit, apiError);
+
   const parsed = signupSchema.safeParse(await readJson(request));
   if (!parsed.success) return apiError("VALIDATION_ERROR", firstIssue(parsed.error), 400);
   const { email, password, name } = parsed.data;

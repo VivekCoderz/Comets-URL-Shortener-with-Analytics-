@@ -1,0 +1,90 @@
+# CI: lint, the full Vitest suite against real MongoDB + Redis, and a
+# production build, on every push and on every PR into develop or main.
+# No real secrets are used: the values below are throwaway test values.
+name: CI
+
+on:
+  push:
+    branches: [develop, main]
+  pull_request:
+    branches: [develop, main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  MONGODB_URI: mongodb://127.0.0.1:27017/comets-ci
+  # Upstash speaks REST, so Redis sits behind serverless-redis-http (SRH),
+  # the local Upstash-compatible proxy Upstash recommends for testing.
+  UPSTASH_REDIS_REST_URL: http://127.0.0.1:8079
+  UPSTASH_REDIS_REST_TOKEN: ci-token
+  NEXT_PUBLIC_BASE_URL: http://localhost:3000
+  JWT_SECRET: ci-jwt-secret-that-is-at-least-32-characters-long
+  CRON_SECRET: ci-cron-secret-at-least-32-characters-long
+  VISITOR_HASH_SALT: ci-visitor-salt-at-least-32-characters
+  NEXT_TELEMETRY_DISABLED: 1
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    services:
+      mongo:
+        image: mongo:8
+        ports: ["27017:27017"]
+        options: >-
+          --health-cmd "mongosh --quiet --eval 'db.runCommand({ ping: 1 })'"
+          --health-interval 5s --health-timeout 5s --health-retries 20
+      redis:
+        image: redis:7-alpine
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s --health-timeout 5s --health-retries 20
+      srh:
+        image: hiett/serverless-redis-http:latest
+        ports: ["8079:80"]
+        env:
+          SRH_MODE: env
+          SRH_TOKEN: ci-token
+          SRH_CONNECTION_STRING: redis://redis:6379
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Wait for the Redis REST proxy
+        run: |
+          for i in $(seq 1 45); do
+            curl -sf -H "Authorization: Bearer ci-token" -H "Content-Type: application/json" -d '["PING"]' "$UPSTASH_REDIS_REST_URL" && exit 0
+            sleep 2
+          done
+          echo "SRH did not start. Last answer:"
+          curl -sv -H "Authorization: Bearer ci-token" -H "Content-Type: application/json" -d '["PING"]' "$UPSTASH_REDIS_REST_URL" || true
+          docker ps -a
+          docker logs --tail 40 $(docker ps -aqf ancestor=hiett/serverless-redis-http:latest) 2>&1 || true
+          exit 1
+
+      - name: Tests
+        run: npm test
+
+      - name: Seed + stats check (T15)
+        run: |
+          node scripts/seed.js
+          node scripts/verifyStats.js
+
+      - name: Build
+        run: npm run build

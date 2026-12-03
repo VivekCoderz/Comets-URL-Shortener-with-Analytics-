@@ -210,7 +210,7 @@ describe("Redis cache", () => {
     expect(cached.hasPassword).toBe(true);
     expect(cached).not.toHaveProperty("passwordHash");
     expect(Object.keys(cached).sort()).toEqual(
-      ["active", "expiresAt", "hasPassword", "id", "maxClicks", "url", "userId"].sort(),
+      ["active", "expiresAt", "hasPassword", "id", "maxClicks", "unsafe", "url", "userId"].sort(),
     );
   });
 });

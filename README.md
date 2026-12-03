@@ -3,16 +3,72 @@
 Short, readable links with custom QR codes, one-click sharing and click analytics.
 Built by **Team Comets** (Elite Batch, Project 1): Vivek, Imran Nazir, Aayush Jha, Tripti Mittal.
 
+![CI](https://github.com/VivekCoderz/Comets-URL-Shortener-with-Analytics-/actions/workflows/ci.yml/badge.svg)
+
+## Features
+
+- **Short links**: random 7-character codes or custom aliases (case-insensitive, reserved words blocked), guest links without an account, duplicate detection.
+- **Link rules**: expiry date, click limit (exact under concurrency, Redis `INCR`), password protection with brute-force lockout, enable/disable, soft delete.
+- **Fast redirects**: Redis cache in front of MongoDB, 302 so every visit counts, click events queued in Redis and written to MongoDB in batches by a cron flush (the redirect never waits for the database).
+- **Analytics**: total, unique (salted visitor hash, the raw IP is never stored) and QR clicks; bots and refreshes filtered out; daily chart in Indian time; country, city, device, browser, OS and referrer breakdowns; account-wide overview dashboard; CSV export (Pro).
+- **Custom QR codes**: colours, dot style and an uploaded logo, PNG download.
+- **Public REST API** (`/api/v1`): scoped API keys (stored as SHA-256 hashes), per-key rate limits with `X-RateLimit-*` headers, **OpenAPI 3.1 spec** at `/api/v1/openapi.json` and **interactive docs with a live "Try it" console** at `/docs`.
+- **Safety**: Google Safe Browsing check on create and a weekly re-check by the cron job, other shorteners blocked, SSRF guard (no private/local/IP-literal or credential URLs), login rate limit, strict security headers + CSP.
+- **Plans**: Free and Pro (`/pricing`, test-mode switch) with plan-based link quota, key count and API rate limits.
+
+## Architecture
+
+```mermaid
+flowchart LR
+  V[Visitor] -->|GET /code| R[Redirect route]
+  R -->|cache hit| RC[(Upstash Redis<br/>link cache)]
+  R -->|cache miss| M[(MongoDB Atlas)]
+  R -->|INCR click limit| RC
+  R -->|after(): push event| Q[(Redis click queue)]
+  R -->|302| D[Destination]
+  C[Scheduler<br/>cron-job.org / QStash] -->|POST /api/cron/flush-clicks| F[Flush]
+  F -->|pop batch| Q
+  F -->|insert clicks + $inc DailyStat| M
+  F -->|weekly Safe Browsing re-check| G[Google Safe Browsing]
+  U[Dashboard user] -->|JWT cookie| API[Route handlers /api]
+  A[Other apps] -->|Bearer sk_ key| V1[/api/v1/]
+  API --> M
+  V1 --> M
+```
+
+Why this shape: the redirect is the hot path, so it only touches Redis; MongoDB writes happen in batches off the request path, and dashboards read pre-aggregated `DailyStat` documents instead of scanning raw clicks.
+
 ## Tech stack
 
 | Part | Tool |
 |---|---|
-| Frontend + backend | Next.js 16 (App Router), JavaScript |
+| Frontend + backend | Next.js 16 (App Router, Cache Components, React Compiler), React 19, JavaScript |
 | Styling | Tailwind CSS 4 |
-| Database | MongoDB Atlas (free tier) with Mongoose |
+| Database | MongoDB Atlas (free tier) with Mongoose; TTL index on raw clicks (180 days) |
 | Cache, queues, rate limits | Upstash Redis (free tier) |
-| Validation | Zod |
-| Hosting | Vercel |
+| Validation | Zod 4 (every input, on the server) |
+| Auth | JWT (jose, HS256) in an httpOnly cookie, bcrypt password hashes |
+| Charts | Recharts |
+| QR codes / images | qrcode, sharp |
+| Tests | Vitest (330+ tests against real MongoDB + Redis) |
+| CI | GitHub Actions: lint, tests, seed + stats check, production build |
+| Hosting | Vercel; a scheduler (cron-job.org or Upstash QStash) calls the click flush every minute |
+
+## Security
+
+| Threat | What we do |
+|---|---|
+| Stolen passwords | bcrypt hashes; login/signup limited to 10 tries per 15 minutes per IP |
+| Session theft | JWT in an `httpOnly`, `SameSite=Lax`, `Secure` (in production) cookie |
+| Probing other users' links | Someone else's link always answers **404**, never 403 |
+| Password-protected links | Password only in the POST body; 5 wrong tries lock the IP for 10 minutes |
+| Phishing/malware links | Google Safe Browsing on create + weekly re-check; unsafe links go to a warning page |
+| SSRF / abuse via destinations | `localhost`, private and link-local IPs, single-label hosts, `user:pass@` URLs, our own domain and other shorteners are refused |
+| API key leaks | Keys shown once, stored only as SHA-256; scopes; per-key rate limit; revocable |
+| Clickjacking, XSS, sniffing | CSP, `X-Frame-Options: DENY`, `nosniff`, HSTS, strict `Referrer-Policy`, `Permissions-Policy` |
+| CSV/formula injection in exports | Cells starting with `= + - @` are prefixed with `'` |
+| Privacy | The raw IP is never stored: only SHA-256(IP + UA + secret salt + day); raw clicks expire after 180 days |
+| Race conditions | Click limit, daily link quota and rate limits all use atomic Redis `INCR` |
 
 ## Run it on your laptop
 
@@ -27,6 +83,10 @@ npm install
 ```
 
 ### 2. Get the database values
+
+**Quickest: Docker.** `docker compose up -d` starts MongoDB, Redis and an Upstash-compatible REST proxy on your laptop. Use the values written at the top of `docker-compose.yml` in `.env.local` and skip to step 4.
+
+**Or use the free cloud services:**
 
 The app needs a MongoDB database and a Redis database. If a teammate has already set them up, ask them for the values privately (never in a public chat or in Git). Otherwise create your own free accounts:
 
@@ -61,6 +121,10 @@ Open `.env.local` and replace each placeholder with your real value:
 | `UPSTASH_REDIS_REST_URL` | Upstash → REST API |
 | `UPSTASH_REDIS_REST_TOKEN` | Upstash → REST API |
 | `NEXT_PUBLIC_BASE_URL` | `http://localhost:3000` on your laptop |
+| `JWT_SECRET` | Any random string, at least 32 characters (signs the login cookie) |
+| `VISITOR_HASH_SALT` | Any random string, at least 32 characters (click analytics visitor hash) |
+| `CRON_SECRET` | Optional locally; at least 16 characters. The scheduler sends it to `POST /api/cron/flush-clicks` |
+| `GOOGLE_SAFE_BROWSING_API_KEY` | Optional. Without it links are saved as `unchecked` |
 
 > **`.env.example` vs `.env.local`:** `.env.example` is committed to Git and only shows *which* variables are needed, with fake values. `.env.local` holds your *real* secrets, is read by Next.js when the app starts, and is ignored by Git so it is never pushed to GitHub.
 
@@ -76,6 +140,8 @@ Open http://localhost:3000, then http://localhost:3000/api/health. You should se
 { "status": "ok", "mongodb": { "ok": true, ... }, "redis": { "ok": true, ... } }
 ```
 
+Want data in the charts straight away? `npm run seed` creates a demo account (`demo@comets.local` / `demo-password-123`) with 5 links and 30 days of clicks. It only runs against a local database.
+
 If a part says `"ok": false`, its `error` field tells you what is wrong (usually a wrong value in `.env.local` or your IP not allowed in Atlas).
 
 ## Scripts
@@ -87,26 +153,35 @@ If a part says `"ok": false`, its `error` field tells you what is wrong (usually
 | `npm run start` | Run the production build |
 | `npm run lint` | ESLint |
 | `npm test` | Run the Vitest tests in `tests/` (uses the database in `.env.local`) |
+| `npm run seed` | Demo account + links + 30 days of clicks (local database only) |
+| `npm run verify:stats` | Test T15: checks every DailyStat number against the raw clicks (read-only) |
 | `npm run try:maxclicks` | Click-limit test against the running app (see below) |
+| `npm run try:limit` | Daily link limit test against the running app (see below) |
+
+CI (`.github/workflows/ci.yml`) runs lint, all tests, the seed + stats check and a production build on every pull request, with MongoDB and Redis as service containers.
 
 ## Folder structure
 
 ```
-app/                 pages and route handlers (backend)
-  api/health/        GET /api/health – checks MongoDB and Redis
-  page.jsx           home page
-lib/
-  env.js             reads and checks environment variables (Zod)
-  db.js              cached MongoDB connection – call connectDB()
-  redis.js           Upstash Redis client – call getRedis()
+app/
+  [code]/route.js    the redirect (hot path: Redis only)
+  api/               route handlers (auth, links, analytics, keys, billing, cron, v1)
+  dashboard/         overview, links, link details, API keys, billing
+  docs/ pricing/     public API docs with "Try it" console, plans
+  p/[code]/          password form; expired/, unsafe/, link-not-found/
+components/          React components (charts, forms, QR designer, nav)
+lib/                 business logic, one file per topic, e.g.
+  env.js db.js redis.js        config and connections
+  linkService.js               create/list links (dashboard and API share it)
+  clicks.js stats.js           click queue, flush and DailyStat rollup
+  rateLimit.js apiKey.js       Redis limits, API key auth + scopes
+  urlRules.js safeBrowsing.js  destination checks (SSRF, shorteners, Google)
+  openapi.js plans.js csv.js   API spec, Free/Pro plans, CSV export
 models/              Mongoose models (see models/README.md)
-  Click.js           one document per click (TTL 180 days)
-  ApiKey.js          API keys, stored only as a SHA-256 hash
-  DailyStat.js       daily totals per link, read by the dashboards
+scripts/             seed, stats check and load-style tests (plain Node)
+tests/               Vitest tests (real MongoDB + Redis)
 AGENTS.md            rules for AI coding tools used on this repo
 ```
-
-More folders (`components/`, `scripts/`, `tests/`) are added on the day they are first needed.
 
 ## API
 
@@ -140,8 +215,10 @@ This is the contract every member builds against (PRD v1.6, section 9). Change i
 | POST | `/api/v1/links` | API key | Create link (scope `links:write`); same daily limit | 12 |
 | GET | `/api/v1/links` | API key | List links (scope `links:read`) | 12 |
 | GET | `/api/v1/links/:code/analytics` | API key | Analytics (scope `analytics:read`) | 12 |
-
-Pro plan and payment endpoints will be added once FR-15 is decided.
+| GET | `/api/v1/links/:code` | API key | One link (scope `links:read`) | added |
+| GET | `/api/v1/openapi.json` | — | OpenAPI 3.1 spec of `/api/v1` | added |
+| GET | `/api/links/:id/analytics/export` | JWT (Pro) | `?range=7|30|90` → CSV download | added |
+| POST | `/api/billing/plan` | JWT | `{ plan: "free" | "pro" }`, test mode (no payment yet) | added |
 
 ### Status codes
 
@@ -151,12 +228,109 @@ Pro plan and payment endpoints will be added once FR-15 is decided.
 | 302 | Redirect to the long URL |
 | 400 | Validation error (`INVALID_URL`, `INVALID_ALIAS`, `RESERVED_ALIAS`, `INVALID_QR_IMAGE`) |
 | 401 | Missing or invalid JWT or API key |
-| 403 | Not the owner, or API key missing a scope |
+| 403 | API key missing a scope, or a Pro-only feature on Free (`PLAN_REQUIRED`). Someone else's link is a 404, not 403 |
 | 404 | Link or code not found (also deleted links) |
 | 409 | Email or alias already taken |
 | 410 | Link expired (date or clicks), for API clients |
 | 422 | URL flagged as unsafe |
 | 429 | Rate limit or daily link limit reached |
+
+## Public API: curl examples (CMT-46, PRD FR-12)
+
+Other apps can create links and read analytics with an **API key**.
+
+> Interactive version: open **`/docs`** in the running app. It lists every endpoint from the OpenAPI spec and has a **Try it** console that sends real requests with your key (the key stays in the browser tab). Import `/api/v1/openapi.json` into Postman or Insomnia to get a ready-made collection.
+
+### 1. Get a key
+
+1. Log in and open **Dashboard → API keys** (`/dashboard/api-keys`).
+2. Give the key a name and pick what it may do:
+
+   | Scope | Allows |
+   |---|---|
+   | `links:read` | `GET /api/v1/links` |
+   | `links:write` | `POST /api/v1/links` |
+   | `analytics:read` | `GET /api/v1/links/:code/analytics` |
+
+3. Click **Create key** and copy it straight away. The full key
+   (`sk_` + 32 characters) is shown **only once**. After that the page shows
+   only its first 8 characters (`sk_Xq3vA…`), because we store just a hash.
+   Lost it? Revoke it and create a new one. You can have up to 5 active keys.
+
+Send the key in every request as `Authorization: Bearer sk_…`. In the examples,
+set these first (Git Bash, macOS or Linux):
+
+```bash
+export BASE=http://localhost:3000        # or your Vercel URL
+export KEY=sk_paste_your_key_here
+```
+
+### 2. Create a link (scope `links:write`)
+
+```bash
+curl -X POST "$BASE/api/v1/links" \
+  -H "Authorization: Bearer $KEY" \
+  -H "Content-Type: application/json" \
+  -d '{ "longUrl": "https://example.com/geeta-fest-2026", "alias": "geeta-fest" }'
+```
+
+`alias`, `expiresAt` (ISO date) and `maxClicks` are optional. Answer `201`:
+
+```json
+{
+  "link": {
+    "id": "6735…",
+    "code": "geeta-fest",
+    "shortUrl": "http://localhost:3000/geeta-fest",
+    "longUrl": "https://example.com/geeta-fest-2026",
+    "isActive": true,
+    "expiresAt": null,
+    "maxClicks": null,
+    "totalClicks": 0,
+    "createdAt": "2026-11-17T10:00:00.000Z"
+  }
+}
+```
+
+API creates count toward the same **50 links a day** as the dashboard. Every
+answer carries `X-RateLimit-Limit`, `X-RateLimit-Remaining` and
+`X-RateLimit-Reset` (Unix time of the next midnight in India). Add `-i` to curl
+to see them.
+
+### 3. List your links (scope `links:read`)
+
+```bash
+curl "$BASE/api/v1/links?page=1&limit=20" \
+  -H "Authorization: Bearer $KEY"
+```
+
+Answer `200`: `{ "links": [ … ], "page": 1, "limit": 20, "total": 42 }`, newest
+first. `limit` can be 1 to 100.
+
+### 4. Analytics of one link (scope `analytics:read`)
+
+```bash
+curl "$BASE/api/v1/links/geeta-fest/analytics?range=30" \
+  -H "Authorization: Bearer $KEY"
+```
+
+`range` is `7`, `30` or `90` days (default `7`). Answer `200`: totals (clicks,
+unique clicks, refreshes), a daily series with every day filled in (0 on days
+without clicks) and breakdowns (country, device, browser, referrer).
+
+### Errors
+
+Errors use the same shape as the rest of the API:
+`{ "error": { "code": "…", "message": "…" } }`.
+
+| Status | When |
+|---|---|
+| 400 | Bad body or query (`INVALID_URL`, `INVALID_ALIAS`, `VALIDATION_ERROR`) |
+| 401 | No key, unknown key or revoked key |
+| 403 | The key doesn't have the scope this endpoint needs |
+| 404 | No link with this code, or it belongs to someone else |
+| 409 | `ALIAS_TAKEN` |
+| 429 | `DAILY_LIMIT_REACHED`, or more than 60 requests a minute with one key. Wait for `Retry-After` seconds |
 
 ## Click limit test (CMT-30, PRD FR-08, T8)
 
@@ -193,6 +367,50 @@ PASS: the limit held under parallel clicks.
 
 The same check runs in `npm test` (`tests/redirect.test.js`).
 
+## Daily link limit test (CMT-42, PRD FR-11, T11)
+
+A user can create **50 links a day**. If 60 creates arrive at the same moment,
+**exactly 50** must succeed and the other 10 must get `429 DAILY_LIMIT_REACHED`.
+The limit uses Redis `INCR` (`lib/rateLimit.js`), which is atomic, so parallel
+requests can't slip past it. A create that fails validation (bad URL) must not
+use up any of the 50.
+
+The script signs up a fresh test user, sends 3 bad creates, then 60 creates at
+once, and deletes the user, their links and the Redis counter at the end.
+Run it with the app running (`npm run dev`), in a second terminal:
+
+```
+npm run try:limit
+```
+
+Result on 17 Nov 2026 (local dev server, real MongoDB and Redis):
+
+```
+Test user limit-64691870@comets-test.dev, daily limit = 50
+
+3 creates with a bad URL : 400, 400, 400   (expected 400 each)
+Counter after bad creates  : 0   (expected 0: nothing used up)
+
+Sending 60 creates at the same time to http://localhost:3000 ...
+
+201 Created               : 50   (expected 50)
+429 DAILY_LIMIT_REACHED   : 10   (expected 10)
+429s have rate-limit headers : NO
+   429 DAILY_LIMIT_REACHED  limit=50 remaining=0 retry-after=8651
+   429 DAILY_LIMIT_REACHED  limit=50 remaining=0 retry-after=8651
+   429 DAILY_LIMIT_REACHED  limit=null remaining=null retry-after=null
+   (… 7 more without headers)
+Links saved in MongoDB    : 50   (expected 50)
+Redis counter             : 50   (expected 50)
+
+FAIL: see the numbers above.
+```
+
+The limit holds (T11 passes: 50 created, 10 refused). The FAIL was only the
+headers on 429s from the MongoDB quota check. **Fixed since:** both 429 paths
+now send `X-RateLimit-*` and `Retry-After` (`dailyLimitResponse` in
+`lib/linkService.js`).
+
 ## How we work
 
 1. Pull the latest `develop` branch.
@@ -207,3 +425,8 @@ The same check runs in `npm test` (`tests/redirect.test.js`).
 - Redirects use **302**, so every visit reaches the server and can be counted.
 - Analytics days use **IST** (Asia/Kolkata).
 - Cache Components is on (Next.js 16 default), so route handlers that must run on every request call `await connection()` instead of using `export const dynamic`.
+- Someone else's link answers **404**, not 403, so codes can't be probed.
+- Deleting a link is a **soft delete** (`isDeleted`), so analytics history is kept and the code (unique index) is never reused.
+- The raw IP is never stored; unique visitors use a salted daily hash.
+- `/api/v1` creates skip the duplicate-URL prompt (an app wants a link, not a question); dashboard creates keep it.
+- Plans: Free = 50 links/day, 5 keys, 60 API calls/min; Pro (₹199/month, test mode) = 500 links/day, 25 keys, 300 calls/min, CSV export.
