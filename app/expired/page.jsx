@@ -2,13 +2,13 @@ import StatusPage from "@/components/StatusPage";
 
 // The redirect route sends visitors here when a link is past its expiry date,
 // has used up its click limit, or was turned off by its owner (PRD FR-08).
-export const metadata = { title: "Link expired · Comets" };
+export const metadata = { title: "Link expired · CometURL" };
 
 export default function ExpiredPage() {
   return (
     <StatusPage
       badge={
-        <span className="flex h-16 w-16 items-center justify-center rounded-2xl bg-amber-100 text-3xl" aria-hidden="true">
+        <span className="flex h-16 w-16 items-center justify-center rounded-2xl bg-white/10 text-3xl ring-1 ring-white/15" aria-hidden="true">
           ⌛
         </span>
       }

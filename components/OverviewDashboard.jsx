@@ -16,7 +16,9 @@ function Card({ label, value, hint, accent }) {
   return (
     <div className="rounded-2xl border border-zinc-200 bg-white p-4">
       <p className="text-xs font-medium text-zinc-500">{label}</p>
-      <p className={`mt-1 text-2xl font-semibold tabular-nums ${accent ?? "text-zinc-900"}`}>
+      <p
+        className={`mt-1 text-2xl font-semibold tabular-nums ${accent ?? "text-zinc-900"}`}
+      >
         {typeof value === "number" ? numberFormat.format(value) : value}
       </p>
       {hint && <p className="mt-1 text-xs text-zinc-500">{hint}</p>}
@@ -33,7 +35,8 @@ export default function OverviewDashboard() {
     fetch(`/api/analytics/overview?range=${range}`)
       .then(async (response) => {
         const body = await response.json();
-        if (!response.ok) throw new Error(body.error?.message ?? "Could not load the overview");
+        if (!response.ok)
+          throw new Error(body.error?.message ?? "Could not load the overview");
         return body;
       })
       .then((data) => !ignore && setResult({ range, data }))
@@ -53,10 +56,16 @@ export default function OverviewDashboard() {
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">Overview</h1>
-          <p className="text-sm text-zinc-500">All your links, last {range} days (India time).</p>
+          <p className="text-sm text-zinc-500">
+            All your links, last {range} days (India time).
+          </p>
         </div>
         <div className="flex items-center gap-2">
-          <div role="group" aria-label="Date range" className="flex rounded-lg border border-zinc-200 bg-white p-0.5">
+          <div
+            role="group"
+            aria-label="Date range"
+            className="flex rounded-lg border border-zinc-200 bg-white p-0.5"
+          >
             {RANGES.map((days) => (
               <button
                 key={days}
@@ -64,7 +73,9 @@ export default function OverviewDashboard() {
                 onClick={() => setRange(days)}
                 aria-pressed={range === days}
                 className={`rounded-md px-3 py-1 text-sm ${
-                  range === days ? "bg-violet-600 text-white" : "text-zinc-600 hover:bg-zinc-100"
+                  range === days
+                    ? "bg-orange-600 text-white"
+                    : "text-zinc-600 hover:bg-zinc-100"
                 }`}
               >
                 {days}d
@@ -73,7 +84,7 @@ export default function OverviewDashboard() {
           </div>
           <Link
             href="/dashboard/links"
-            className="rounded-lg bg-linear-to-r from-violet-500 to-cyan-500 px-4 py-2 text-sm font-semibold text-white hover:opacity-90"
+            className="rounded-lg bg-linear-to-r from-orange-500 to-orange-600 px-4 py-2 text-sm font-semibold text-white hover:opacity-90"
           >
             + New link
           </Link>
@@ -81,15 +92,30 @@ export default function OverviewDashboard() {
       </header>
 
       {error && (
-        <p role="alert" className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-600">
+        <p
+          role="alert"
+          className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-600"
+        >
           {error}
         </p>
       )}
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <Card label="Total links" value={totals?.links ?? "–"} hint={totals && `${totals.activeLinks} active`} />
-        <Card label="All-time clicks" value={totals?.allTimeClicks ?? "–"} hint="Bots and refreshes excluded" />
-        <Card label="Clicks today" value={totals?.clicksToday ?? "–"} accent="text-violet-600" />
+        <Card
+          label="Total links"
+          value={totals?.links ?? "–"}
+          hint={totals && `${totals.activeLinks} active`}
+        />
+        <Card
+          label="All-time clicks"
+          value={totals?.allTimeClicks ?? "–"}
+          hint="Bots and refreshes excluded"
+        />
+        <Card
+          label="Clicks today"
+          value={totals?.clicksToday ?? "–"}
+          accent="text-orange-600"
+        />
         <Card
           label="Links left today"
           value={data ? `${data.quota.remaining} / ${data.quota.limit}` : "–"}
@@ -99,13 +125,22 @@ export default function OverviewDashboard() {
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Card label={`Clicks (${range}d)`} value={totals?.clicks ?? "–"} />
-        <Card label={`Unique visitors (${range}d)`} value={totals?.uniqueClicks ?? "–"} />
+        <Card
+          label={`Unique visitors (${range}d)`}
+          value={totals?.uniqueClicks ?? "–"}
+        />
         <Card label={`QR scans (${range}d)`} value={totals?.qrClicks ?? "–"} />
-        <Card label={`Refreshes (${range}d)`} value={totals?.refreshes ?? "–"} hint="Not counted as clicks" />
+        <Card
+          label={`Refreshes (${range}d)`}
+          value={totals?.refreshes ?? "–"}
+          hint="Not counted as clicks"
+        />
       </div>
 
       <section className="rounded-2xl border border-zinc-200 bg-white p-4">
-        <h2 className="mb-3 text-sm font-semibold">Clicks per day, all links</h2>
+        <h2 className="mb-3 text-sm font-semibold">
+          Clicks per day, all links
+        </h2>
         {data ? (
           <DailyChart data={data.daily} />
         ) : (
@@ -118,26 +153,39 @@ export default function OverviewDashboard() {
       <section className="rounded-2xl border border-zinc-200 bg-white p-4">
         <h2 className="mb-3 text-sm font-semibold">Top links ({range}d)</h2>
         {!data ? (
-          <p className="text-sm text-zinc-500">{error ? "No data" : "Loading…"}</p>
+          <p className="text-sm text-zinc-500">
+            {error ? "No data" : "Loading…"}
+          </p>
         ) : data.topLinks.length === 0 ? (
           <p className="text-sm text-zinc-500">
-            No clicks in this period yet. Share a link and the busiest ones will show up here.
+            No clicks in this period yet. Share a link and the busiest ones will
+            show up here.
           </p>
         ) : (
           <ol className="divide-y divide-zinc-100">
             {data.topLinks.map((link, index) => (
               <li key={link.id} className="flex items-center gap-3 py-2.5">
-                <span className="w-5 text-sm font-semibold text-zinc-400">{index + 1}</span>
+                <span className="w-5 text-sm font-semibold text-zinc-400">
+                  {index + 1}
+                </span>
                 <div className="min-w-0 flex-1">
-                  <Link href={`/dashboard/links/${link.id}`} className="font-mono text-sm font-semibold text-violet-700 hover:underline">
+                  <Link
+                    href={`/dashboard/links/${link.id}`}
+                    className="font-mono text-sm font-semibold text-orange-700 hover:underline"
+                  >
                     /{link.code}
                   </Link>
-                  <p className="truncate text-xs text-zinc-500" title={link.longUrl}>
+                  <p
+                    className="truncate text-xs text-zinc-500"
+                    title={link.longUrl}
+                  >
                     {link.title ? `${link.title} · ` : ""}
                     {link.longUrl.replace(/^https?:\/\//, "")}
                   </p>
                 </div>
-                <span className="text-sm font-semibold tabular-nums">{numberFormat.format(link.rangeClicks)}</span>
+                <span className="text-sm font-semibold tabular-nums">
+                  {numberFormat.format(link.rangeClicks)}
+                </span>
               </li>
             ))}
           </ol>

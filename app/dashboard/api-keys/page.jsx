@@ -27,11 +27,13 @@ const dateFormat = new Intl.DateTimeFormat("en-IN", {
   year: "numeric",
   timeZone: "Asia/Kolkata",
 });
-const formatDate = (value) => (value ? dateFormat.format(new Date(value)) : "Never");
+const formatDate = (value) =>
+  value ? dateFormat.format(new Date(value)) : "Never";
 
 const inputClass =
-  "w-full rounded-xl border border-zinc-300 px-4 py-2.5 outline-none focus:border-violet-500 focus:ring-4 focus:ring-violet-100";
-const smallButton = "rounded-lg border border-zinc-200 bg-white px-3 py-2 text-sm font-medium hover:bg-zinc-50";
+  "w-full rounded-xl border border-zinc-300 px-4 py-2.5 outline-none focus:border-orange-500 focus:ring-4 focus:ring-orange-100";
+const smallButton =
+  "rounded-lg border border-zinc-200 bg-white px-3 py-2 text-sm font-medium hover:bg-zinc-50";
 
 export default function ApiKeysPage() {
   const [keys, setKeys] = useState({ status: "loading", list: [], error: "" });
@@ -48,12 +50,21 @@ export default function ApiKeysPage() {
         const body = await res.json().catch(() => null);
         if (ignore) return;
         if (!res.ok) {
-          setKeys({ status: "error", list: [], error: body?.error?.message ?? "Could not load your API keys." });
+          setKeys({
+            status: "error",
+            list: [],
+            error: body?.error?.message ?? "Could not load your API keys.",
+          });
           return;
         }
         setKeys({ status: "ready", list: body.apiKeys, error: "" });
       } catch {
-        if (!ignore) setKeys({ status: "error", list: [], error: "Could not reach the server." });
+        if (!ignore)
+          setKeys({
+            status: "error",
+            list: [],
+            error: "Could not reach the server.",
+          });
       }
     })();
     return () => {
@@ -71,9 +82,13 @@ export default function ApiKeysPage() {
       <header>
         <h1 className="text-2xl font-semibold">API keys</h1>
         <p className="mt-1 text-sm text-zinc-500">
-          Use a key to create links and read analytics from your own apps with the{" "}
-          <code className="rounded bg-zinc-100 px-1">/api/v1</code> API. Send it as{" "}
-          <code className="rounded bg-zinc-100 px-1">Authorization: Bearer sk_…</code>.
+          Use a key to create links and read analytics from your own apps with
+          the <code className="rounded bg-zinc-100 px-1">/api/v1</code> API.
+          Send it as{" "}
+          <code className="rounded bg-zinc-100 px-1">
+            Authorization: Bearer sk_…
+          </code>
+          .
         </p>
       </header>
 
@@ -112,8 +127,8 @@ function NewKeyBox({ result, onDone }) {
         <CopyButton text={result.key} label="Copy key" />
       </div>
       <p role="alert" className="text-sm text-amber-900">
-        ⚠ Copy this key now. You won&apos;t be able to see it again: we only keep a hashed copy. If you
-        lose it, revoke it and create a new one.
+        ⚠ Copy this key now. You won&apos;t be able to see it again: we only
+        keep a hashed copy. If you lose it, revoke it and create a new one.
       </p>
       <div>
         <button type="button" onClick={onDone} className={smallButton}>
@@ -130,7 +145,9 @@ function CreateKeyForm({ onCreated }) {
   const [status, setStatus] = useState({ type: "idle", message: "" }); // idle | saving | error
 
   function toggleScope(id) {
-    setScopes((current) => (current.includes(id) ? current.filter((s) => s !== id) : [...current, id]));
+    setScopes((current) =>
+      current.includes(id) ? current.filter((s) => s !== id) : [...current, id],
+    );
   }
 
   async function handleSubmit(event) {
@@ -145,7 +162,10 @@ function CreateKeyForm({ onCreated }) {
       });
       const body = await res.json().catch(() => null);
       if (!res.ok) {
-        setStatus({ type: "error", message: body?.error?.message ?? "Could not create the key." });
+        setStatus({
+          type: "error",
+          message: body?.error?.message ?? "Could not create the key.",
+        });
         return;
       }
       setName("");
@@ -184,9 +204,10 @@ function CreateKeyForm({ onCreated }) {
               type="checkbox"
               checked={scopes.includes(scope.id)}
               onChange={() => toggleScope(scope.id)}
-              className="h-4 w-4 accent-violet-600"
+              className="h-4 w-4 accent-orange-600"
             />
-            {scope.label} <code className="text-xs text-zinc-500">{scope.id}</code>
+            {scope.label}{" "}
+            <code className="text-xs text-zinc-500">{scope.id}</code>
           </label>
         ))}
       </fieldset>
@@ -201,7 +222,7 @@ function CreateKeyForm({ onCreated }) {
         <button
           type="submit"
           disabled={status.type === "saving"}
-          className="rounded-xl bg-linear-to-r from-violet-500 to-cyan-500 px-5 py-2.5 text-sm font-semibold text-white hover:opacity-90 disabled:opacity-50"
+          className="rounded-xl bg-linear-to-r from-orange-500 to-orange-600 px-5 py-2.5 text-sm font-semibold text-white hover:opacity-90 disabled:opacity-50"
         >
           {status.type === "saving" ? "Creating…" : "Create key"}
         </button>
@@ -212,8 +233,10 @@ function CreateKeyForm({ onCreated }) {
 
 function KeyList({ state, onRevoke }) {
   if (state.status === "loading") return <Message>Loading your keys…</Message>;
-  if (state.status === "error") return <Message tone="error">{state.error}</Message>;
-  if (state.list.length === 0) return <Message>No API keys yet. Create one above.</Message>;
+  if (state.status === "error")
+    return <Message tone="error">{state.error}</Message>;
+  if (state.list.length === 0)
+    return <Message>No API keys yet. Create one above.</Message>;
 
   return (
     <div className="overflow-x-auto rounded-2xl border border-zinc-200 bg-white shadow-sm">
@@ -232,7 +255,10 @@ function KeyList({ state, onRevoke }) {
         </thead>
         <tbody className="divide-y divide-zinc-100">
           {state.list.map((apiKey) => (
-            <tr key={apiKey.id} className={apiKey.revokedAt ? "text-zinc-400" : ""}>
+            <tr
+              key={apiKey.id}
+              className={apiKey.revokedAt ? "text-zinc-400" : ""}
+            >
               <td className="px-5 py-3 font-medium">{apiKey.name}</td>
               {/* Only the prefix: the full key is never sent again. */}
               <td className="px-5 py-3 font-mono">{apiKey.keyPrefix}…</td>
@@ -245,7 +271,11 @@ function KeyList({ state, onRevoke }) {
                     Revoked
                   </span>
                 ) : (
-                  <button type="button" onClick={() => onRevoke(apiKey)} className={`${smallButton} text-red-600`}>
+                  <button
+                    type="button"
+                    onClick={() => onRevoke(apiKey)}
+                    className={`${smallButton} text-red-600`}
+                  >
                     Revoke
                   </button>
                 )}
@@ -293,8 +323,8 @@ function RevokeModal({ apiKey, onClose, onRevoked }) {
             Revoke “{apiKey.name}”?
           </h2>
           <p className="mt-2 text-sm text-zinc-500">
-            Apps using <span className="font-mono">{apiKey.keyPrefix}…</span> will stop working at once. This
-            can&apos;t be undone.
+            Apps using <span className="font-mono">{apiKey.keyPrefix}…</span>{" "}
+            will stop working at once. This can&apos;t be undone.
           </p>
           {error && (
             <p role="alert" className="mt-3 text-sm text-red-600">
