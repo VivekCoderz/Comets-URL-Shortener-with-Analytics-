@@ -3,6 +3,7 @@ import { getCurrentUser, hashPassword } from "@/lib/auth";
 import { apiError, readJson } from "@/lib/errors";
 import { deleteLinkCache } from "@/lib/linkCache";
 import { publicLink } from "@/lib/links";
+import { getHitsForLinks, getStatus } from "@/lib/linkStatus";
 import { checkUrlSafety, UNSAFE_URL_MESSAGE } from "@/lib/safeBrowsing";
 import { editLinkSchema, firstIssue } from "@/lib/validators";
 import { LinkModel } from "@/models/Link";
@@ -22,6 +23,21 @@ async function findOwnLink(id, user) {
   // +passwordHash so publicLink() can send hasPassword, and so PATCH can
   // tell whether a password is set (the hash is hidden by default).
   return LinkModel.findOne({ _id: id, userId: user._id, isDeleted: false }).select("+passwordHash");
+}
+
+// GET /api/links/[id]  →  200 { link }   one link with its settings (PRD section 9)
+export async function GET(_request, { params }) {
+  const user = await getCurrentUser(); // also connects to MongoDB
+  if (!user) return apiError("UNAUTHORIZED", "Please log in", 401);
+
+  const { id } = await params;
+  const link = await findOwnLink(id, user);
+  if (!link) return apiError("NOT_FOUND", "Link not found", 404);
+
+  const hits = await getHitsForLinks([link]);
+  return Response.json({
+    link: { ...publicLink(link), status: getStatus(link, hits.get(link.code) ?? 0) },
+  });
 }
 
 // PATCH /api/links/[id]  { longUrl?, title?, isActive?, expiresAt?, maxClicks?, password? }  →  200 { link }
