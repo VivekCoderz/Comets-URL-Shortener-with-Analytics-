@@ -1,19 +1,20 @@
 import Link from "next/link";
 import ApiConsole from "@/components/ApiConsole";
+import BrandLogo from "@/components/BrandLogo";
 import { getEnv } from "@/lib/env";
 import { openApiSpec } from "@/lib/openapi";
 
 // /docs: public API reference (PRD FR-12), built from the same OpenAPI spec
 // that GET /api/v1/openapi.json serves, so the docs can't drift from it.
 export const metadata = {
-  title: "API docs · Comets",
+  title: "API docs · CometURL",
   description:
-    "Create short links and read click analytics from your own app with the Comets REST API.",
+    "Create short links and read click analytics from your own app with the CometURL REST API.",
 };
 
 const METHOD_COLORS = {
   get: "bg-emerald-500/15 text-emerald-300",
-  post: "bg-violet-500/20 text-violet-200",
+  post: "bg-orange-500/20 text-orange-200",
 };
 
 function curlFor(base, method, path, operation) {
@@ -44,20 +45,17 @@ export default function DocsPage() {
   );
 
   return (
-    <div className="relative flex flex-1 flex-col overflow-hidden bg-[#0b1020] text-white">
-      <div className="pointer-events-none absolute -top-24 -left-24 h-96 w-96 rounded-full bg-violet-600/25 blur-3xl" />
-      <div className="pointer-events-none absolute -top-24 -right-24 h-96 w-96 rounded-full bg-cyan-500/20 blur-3xl" />
+    <div className="relative flex flex-1 flex-col overflow-hidden bg-[#050B2B] text-white">
+      <div className="pointer-events-none absolute -top-24 -left-24 h-96 w-96 rounded-full bg-orange-600/25 blur-3xl" />
+      <div className="pointer-events-none absolute -top-24 -right-24 h-96 w-96 rounded-full bg-blue-600/20 blur-3xl" />
 
       <header className="relative mx-auto flex w-full max-w-5xl items-center justify-between px-4 py-5 sm:px-8">
-        <Link
-          href="/"
-          className="flex items-center gap-2 text-lg font-semibold tracking-tight"
-        >
-          <span className="relative block h-7 w-7 rounded-lg bg-linear-to-br from-violet-500 to-cyan-500">
-            <span className="absolute top-1.5 right-1.5 h-2 w-2 rounded-full bg-white" />
+        <span className="flex items-center gap-3">
+          <BrandLogo tone="dark" size="md" compact />
+          <span className="rounded-md border border-white/15 px-2 py-0.5 text-xs font-medium text-zinc-300">
+            API
           </span>
-          Comets <span className="font-normal text-zinc-400">API</span>
-        </Link>
+        </span>
         <nav className="flex gap-2 text-sm font-medium">
           <a
             href="/api/v1/openapi.json"

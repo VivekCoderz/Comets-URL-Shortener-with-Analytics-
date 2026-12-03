@@ -106,7 +106,7 @@ html {
 
 /* Card border that lights up under the mouse (--x/--y set by <SpotlightCard>). */
 .spotlight {
-  background: radial-gradient(400px circle at var(--x, 50%) var(--y, 50%), rgb(139 92 246 / 0.16), transparent 45%);
+  background: radial-gradient(400px circle at var(--x, 50%) var(--y, 50%), rgb(255 121 0 / 0.14), transparent 45%);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -115,3 +115,24 @@ html {
   .reveal { opacity: 1; transform: none; }
   .animate-comet { display: none; }
 }
+
+/* ---- CometURL brand ------------------------------------------------------
+   Brand colours set Tailwind's orange-500 / blue-600 to the exact brand values,
+   so every orange-* / blue-* class across the app matches the logo. */
+@theme {
+  --color-orange-500: #ff7900;
+  --color-orange-600: #e86d00;
+  --color-blue-600: #1748b8;
+  --color-blue-700: #123a95;
+  --color-navy: #050b2b;
+}
+
+@keyframes orbit {
+  to { transform: rotate(360deg); }
+}
+@keyframes comet-bob {
+  0%, 100% { transform: translate(0, 0) rotate(0deg); }
+  50% { transform: translate(3px, -4px) rotate(-4deg); }
+}
+.animate-orbit { animation: orbit 9s linear infinite; }
+.animate-comet-bob { animation: comet-bob 1.6s ease-in-out infinite; }

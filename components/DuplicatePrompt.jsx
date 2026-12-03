@@ -14,16 +14,34 @@ const numberFormat = new Intl.NumberFormat("en-IN");
 //   Use existing link → onUseExisting()   (the old link is used, nothing is created)
 //   Create a new one  → onCreateNew()     (the form sends the request again with forceNew: true)
 // The small QR code from screen 07 comes on Day 10 with the QR designer.
-export default function DuplicatePrompt({ existing, busy, error, onUseExisting, onCreateNew, onClose }) {
-  const shortUrlText = existing ? existing.shortUrl.replace(/^https?:\/\//, "") : "";
-  const host = existing ? shortUrlText.slice(0, shortUrlText.length - existing.code.length) : "";
+export default function DuplicatePrompt({
+  existing,
+  busy,
+  error,
+  onUseExisting,
+  onCreateNew,
+  onClose,
+}) {
+  const shortUrlText = existing
+    ? existing.shortUrl.replace(/^https?:\/\//, "")
+    : "";
+  const host = existing
+    ? shortUrlText.slice(0, shortUrlText.length - existing.code.length)
+    : "";
 
   return (
-    <Modal open={Boolean(existing)} onClose={onClose} labelledBy="duplicate-title">
+    <Modal
+      open={Boolean(existing)}
+      onClose={onClose}
+      labelledBy="duplicate-title"
+    >
       {existing && (
         <>
           <div className="flex items-center gap-3">
-            <span aria-hidden="true" className="flex h-12 w-12 items-center justify-center rounded-xl bg-amber-50 text-2xl">
+            <span
+              aria-hidden="true"
+              className="flex h-12 w-12 items-center justify-center rounded-xl bg-amber-50 text-2xl"
+            >
               ♻️
             </span>
             <div>
@@ -37,16 +55,16 @@ export default function DuplicatePrompt({ existing, busy, error, onUseExisting, 
             </div>
           </div>
 
-          <p className="mt-5 rounded-xl bg-linear-to-r from-violet-50 to-cyan-50 px-5 py-4 font-mono text-lg font-semibold break-all">
+          <p className="mt-5 rounded-xl bg-linear-to-r from-orange-50 to-blue-50 px-5 py-4 font-mono text-lg font-semibold break-all">
             <span className="text-zinc-800">{host}</span>
-            <span className="bg-linear-to-r from-violet-500 to-cyan-500 bg-clip-text text-transparent">
+            <span className="bg-linear-to-r from-orange-500 to-orange-600 bg-clip-text text-transparent">
               {existing.code}
             </span>
           </p>
 
           <p className="mt-3 text-sm text-zinc-500">
-            Reuse it to keep all clicks in one place, or make a separate link (for example for a
-            different campaign).
+            Reuse it to keep all clicks in one place, or make a separate link
+            (for example for a different campaign).
           </p>
 
           {error && (
@@ -68,7 +86,7 @@ export default function DuplicatePrompt({ existing, busy, error, onUseExisting, 
               type="button"
               onClick={onUseExisting}
               disabled={busy}
-              className="rounded-xl bg-linear-to-r from-violet-500 to-cyan-500 px-5 py-2.5 text-sm font-semibold text-white shadow-lg shadow-violet-200 hover:opacity-90 disabled:opacity-60"
+              className="rounded-xl bg-linear-to-r from-orange-500 to-orange-600 px-5 py-2.5 text-sm font-semibold text-white shadow-lg shadow-orange-200 hover:opacity-90 disabled:opacity-60"
             >
               Use existing link
             </button>

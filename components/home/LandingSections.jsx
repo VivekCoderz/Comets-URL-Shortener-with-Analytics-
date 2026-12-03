@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import BrandLogo from "@/components/BrandLogo";
 import CopyButton from "@/components/CopyButton";
 import { CountUp, Reveal, SpotlightCard } from "@/components/home/motion";
 import { PLANS } from "@/lib/plans";
@@ -17,7 +18,7 @@ const BASE = (
 function SectionTitle({ eyebrow, title, text }) {
   return (
     <Reveal className="mx-auto max-w-2xl text-center">
-      <p className="text-sm font-semibold tracking-[0.2em] text-violet-300 uppercase">
+      <p className="text-sm font-semibold tracking-[0.2em] text-orange-300 uppercase">
         {eyebrow}
       </p>
       <h2 className="mt-3 text-3xl font-bold tracking-tight sm:text-4xl">
@@ -54,7 +55,7 @@ function StatsBand() {
     <section className="relative mx-auto w-full max-w-6xl px-4 sm:px-8">
       <Reveal className="grid grid-cols-2 gap-px overflow-hidden rounded-3xl border border-white/10 bg-white/10 lg:grid-cols-4">
         {items.map((item) => (
-          <div key={item.label} className="bg-[#0d1326] px-6 py-7">
+          <div key={item.label} className="bg-[#0a1238] px-6 py-7">
             <p className="text-3xl font-bold sm:text-4xl">
               {item.value === undefined ? (
                 <span className="inline-block h-9 w-24 animate-pulse rounded-lg bg-white/10" />
@@ -111,11 +112,11 @@ function HowItWorks() {
       />
       <div className="relative mt-12 grid gap-6 md:grid-cols-3">
         {/* Connecting line behind the steps (desktop). */}
-        <div className="absolute top-8 right-[16%] left-[16%] hidden h-px bg-linear-to-r from-violet-500/0 via-violet-500/50 to-cyan-500/0 md:block" />
+        <div className="absolute top-8 right-[16%] left-[16%] hidden h-px bg-linear-to-r from-orange-500/0 via-orange-500/50 to-orange-600/0 md:block" />
         {STEPS.map((step, i) => (
           <Reveal key={step.n} delay={i * 150} className="relative text-center">
-            <span className="relative mx-auto grid h-16 w-16 place-items-center rounded-2xl border border-white/10 bg-[#0d1326] font-mono text-lg font-bold">
-              <span className="bg-linear-to-br from-violet-400 to-cyan-400 bg-clip-text text-transparent">
+            <span className="relative mx-auto grid h-16 w-16 place-items-center rounded-2xl border border-white/10 bg-[#0a1238] font-mono text-lg font-bold">
+              <span className="bg-linear-to-br from-orange-400 to-amber-300 bg-clip-text text-transparent">
                 {step.n}
               </span>
             </span>
@@ -146,7 +147,7 @@ function ChartVisual() {
         {BARS.map((height, i) => (
           <span
             key={i}
-            className="bar flex-1 rounded-t-md bg-linear-to-t from-violet-600 to-cyan-400"
+            className="bar flex-1 rounded-t-md bg-linear-to-t from-orange-600 to-amber-300"
             style={{ height: `${height}%`, animationDelay: `${i * 60}ms` }}
           />
         ))}
@@ -210,7 +211,7 @@ function QrVisual() {
   }
   return (
     <div className="animate-float relative mx-auto mt-6 w-40">
-      <div className="absolute -inset-4 rounded-3xl bg-linear-to-br from-violet-500/40 to-cyan-500/40 blur-2xl" />
+      <div className="absolute -inset-4 rounded-3xl bg-linear-to-br from-orange-500/40 to-orange-600/40 blur-2xl" />
       <div className="relative rounded-2xl bg-white p-3 shadow-2xl">
         <svg
           viewBox={`0 0 ${size} ${size}`}
@@ -226,7 +227,7 @@ function QrVisual() {
             className="fill-white"
           />
         </svg>
-        <span className="absolute top-1/2 left-1/2 grid h-8 w-8 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-lg bg-linear-to-br from-violet-500 to-cyan-500 text-xs font-bold text-white">
+        <span className="absolute top-1/2 left-1/2 grid h-8 w-8 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-lg bg-linear-to-br from-orange-500 to-orange-600 text-xs font-bold text-white">
           C
         </span>
       </div>
@@ -243,7 +244,7 @@ function TerminalVisual() {
         <span className="h-2.5 w-2.5 rounded-full bg-emerald-400/70" />
       </div>
       <pre className="overflow-x-auto p-3 leading-relaxed text-zinc-300">
-        <span className="text-violet-300">$</span> curl -X POST /api/v1/links \
+        <span className="text-orange-300">$</span> curl -X POST /api/v1/links \
         {"\n"}
         {"  "}-H{" "}
         <span className="text-emerald-300">
@@ -251,7 +252,7 @@ function TerminalVisual() {
         </span>
         {"\n"}
         <span className="text-zinc-500">→ 201 </span>
-        <span className="text-cyan-300">{`{ "shortUrl": ".../fest" }`}</span>
+        <span className="text-sky-300">{`{ "shortUrl": ".../fest" }`}</span>
         <span className="animate-blink ml-0.5 inline-block h-3.5 w-1.5 translate-y-0.5 bg-zinc-300" />
       </pre>
     </div>
@@ -263,7 +264,7 @@ function ShieldVisual() {
     <div className="relative mx-auto mt-6 grid h-32 w-32 place-items-center">
       <span className="animate-ping-ring absolute h-20 w-20 rounded-full border border-emerald-400/50" />
       <span className="animate-ping-ring absolute h-20 w-20 rounded-full border border-emerald-400/50 [animation-delay:1.2s]" />
-      <span className="relative grid h-20 w-20 place-items-center rounded-3xl bg-linear-to-br from-emerald-400/25 to-cyan-400/25 text-4xl ring-1 ring-emerald-400/40">
+      <span className="relative grid h-20 w-20 place-items-center rounded-3xl bg-linear-to-br from-emerald-400/25 to-amber-300/25 text-4xl ring-1 ring-emerald-400/40">
         🛡️
       </span>
     </div>
@@ -305,9 +306,7 @@ function FeatureBento() {
       <div className="mt-12 grid gap-4 md:grid-cols-6">
         <Reveal className="md:col-span-4">
           <SpotlightCard className="p-6 sm:p-8">
-            <p className="text-sm font-semibold text-cyan-300">
-              Real analytics
-            </p>
+            <p className="text-sm font-semibold text-sky-300">Real analytics</p>
             <h3 className="mt-2 text-2xl font-semibold">
               Numbers you can trust
             </h3>
@@ -322,7 +321,7 @@ function FeatureBento() {
 
         <Reveal delay={120} className="md:col-span-2">
           <SpotlightCard className="p-6 sm:p-8">
-            <p className="text-sm font-semibold text-violet-300">Custom QR</p>
+            <p className="text-sm font-semibold text-orange-300">Custom QR</p>
             <h3 className="mt-2 text-2xl font-semibold">QR codes on brand</h3>
             <p className="mt-2 text-sm text-zinc-400">
               Your colours, dot style and logo. Every scan is counted
@@ -436,7 +435,7 @@ function Developers() {
   return (
     <section className="mx-auto grid w-full max-w-6xl items-center gap-10 px-4 sm:px-8 lg:grid-cols-2">
       <Reveal>
-        <p className="text-sm font-semibold tracking-[0.2em] text-violet-300 uppercase">
+        <p className="text-sm font-semibold tracking-[0.2em] text-orange-300 uppercase">
           For developers
         </p>
         <h2 className="mt-3 text-3xl font-bold tracking-tight sm:text-4xl">
@@ -454,7 +453,7 @@ function Developers() {
             "X-RateLimit-* headers on every answer",
           ].map((item) => (
             <li key={item} className="flex gap-3">
-              <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-violet-500/20 text-xs text-violet-300">
+              <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-orange-500/20 text-xs text-orange-300">
                 ✓
               </span>
               {item}
@@ -479,8 +478,8 @@ function Developers() {
 
       <Reveal delay={150}>
         <div className="relative">
-          <div className="absolute -inset-6 rounded-[2rem] bg-linear-to-br from-violet-600/30 to-cyan-500/20 blur-3xl" />
-          <div className="relative overflow-hidden rounded-2xl border border-white/10 bg-[#070b17] shadow-2xl">
+          <div className="absolute -inset-6 rounded-[2rem] bg-linear-to-br from-orange-600/30 to-orange-600/20 blur-3xl" />
+          <div className="relative overflow-hidden rounded-2xl border border-white/10 bg-[#030720] shadow-2xl">
             <div className="flex items-center justify-between border-b border-white/10 px-2">
               <div role="tablist" aria-label="Language" className="flex">
                 {Object.keys(SNIPPETS).map((name) => (
@@ -498,7 +497,7 @@ function Developers() {
                   >
                     {name}
                     {tab === name && (
-                      <span className="absolute inset-x-3 bottom-0 h-0.5 rounded-full bg-linear-to-r from-violet-500 to-cyan-500" />
+                      <span className="absolute inset-x-3 bottom-0 h-0.5 rounded-full bg-linear-to-r from-orange-500 to-orange-600" />
                     )}
                   </button>
                 ))}
@@ -534,7 +533,7 @@ function PricingTeaser() {
         {Object.values(PLANS).map((plan, i) => (
           <Reveal key={plan.id} delay={i * 120}>
             <SpotlightCard
-              className={`p-7 ${plan.id === "pro" ? "ring-1 ring-violet-500/60" : ""}`}
+              className={`p-7 ${plan.id === "pro" ? "ring-1 ring-orange-500/60" : ""}`}
             >
               <div className="flex items-baseline justify-between">
                 <h3 className="text-lg font-semibold">{plan.name}</h3>
@@ -558,7 +557,7 @@ function PricingTeaser() {
       <Reveal className="mt-6 text-center">
         <Link
           href="/pricing"
-          className="text-sm font-semibold text-violet-300 hover:text-violet-200"
+          className="text-sm font-semibold text-orange-300 hover:text-orange-200"
         >
           Compare plans →
         </Link>
@@ -626,7 +625,7 @@ function FinalCta({ user }) {
     <section className="mx-auto w-full max-w-6xl px-4 sm:px-8">
       <Reveal>
         <div className="relative overflow-hidden rounded-[2rem] border border-white/10 px-6 py-16 text-center">
-          <div className="animate-gradient absolute inset-0 bg-linear-to-r from-violet-600/40 via-cyan-500/30 to-violet-600/40" />
+          <div className="animate-gradient absolute inset-0 bg-linear-to-r from-orange-600/40 via-orange-600/30 to-orange-600/40" />
           <div className="bg-grid absolute inset-0" />
           <div className="relative">
             <h2 className="text-3xl font-bold tracking-tight sm:text-5xl">
@@ -702,14 +701,10 @@ function Footer() {
     <footer className="mt-8 border-t border-white/10">
       <div className="mx-auto grid w-full max-w-6xl gap-10 px-4 py-12 sm:px-8 md:grid-cols-4">
         <div>
-          <p className="flex items-center gap-2 text-lg font-semibold">
-            <span className="relative block h-7 w-7 rounded-lg bg-linear-to-br from-violet-500 to-cyan-500">
-              <span className="absolute top-1.5 right-1.5 h-2 w-2 rounded-full bg-white" />
-            </span>
-            Comets
-          </p>
+          <BrandLogo tone="dark" size="md" />
           <p className="mt-3 text-sm text-zinc-400">
-            Short links, branded QR codes and honest analytics.
+            Short links, branded QR codes and honest analytics. Shorten • Share
+            • Track.
           </p>
         </div>
         {columns.map(([title, links]) => (

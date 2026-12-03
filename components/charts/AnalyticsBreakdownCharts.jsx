@@ -1,8 +1,17 @@
 const numberFormat = new Intl.NumberFormat("en-IN");
-const donutColors = ["#4f46e5", "#06b6d4", "#10b981", "#f59e0b", "#f43f5e", "#8b5cf6", "#64748b"];
+const donutColors = [
+  "#FF7900",
+  "#1748B8",
+  "#10b981",
+  "#f59e0b",
+  "#f43f5e",
+  "#8b5cf6",
+  "#64748b",
+];
 
 function getEntries(data, formatLabel = (label) => label) {
-  const entries = data instanceof Map ? [...data.entries()] : Object.entries(data ?? {});
+  const entries =
+    data instanceof Map ? [...data.entries()] : Object.entries(data ?? {});
 
   return entries
     .map(([label, count]) => ({
@@ -84,7 +93,8 @@ function DeviceChart({ data }) {
       .slice(0, index)
       .reduce((sum, entry) => sum + entry.count, 0);
     const start = (previousCount / total) * 100;
-    const end = index === entries.length - 1 ? 100 : start + (count / total) * 100;
+    const end =
+      index === entries.length - 1 ? 100 : start + (count / total) * 100;
     const slice = `${donutColors[index % donutColors.length]} ${start}% ${end}%`;
     return slice;
   });
@@ -109,14 +119,21 @@ function DeviceChart({ data }) {
         </div>
         <ul className="flex flex-wrap justify-center gap-x-4 gap-y-2 sm:flex-col sm:flex-nowrap">
           {entries.map(({ label, count }, index) => (
-            <li key={label} className="flex items-center gap-2 text-sm text-slate-600">
+            <li
+              key={label}
+              className="flex items-center gap-2 text-sm text-slate-600"
+            >
               <span
                 className="size-2.5 shrink-0 rounded-full"
                 aria-hidden="true"
-                style={{ backgroundColor: donutColors[index % donutColors.length] }}
+                style={{
+                  backgroundColor: donutColors[index % donutColors.length],
+                }}
               />
               <span>{label}</span>
-              <span className="font-medium text-slate-800">{numberFormat.format(count)}</span>
+              <span className="font-medium text-slate-800">
+                {numberFormat.format(count)}
+              </span>
             </li>
           ))}
         </ul>

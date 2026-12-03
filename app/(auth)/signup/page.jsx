@@ -6,7 +6,7 @@ import { useState } from "react";
 import { firstIssue, signupSchema } from "@/lib/validators";
 
 const inputClass =
-  "rounded-lg border border-zinc-300 px-4 py-2.5 font-normal outline-none focus:border-violet-500 focus:ring-4 focus:ring-violet-100";
+  "rounded-lg border border-zinc-300 px-4 py-2.5 font-normal outline-none focus:border-orange-500 focus:ring-4 focus:ring-orange-100";
 
 // Password strength bar under the field (screens PDF, screen 04).
 // It is only a visual hint: the real rule is the 8+ characters in signupSchema.
@@ -62,12 +62,16 @@ export default function SignupPage() {
         // Every API error looks like { error: { code, message } },
         // e.g. "This email is already registered".
         const body = await res.json().catch(() => null);
-        setError(body?.error?.message ?? "Something went wrong. Please try again.");
+        setError(
+          body?.error?.message ?? "Something went wrong. Please try again.",
+        );
         return;
       }
       router.push("/dashboard");
     } catch {
-      setError("Could not reach the server. Check your connection and try again.");
+      setError(
+        "Could not reach the server. Check your connection and try again.",
+      );
     } finally {
       setLoading(false);
     }
@@ -76,13 +80,21 @@ export default function SignupPage() {
   return (
     <>
       <h1 className="text-2xl font-bold tracking-tight">Create your account</h1>
-      <p className="mt-1 mb-6 text-sm text-zinc-500">Free forever for 50 links a day.</p>
+      <p className="mt-1 mb-6 text-sm text-zinc-500">
+        Free forever for 50 links a day.
+      </p>
 
       {/* noValidate: skip the browser's own popups so Zod shows our messages. */}
       <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-4">
         <label className="flex flex-col gap-1.5 text-sm font-medium">
           Name
-          <input name="name" type="text" autoComplete="name" placeholder="Riya Sharma" className={inputClass} />
+          <input
+            name="name"
+            type="text"
+            autoComplete="name"
+            placeholder="Riya Sharma"
+            className={inputClass}
+          />
         </label>
 
         <label className="flex flex-col gap-1.5 text-sm font-medium">
@@ -113,7 +125,11 @@ export default function SignupPage() {
                 <span
                   key={bar}
                   className={`h-1 flex-1 rounded-full ${
-                    bar <= strength.score ? (tooShort ? "bg-red-400" : "bg-emerald-500") : "bg-zinc-200"
+                    bar <= strength.score
+                      ? tooShort
+                        ? "bg-red-400"
+                        : "bg-emerald-500"
+                      : "bg-zinc-200"
                   }`}
                 />
               ))}
@@ -126,7 +142,10 @@ export default function SignupPage() {
 
         {/* Errors from the form check or the server show in red above the button. */}
         {error && (
-          <p role="alert" className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+          <p
+            role="alert"
+            className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
+          >
             {error}
           </p>
         )}
@@ -134,7 +153,7 @@ export default function SignupPage() {
         <button
           type="submit"
           disabled={loading}
-          className="mt-2 rounded-lg bg-linear-to-r from-violet-500 to-cyan-500 px-4 py-3 text-sm font-semibold text-white shadow-lg shadow-violet-200 hover:opacity-90 disabled:opacity-60"
+          className="mt-2 rounded-lg bg-linear-to-r from-orange-500 to-orange-600 px-4 py-3 text-sm font-semibold text-white shadow-lg shadow-orange-200 hover:opacity-90 disabled:opacity-60"
         >
           {loading ? "Creating account…" : "Create account"}
         </button>
@@ -142,7 +161,10 @@ export default function SignupPage() {
 
       <p className="mt-4 text-center text-sm text-zinc-500">
         Already have an account?{" "}
-        <Link href="/login" className="font-medium text-violet-600 hover:underline">
+        <Link
+          href="/login"
+          className="font-medium text-orange-600 hover:underline"
+        >
           Log in
         </Link>
       </p>

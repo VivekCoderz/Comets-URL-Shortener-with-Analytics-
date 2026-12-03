@@ -99,9 +99,12 @@ export default function LinkForm({ variant = "hero", onCreated }) {
         const message =
           res.status === UNSAFE_URL_STATUS
             ? UNSAFE_URL_MESSAGE
-            : (body?.error?.message ?? "Something went wrong. Please try again.");
-        if (duplicate) setDuplicateError(message); // popup is open: show it there
-        else if (ALIAS_ERRORS.includes(body?.error?.code)) setAliasError(message);
+            : (body?.error?.message ??
+              "Something went wrong. Please try again.");
+        if (duplicate)
+          setDuplicateError(message); // popup is open: show it there
+        else if (ALIAS_ERRORS.includes(body?.error?.code))
+          setAliasError(message);
         else setError(message);
         return;
       }
@@ -118,7 +121,8 @@ export default function LinkForm({ variant = "hero", onCreated }) {
       setDuplicate(null);
       onCreated?.(body.link, { existing: false });
     } catch {
-      const message = "Could not reach the server. Check your connection and try again.";
+      const message =
+        "Could not reach the server. Check your connection and try again.";
       if (duplicate) setDuplicateError(message);
       else setError(message);
     } finally {
@@ -188,7 +192,10 @@ export default function LinkForm({ variant = "hero", onCreated }) {
     <label className="relative flex flex-1 items-center">
       <span className="sr-only">Long URL</span>
       {isHero && (
-        <span aria-hidden="true" className="pointer-events-none absolute left-4 text-zinc-400">
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute left-4 text-zinc-400"
+        >
           🔗
         </span>
       )}
@@ -198,11 +205,15 @@ export default function LinkForm({ variant = "hero", onCreated }) {
         inputMode="url"
         autoComplete="off"
         aria-invalid={Boolean(error)}
-        placeholder={isHero ? "Paste a long link…" : "https://example.com/events/geeta-fest-2026"}
+        placeholder={
+          isHero
+            ? "Paste a long link…"
+            : "https://example.com/events/geeta-fest-2026"
+        }
         className={
           isHero
-            ? "w-full rounded-xl bg-white py-3.5 pr-4 pl-11 text-zinc-900 outline-none placeholder:text-zinc-400 focus:ring-4 focus:ring-violet-400/40"
-            : "w-full rounded-xl border border-zinc-300 px-4 py-3 text-zinc-900 outline-none placeholder:text-zinc-400 focus:border-violet-500 focus:ring-4 focus:ring-violet-100"
+            ? "w-full rounded-xl bg-white py-3.5 pr-4 pl-11 text-zinc-900 outline-none placeholder:text-zinc-400 focus:ring-4 focus:ring-orange-400/40"
+            : "w-full rounded-xl border border-zinc-300 px-4 py-3 text-zinc-900 outline-none placeholder:text-zinc-400 focus:border-orange-500 focus:ring-4 focus:ring-orange-100"
         }
       />
     </label>
@@ -215,15 +226,23 @@ export default function LinkForm({ variant = "hero", onCreated }) {
     <button
       type="submit"
       disabled={loading || outOfLinks}
-      className="rounded-xl bg-linear-to-r from-violet-500 to-cyan-500 px-7 py-3.5 font-semibold text-white shadow-lg shadow-violet-500/30 hover:opacity-90 disabled:opacity-60"
+      className="rounded-xl bg-linear-to-r from-orange-500 to-orange-600 px-7 py-3.5 font-semibold text-white shadow-lg shadow-orange-500/30 hover:opacity-90 disabled:opacity-60"
     >
-      {loading && !duplicate ? "Shortening…" : isHero ? "Shorten ⚡" : "Shorten"}
+      {loading && !duplicate
+        ? "Shortening…"
+        : isHero
+          ? "Shorten ⚡"
+          : "Shorten"}
     </button>
   );
 
   const errorText = (message, id) =>
     message && (
-      <p id={id} role="alert" className={`mt-2 text-sm ${isHero ? "text-red-300" : "text-red-600"}`}>
+      <p
+        id={id}
+        role="alert"
+        className={`mt-2 text-sm ${isHero ? "text-red-300" : "text-red-600"}`}
+      >
         {message}
       </p>
     );
@@ -269,7 +288,9 @@ export default function LinkForm({ variant = "hero", onCreated }) {
           </button>
           {showAdvanced && (
             <label id="advanced-options" className="flex items-center gap-2">
-              <span className="font-mono text-xs text-zinc-400">{shortHost}</span>
+              <span className="font-mono text-xs text-zinc-400">
+                {shortHost}
+              </span>
               <input
                 name="alias"
                 autoComplete="off"
@@ -277,7 +298,7 @@ export default function LinkForm({ variant = "hero", onCreated }) {
                 aria-label="Custom alias (optional)"
                 aria-invalid={Boolean(aliasError)}
                 placeholder="custom-alias (optional)"
-                className="w-48 rounded-lg border border-dashed border-white/30 bg-white/5 px-3 py-1.5 text-white outline-none placeholder:text-zinc-400 focus:border-violet-400"
+                className="w-48 rounded-lg border border-dashed border-white/30 bg-white/5 px-3 py-1.5 text-white outline-none placeholder:text-zinc-400 focus:border-orange-400"
               />
             </label>
           )}
@@ -301,10 +322,14 @@ export default function LinkForm({ variant = "hero", onCreated }) {
         {quota && (
           <p
             className={`flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold ${
-              outOfLinks ? "bg-red-50 text-red-700" : "bg-emerald-50 text-emerald-700"
+              outOfLinks
+                ? "bg-red-50 text-red-700"
+                : "bg-emerald-50 text-emerald-700"
             }`}
           >
-            <span className={`h-1.5 w-1.5 rounded-full ${outOfLinks ? "bg-red-500" : "bg-emerald-500"}`} />
+            <span
+              className={`h-1.5 w-1.5 rounded-full ${outOfLinks ? "bg-red-500" : "bg-emerald-500"}`}
+            />
             {quota.remaining} of {quota.limit} left today
           </p>
         )}
@@ -323,7 +348,7 @@ export default function LinkForm({ variant = "hero", onCreated }) {
             aria-label="Custom alias (optional)"
             aria-invalid={Boolean(aliasError)}
             placeholder="/ alias (optional)"
-            className="w-full rounded-xl border border-zinc-300 px-4 py-3 text-zinc-900 outline-none placeholder:text-zinc-400 focus:border-violet-500 focus:ring-4 focus:ring-violet-100"
+            className="w-full rounded-xl border border-zinc-300 px-4 py-3 text-zinc-900 outline-none placeholder:text-zinc-400 focus:border-orange-500 focus:ring-4 focus:ring-orange-100"
           />
           {errorText(aliasError, "alias-error")}
         </div>
@@ -332,7 +357,8 @@ export default function LinkForm({ variant = "hero", onCreated }) {
 
       {outOfLinks && (
         <p role="status" className="mt-2 text-sm text-red-600">
-          You have used all {quota.limit} links for today. You can create more after midnight (India time).
+          You have used all {quota.limit} links for today. You can create more
+          after midnight (India time).
         </p>
       )}
 
@@ -348,7 +374,9 @@ export default function LinkForm({ variant = "hero", onCreated }) {
           aria-expanded={showPassword}
           aria-controls="link-password"
           className={`rounded-full border px-3 py-1 ${
-            showPassword ? "border-violet-300 bg-violet-50 text-violet-700" : "border-zinc-200 text-zinc-600 hover:bg-zinc-50"
+            showPassword
+              ? "border-orange-300 bg-orange-50 text-orange-700"
+              : "border-zinc-200 text-zinc-600 hover:bg-zinc-50"
           }`}
         >
           🔒 Password
@@ -362,7 +390,7 @@ export default function LinkForm({ variant = "hero", onCreated }) {
             aria-label="Link password"
             aria-invalid={Boolean(passwordError)}
             placeholder="Link password (6+ characters)"
-            className="w-64 rounded-lg border border-zinc-300 px-3 py-1.5 text-zinc-900 outline-none placeholder:text-zinc-400 focus:border-violet-500 focus:ring-4 focus:ring-violet-100"
+            className="w-64 rounded-lg border border-zinc-300 px-3 py-1.5 text-zinc-900 outline-none placeholder:text-zinc-400 focus:border-orange-500 focus:ring-4 focus:ring-orange-100"
           />
         )}
       </div>

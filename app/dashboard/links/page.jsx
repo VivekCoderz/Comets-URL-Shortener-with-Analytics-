@@ -24,10 +24,10 @@ export default function MyLinksPage() {
       <LinkForm variant="card" onCreated={handleCreated} />
 
       {reused && (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-violet-200 bg-violet-50 px-5 py-4">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-orange-200 bg-orange-50 px-5 py-4">
           <div className="min-w-0">
             <p className="text-sm text-zinc-600">Using your existing link</p>
-            <p className="truncate font-mono font-semibold text-violet-700">
+            <p className="truncate font-mono font-semibold text-orange-700">
               {reused.shortUrl.replace(/^https?:\/\//, "")}
             </p>
           </div>
@@ -37,7 +37,7 @@ export default function MyLinksPage() {
               type="button"
               onClick={() => setReused(null)}
               aria-label="Close"
-              className="rounded-lg px-3 py-2 text-sm text-zinc-500 hover:bg-violet-100"
+              className="rounded-lg px-3 py-2 text-sm text-zinc-500 hover:bg-orange-100"
             >
               ✕
             </button>

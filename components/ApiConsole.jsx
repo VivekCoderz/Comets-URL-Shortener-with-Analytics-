@@ -111,7 +111,7 @@ export default function ApiConsole() {
             aria-pressed={preset === index}
             className={`rounded-lg px-3 py-1.5 font-mono text-xs ${
               preset === index
-                ? "bg-violet-500 text-white"
+                ? "bg-orange-500 text-white"
                 : "bg-white/10 text-zinc-200 hover:bg-white/15"
             }`}
           >
@@ -129,7 +129,7 @@ export default function ApiConsole() {
           placeholder="sk_…  (Dashboard → API keys)"
           autoComplete="off"
           spellCheck={false}
-          className="rounded-lg border border-white/15 bg-black/30 px-3 py-2 font-mono text-sm outline-none focus:border-violet-400"
+          className="rounded-lg border border-white/15 bg-black/30 px-3 py-2 font-mono text-sm outline-none focus:border-orange-400"
         />
       </label>
 
@@ -148,12 +148,12 @@ export default function ApiConsole() {
           onChange={(event) => setPath(event.target.value)}
           aria-label="Path"
           spellCheck={false}
-          className="min-w-0 flex-1 rounded-lg border border-white/15 bg-black/30 px-3 py-2 font-mono text-sm outline-none focus:border-violet-400"
+          className="min-w-0 flex-1 rounded-lg border border-white/15 bg-black/30 px-3 py-2 font-mono text-sm outline-none focus:border-orange-400"
         />
         <button
           type="submit"
           disabled={busy}
-          className="rounded-lg bg-linear-to-r from-violet-500 to-cyan-500 px-4 py-2 text-sm font-semibold text-white disabled:opacity-60"
+          className="rounded-lg bg-linear-to-r from-orange-500 to-orange-600 px-4 py-2 text-sm font-semibold text-white disabled:opacity-60"
         >
           {busy ? "Sending…" : "Send"}
         </button>
@@ -166,7 +166,7 @@ export default function ApiConsole() {
           aria-label="JSON body"
           rows={5}
           spellCheck={false}
-          className="rounded-lg border border-white/15 bg-black/30 px-3 py-2 font-mono text-xs outline-none focus:border-violet-400"
+          className="rounded-lg border border-white/15 bg-black/30 px-3 py-2 font-mono text-xs outline-none focus:border-orange-400"
         />
       )}
 
