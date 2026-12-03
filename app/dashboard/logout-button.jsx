@@ -34,7 +34,7 @@ export default function LogoutButton() {
         type="button"
         onClick={handleLogout}
         disabled={isLoggingOut}
-        className="mt-auto rounded-md px-3 py-2 text-left text-sm font-medium text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 disabled:opacity-50"
+        className="rounded-md px-3 py-2 text-left text-sm font-medium text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 disabled:opacity-50"
       >
         {isLoggingOut ? "Logging out..." : "Log out"}
       </button>

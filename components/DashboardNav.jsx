@@ -1,0 +1,134 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useEffect, useState } from "react";
+import LogoutButton from "@/app/dashboard/logout-button";
+
+// Dashboard navigation: a sidebar on wide screens, a top bar with a menu
+// button on phones (PRD section 6: usable down to 360 px wide).
+
+const NAVIGATION = [
+  { label: "Overview", href: "/dashboard", icon: "📊" },
+  { label: "My links", href: "/dashboard/links", icon: "🔗" },
+  { label: "API keys", href: "/dashboard/api-keys", icon: "🔑" },
+  { label: "Plan & billing", href: "/dashboard/billing", icon: "⭐" },
+  { label: "API docs", href: "/docs", icon: "📘" },
+];
+
+function isActive(pathname, href) {
+  return href === "/dashboard" ? pathname === href : pathname.startsWith(href);
+}
+
+function Logo() {
+  return (
+    <Link href="/dashboard" className="flex items-center gap-2 px-3 text-lg font-semibold tracking-tight">
+      <span className="relative block h-7 w-7 rounded-lg bg-linear-to-br from-violet-500 to-cyan-500">
+        <span className="absolute top-1.5 right-1.5 h-2 w-2 rounded-full bg-white" />
+      </span>
+      Comets
+    </Link>
+  );
+}
+
+// Who is logged in and on which plan, from GET /api/auth/me.
+function useMe() {
+  const [me, setMe] = useState(null);
+  useEffect(() => {
+    let ignore = false;
+    fetch("/api/auth/me")
+      .then((response) => (response.ok ? response.json() : null))
+      .then((body) => !ignore && setMe(body?.user ?? null))
+      .catch(() => {});
+    return () => {
+      ignore = true;
+    };
+  }, []);
+  return me;
+}
+
+function NavLinks({ pathname, onNavigate }) {
+  return (
+    <nav aria-label="Dashboard" className="flex flex-col gap-1">
+      {NAVIGATION.map(({ label, href, icon }) => {
+        const active = isActive(pathname, href);
+        return (
+          <Link
+            key={href}
+            href={href}
+            onClick={onNavigate}
+            aria-current={active ? "page" : undefined}
+            className={`flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium ${
+              active ? "bg-violet-50 text-violet-700" : "text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900"
+            }`}
+          >
+            <span aria-hidden="true">{icon}</span>
+            {label}
+          </Link>
+        );
+      })}
+    </nav>
+  );
+}
+
+function Account({ me }) {
+  if (!me) return null;
+  return (
+    <div className="rounded-xl border border-zinc-200 px-3 py-2.5">
+      <p className="truncate text-sm font-medium" title={me.email}>
+        {me.name || me.email}
+      </p>
+      <p className="mt-0.5 flex items-center gap-1.5 text-xs text-zinc-500">
+        <span
+          className={`rounded-full px-1.5 py-0.5 font-semibold ${
+            me.plan === "pro" ? "bg-linear-to-r from-violet-500 to-cyan-500 text-white" : "bg-zinc-100 text-zinc-600"
+          }`}
+        >
+          {me.plan === "pro" ? "PRO" : "FREE"}
+        </span>
+        {me.dailyLinkLimit} links / day
+      </p>
+    </div>
+  );
+}
+
+export default function DashboardNav() {
+  const pathname = usePathname();
+  const me = useMe();
+  const [open, setOpen] = useState(false);
+
+  return (
+    <>
+      {/* Phones and small tablets: top bar + slide-down menu. */}
+      <header className="sticky top-0 z-20 flex items-center justify-between border-b border-zinc-200 bg-white/90 px-4 py-3 backdrop-blur lg:hidden">
+        <Logo />
+        <button
+          type="button"
+          onClick={() => setOpen((value) => !value)}
+          aria-expanded={open}
+          aria-controls="mobile-nav"
+          className="rounded-lg border border-zinc-200 px-3 py-1.5 text-sm font-medium"
+        >
+          {open ? "Close" : "Menu"}
+        </button>
+      </header>
+      {open && (
+        <div id="mobile-nav" className="flex flex-col gap-3 border-b border-zinc-200 bg-white px-4 py-4 lg:hidden">
+          <NavLinks pathname={pathname} onNavigate={() => setOpen(false)} />
+          <Account me={me} />
+          <LogoutButton />
+        </div>
+      )}
+
+      {/* Wide screens: fixed sidebar. */}
+      <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col gap-6 border-r border-zinc-200 bg-white px-4 py-6 lg:flex">
+        <Logo />
+        <NavLinks pathname={pathname} />
+        <div className="mt-auto flex flex-col gap-2">
+          <Account me={me} />
+          <LogoutButton />
+        </div>
+      </aside>
+    </>
+  );
+}
