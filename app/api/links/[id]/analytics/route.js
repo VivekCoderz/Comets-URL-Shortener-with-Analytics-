@@ -1,9 +1,8 @@
 import mongoose from "mongoose";
 import { getCurrentUser } from "@/lib/auth";
 import { apiError } from "@/lib/errors";
-import { lastIstDays, summarizeStats } from "@/lib/stats";
+import { linkAnalytics } from "@/lib/linkService";
 import { analyticsRangeSchema, firstIssue } from "@/lib/validators";
-import { DailyStatModel } from "@/models/DailyStat";
 import { LinkModel } from "@/models/Link";
 
 // GET /api/links/[id]/analytics?range=7|30|90   (board task CMT-26)
@@ -33,11 +32,5 @@ export async function GET(request, { params }) {
     : null;
   if (!link) return apiError("NOT_FOUND", "Link not found", 404);
 
-  const days = lastIstDays(range.data);
-  const stats = await DailyStatModel.find({
-    linkId: link._id,
-    day: { $gte: days[0], $lte: days[days.length - 1] },
-  }).lean();
-
-  return Response.json(summarizeStats(stats, days));
+  return Response.json(await linkAnalytics(link._id, range.data));
 }

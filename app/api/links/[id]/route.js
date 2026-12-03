@@ -1,8 +1,10 @@
 import mongoose from "mongoose";
-import { getCurrentUser } from "@/lib/auth";
+import { getCurrentUser, hashPassword } from "@/lib/auth";
 import { apiError, readJson } from "@/lib/errors";
 import { deleteLinkCache } from "@/lib/linkCache";
 import { publicLink } from "@/lib/links";
+import { getHitsForLinks, getStatus } from "@/lib/linkStatus";
+import { checkUrlSafety, UNSAFE_URL_MESSAGE } from "@/lib/safeBrowsing";
 import { editLinkSchema, firstIssue } from "@/lib/validators";
 import { LinkModel } from "@/models/Link";
 
@@ -18,13 +20,33 @@ async function findOwnLink(id, user) {
   // A bad id (e.g. "abc") can't match anything, so treat it as not found
   // instead of letting MongoDB throw a CastError.
   if (!mongoose.isValidObjectId(id)) return null;
-  return LinkModel.findOne({ _id: id, userId: user._id, isDeleted: false });
+  // +passwordHash so publicLink() can send hasPassword, and so PATCH can
+  // tell whether a password is set (the hash is hidden by default).
+  return LinkModel.findOne({ _id: id, userId: user._id, isDeleted: false }).select("+passwordHash");
 }
 
-// PATCH /api/links/[id]  { longUrl?, title?, isActive?, expiresAt?, maxClicks? }  →  200 { link }
+// GET /api/links/[id]  →  200 { link }   one link with its settings (PRD section 9)
+export async function GET(_request, { params }) {
+  const user = await getCurrentUser(); // also connects to MongoDB
+  if (!user) return apiError("UNAUTHORIZED", "Please log in", 401);
+
+  const { id } = await params;
+  const link = await findOwnLink(id, user);
+  if (!link) return apiError("NOT_FOUND", "Link not found", 404);
+
+  const hits = await getHitsForLinks([link]);
+  return Response.json({
+    link: { ...publicLink(link), status: getStatus(link, hits.get(link.code) ?? 0) },
+  });
+}
+
+// PATCH /api/links/[id]  { longUrl?, title?, isActive?, expiresAt?, maxClicks?, password? }  →  200 { link }
 // expiresAt / maxClicks: null removes the limit (CMT-32). Moving the expiry date
 // into the future, or raising the click limit, makes an expired link work again.
 // The click counter in Redis (link:hits:{code}) is NOT reset when maxClicks changes.
+// password (CMT-44): a new password (6–128 characters) sets or replaces it,
+// null removes it, so the link opens directly again.
+// longUrl (CMT-52): a new destination is checked with Safe Browsing → 422 if flagged.
 export async function PATCH(request, { params }) {
   const user = await getCurrentUser(); // also connects to MongoDB
   if (!user) return apiError("UNAUTHORIZED", "Please log in", 401);
@@ -38,14 +60,31 @@ export async function PATCH(request, { params }) {
 
   // Only change the fields that were sent. Zod already removed any other
   // fields (like `code` or `userId`), so nobody can change those.
-  for (const [field, value] of Object.entries(parsed.data)) {
+  const { password, ...fields } = parsed.data;
+
+  // A new destination gets the same Safe Browsing check as a new link
+  // (CMT-52, PRD FR-13). Checked before anything changes, so a flagged
+  // URL leaves the link exactly as it was.
+  if (fields.longUrl !== undefined) {
+    const safetyStatus = await checkUrlSafety(fields.longUrl);
+    if (safetyStatus === "unsafe") return apiError("UNSAFE_URL", UNSAFE_URL_MESSAGE, 422);
+    link.safetyStatus = safetyStatus;
+    link.safetyCheckedAt = safetyStatus === "unchecked" ? null : new Date();
+  }
+  for (const [field, value] of Object.entries(fields)) {
     if (value !== undefined) link[field] = value;
   }
+
+  // We only ever store the bcrypt hash, never the password itself.
+  // Setting the field to undefined makes Mongoose remove it from the document.
+  if (password === null) link.passwordHash = undefined;
+  else if (password !== undefined) link.passwordHash = await hashPassword(password);
   await link.save();
 
   // Remove the old cached copy so the redirect uses the new destination, the
   // new active/disabled state, or the new expiry date / click limit (CMT-32) on
-  // the very next click (PRD FR-05, T6).
+  // the very next click (PRD FR-05, T6). Same for a password that was set or
+  // removed: the cached copy holds hasPassword (CMT-44).
   await deleteLinkCache(link.code);
   return Response.json({ link: publicLink(link) });
 }

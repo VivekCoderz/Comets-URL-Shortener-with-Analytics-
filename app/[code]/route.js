@@ -1,5 +1,5 @@
-import { randomUUID } from "node:crypto";
 import { after, connection, NextResponse } from "next/server";
+import { buildClickEvent } from "@/lib/clickEvent";
 import { pushClickEvent } from "@/lib/clicks";
 import { connectDB } from "@/lib/db";
 import { isBotUserAgent } from "@/lib/enrich";
@@ -16,28 +16,25 @@ import { z } from "zod";
 
 const codeSchema = z.string().min(1);
 
-function clickEvent(request, link, clickedAt) {
-  const ip = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "";
-
-  return {
-    eventId: randomUUID(),
-    linkId: link.id,
-    time: clickedAt.toISOString(),
-    ip,
-    ua: request.headers.get("user-agent") || "",
-    referrer: request.headers.get("referer") || "",
-    country: request.headers.get("x-vercel-ip-country") || "Unknown",
-    source: new URL(request.url).searchParams.get("src") === "qr" ? "qr" : "link",
-  };
-}
-
 // Unknown or deleted code: show the "Link not found" page (CMT-19).
 // That page calls notFound(), so the browser gets the 404 page and a 404 status.
 function linkNotFound(request) {
   return NextResponse.redirect(new URL("/link-not-found", request.url), 302);
 }
 
-function expiredRedirect(request) {
+function expiredResponse(request) {
+  const acceptsJson = request.headers
+    .get("accept")
+    ?.split(",")
+    .some((mediaType) => mediaType.split(";")[0].trim().toLowerCase() === "application/json");
+
+  if (acceptsJson) {
+    return NextResponse.json(
+      { error: { code: "LINK_EXPIRED", message: "This link has expired." } },
+      { status: 410 },
+    );
+  }
+
   return NextResponse.redirect(new URL("/expired", request.url), 302);
 }
 
@@ -89,12 +86,16 @@ async function redirect(request, params, result) {
       expiresAt: document.expiresAt?.toISOString() ?? null,
       maxClicks: document.maxClicks,
       hasPassword: Boolean(document.passwordHash),
+      unsafe: document.safetyStatus === "unsafe",
     };
     await cacheRedirectLink(code, link);
   }
 
+  // Flagged by Safe Browsing after it was made (PRD FR-13): warn, never redirect.
+  if (link.unsafe) return NextResponse.redirect(new URL("/unsafe", request.url), 302);
+
   if (!link.active || (link.expiresAt && Date.parse(link.expiresAt) <= Date.now())) {
-    return expiredRedirect(request);
+    return expiredResponse(request);
   }
 
   // Click limit (PRD FR-08, CMT-30). INCR is atomic: if 20 people click at the
@@ -107,10 +108,10 @@ async function redirect(request, params, result) {
   if (link.maxClicks !== null && link.maxClicks !== undefined) {
     if (isBotUserAgent(request.headers.get("user-agent"))) {
       const hits = await getLinkHits(code);
-      if (hits !== null && hits >= link.maxClicks) return expiredRedirect(request);
+      if (hits !== null && hits >= link.maxClicks) return expiredResponse(request);
     } else {
       const hits = await incrementLinkHits(code);
-      if (hits !== null && hits > link.maxClicks) return expiredRedirect(request);
+      if (hits !== null && hits > link.maxClicks) return expiredResponse(request);
     }
   }
 
@@ -119,7 +120,7 @@ async function redirect(request, params, result) {
   }
 
   const clickedAt = new Date();
-  const event = clickEvent(request, link, clickedAt);
+  const event = buildClickEvent(request, { ...link, code }, { clickedAt });
   after(() => pushClickEvent(event));
 
   return NextResponse.redirect(link.url, 302);

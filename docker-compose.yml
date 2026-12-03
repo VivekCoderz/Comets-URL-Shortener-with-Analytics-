@@ -1,0 +1,28 @@
+# Local MongoDB + Redis for development, no Atlas/Upstash account needed.
+#   docker compose up -d
+# then in .env.local:
+#   MONGODB_URI=mongodb://127.0.0.1:27017/comets-url-shortener
+#   UPSTASH_REDIS_REST_URL=http://127.0.0.1:8079
+#   UPSTASH_REDIS_REST_TOKEN=local-dev-token
+# and: npm run seed && npm run dev
+services:
+  mongo:
+    image: mongo:8
+    ports: ["27017:27017"]
+    volumes: ["mongo-data:/data/db"]
+
+  redis:
+    image: redis:7-alpine
+
+  # Upstash-compatible REST proxy in front of Redis (@upstash/redis talks REST).
+  srh:
+    image: hiett/serverless-redis-http:latest
+    ports: ["8079:80"]
+    environment:
+      SRH_MODE: env
+      SRH_TOKEN: local-dev-token
+      SRH_CONNECTION_STRING: redis://redis:6379
+    depends_on: [redis]
+
+volumes:
+  mongo-data:
