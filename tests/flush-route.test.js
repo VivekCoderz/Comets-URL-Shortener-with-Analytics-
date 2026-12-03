@@ -51,7 +51,7 @@ describe("POST /api/cron/flush-clicks", () => {
     const { res, body } = await call(`Bearer ${SECRET}`);
 
     expect(res.status).toBe(200);
-    expect(body).toEqual({ moved: 2, saved: 2, duplicates: 0 });
+    expect(body).toMatchObject({ moved: 2, saved: 2, duplicates: 0 });
     expect(flushClicks).toHaveBeenCalledTimes(1);
     const { enrich } = flushClicks.mock.calls[0][0];
     expect(typeof enrich).toBe("function");

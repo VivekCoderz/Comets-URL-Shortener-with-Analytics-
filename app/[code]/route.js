@@ -86,9 +86,13 @@ async function redirect(request, params, result) {
       expiresAt: document.expiresAt?.toISOString() ?? null,
       maxClicks: document.maxClicks,
       hasPassword: Boolean(document.passwordHash),
+      unsafe: document.safetyStatus === "unsafe",
     };
     await cacheRedirectLink(code, link);
   }
+
+  // Flagged by Safe Browsing after it was made (PRD FR-13): warn, never redirect.
+  if (link.unsafe) return NextResponse.redirect(new URL("/unsafe", request.url), 302);
 
   if (!link.active || (link.expiresAt && Date.parse(link.expiresAt) <= Date.now())) {
     return expiredResponse(request);
