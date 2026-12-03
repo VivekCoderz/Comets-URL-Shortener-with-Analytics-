@@ -11,14 +11,16 @@
     "try:shorten": "node --env-file=.env.local scripts/try-shorten.js",
     "try:maxclicks": "node --env-file=.env.local scripts/maxClicksTest.js",
     "try:limit": "node --env-file=.env.local scripts/limitTest.js",
-    "test": "vitest run"
+    "test": "vitest run",
+    "seed": "node --env-file=.env.local scripts/seed.js",
+    "verify:stats": "node --env-file=.env.local scripts/verifyStats.js"
   },
   "dependencies": {
     "@upstash/redis": "^1.41.0",
     "bcryptjs": "^3.0.3",
     "jose": "^6.2.15",
     "mongoose": "^9.11.4",
-    "next": "16.4.4",
+    "next": "16.4.6",
     "qrcode": "^1.5.4",
     "react": "19.3.0",
     "react-dom": "19.3.0",
@@ -31,7 +33,7 @@
     "@tailwindcss/turbopack": "^4",
     "babel-plugin-react-compiler": "1.0.0",
     "eslint": "^9",
-    "eslint-config-next": "16.4.4",
+    "eslint-config-next": "16.4.6",
     "tailwindcss": "^4",
     "vitest": "^5.1.0"
   },

@@ -78,6 +78,8 @@ describe("alias rules (unit)", () => {
         "settings", "favicon.ico", "robots.txt",
         // Added with CMT-19: the page unknown short codes are sent to.
         "link-not-found",
+        // Added with the unsafe-link page, billing page, sitemap and OpenAPI spec.
+        "unsafe", "billing", "sitemap.xml", "openapi.json",
       ].sort(),
     );
     expect(isReserved("Login")).toBe(true);
