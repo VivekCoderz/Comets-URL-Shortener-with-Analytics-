@@ -3,6 +3,7 @@ import { getCurrentUser, hashPassword } from "@/lib/auth";
 import { generateCode } from "@/lib/codeGen";
 import { connectDB } from "@/lib/db";
 import { apiError, readJson } from "@/lib/errors";
+import { deleteLinkCache } from "@/lib/linkCache";
 import { publicLink } from "@/lib/links";
 import { clientIp, giveBackDailyLink, rateLimitHeaders, takeDailyLink } from "@/lib/rateLimit";
 import { getHitsForLinks, getStatus } from "@/lib/linkStatus";
@@ -186,7 +187,14 @@ export async function POST(request) {
   // the other gets error 11000, which we turn into 409.
   if (alias) {
     try {
-      return created(await LinkModel.create({ ...fields, code: alias, isCustomAlias: true }));
+      const link = await LinkModel.create({ ...fields, code: alias, isCustomAlias: true });
+      // If someone opened /<alias> before it existed, the redirect cached it as
+      // "not found" for 60 s. Clear that so the new link works right away.
+      // Best effort: the link is already saved, so a Redis error must not fail the request.
+      await deleteLinkCache(alias).catch((error) =>
+        console.warn(`[redis] del link:${alias} failed: ${error?.message ?? error}`),
+      );
+      return created(link);
     } catch (error) {
       // Nothing was created, so this try doesn't use up today's allowance.
       await giveBackDailyLink(taken);
