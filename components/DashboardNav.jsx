@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import BrandLogo from "@/components/BrandLogo";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import LogoutButton from "@/app/dashboard/logout-button";
@@ -22,12 +23,7 @@ function isActive(pathname, href) {
 
 function Logo() {
   return (
-    <Link href="/dashboard" className="flex items-center gap-2 px-3 text-lg font-semibold tracking-tight">
-      <span className="relative block h-7 w-7 rounded-lg bg-linear-to-br from-violet-500 to-cyan-500">
-        <span className="absolute top-1.5 right-1.5 h-2 w-2 rounded-full bg-white" />
-      </span>
-      Comets
-    </Link>
+    <BrandLogo href="/dashboard" tone="light" size="sm" className="px-3" />
   );
 }
 
@@ -59,7 +55,9 @@ function NavLinks({ pathname, onNavigate }) {
             onClick={onNavigate}
             aria-current={active ? "page" : undefined}
             className={`flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium ${
-              active ? "bg-violet-50 text-violet-700" : "text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900"
+              active
+                ? "bg-orange-50 text-orange-700"
+                : "text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900"
             }`}
           >
             <span aria-hidden="true">{icon}</span>
@@ -81,7 +79,9 @@ function Account({ me }) {
       <p className="mt-0.5 flex items-center gap-1.5 text-xs text-zinc-500">
         <span
           className={`rounded-full px-1.5 py-0.5 font-semibold ${
-            me.plan === "pro" ? "bg-linear-to-r from-violet-500 to-cyan-500 text-white" : "bg-zinc-100 text-zinc-600"
+            me.plan === "pro"
+              ? "bg-linear-to-r from-orange-500 to-orange-600 text-white"
+              : "bg-zinc-100 text-zinc-600"
           }`}
         >
           {me.plan === "pro" ? "PRO" : "FREE"}
@@ -113,7 +113,10 @@ export default function DashboardNav() {
         </button>
       </header>
       {open && (
-        <div id="mobile-nav" className="flex flex-col gap-3 border-b border-zinc-200 bg-white px-4 py-4 lg:hidden">
+        <div
+          id="mobile-nav"
+          className="flex flex-col gap-3 border-b border-zinc-200 bg-white px-4 py-4 lg:hidden"
+        >
           <NavLinks pathname={pathname} onNavigate={() => setOpen(false)} />
           <Account me={me} />
           <LogoutButton />

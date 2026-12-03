@@ -22,7 +22,9 @@ const SAFETY_BADGES = {
 function SafetyBadge({ status }) {
   const badge = SAFETY_BADGES[status] ?? SAFETY_BADGES.unchecked;
   return (
-    <span className={`rounded-full px-2 py-0.5 text-xs font-medium whitespace-nowrap ${badge.className}`}>
+    <span
+      className={`rounded-full px-2 py-0.5 text-xs font-medium whitespace-nowrap ${badge.className}`}
+    >
       {badge.label}
     </span>
   );
@@ -37,7 +39,7 @@ const dateFormat = new Intl.DateTimeFormat("en-IN", {
 const numberFormat = new Intl.NumberFormat("en-IN");
 
 const inputClass =
-  "w-full rounded-xl border border-zinc-300 px-4 py-2.5 font-normal outline-none focus:border-violet-500 focus:ring-4 focus:ring-violet-100";
+  "w-full rounded-xl border border-zinc-300 px-4 py-2.5 font-normal outline-none focus:border-orange-500 focus:ring-4 focus:ring-orange-100";
 const smallButton =
   "rounded-lg border border-zinc-200 bg-white px-3 py-2 text-sm font-medium hover:bg-zinc-50";
 
@@ -45,7 +47,11 @@ const smallButton =
 // Each row: short link, destination, clicks, created, and Copy / Edit / Delete.
 // Change `refreshKey` to load the list again, e.g. after a new link is created.
 export default function LinkTable({ refreshKey = 0 }) {
-  const [state, setState] = useState({ status: "loading", links: [], error: "" });
+  const [state, setState] = useState({
+    status: "loading",
+    links: [],
+    error: "",
+  });
   // Bumped after an edit or delete so the list is loaded again.
   const [version, setVersion] = useState(0);
   const [editing, setEditing] = useState(null); // the link in the edit popup
@@ -71,7 +77,11 @@ export default function LinkTable({ refreshKey = 0 }) {
         setState({ status: "ready", links: body.links, error: "" });
       } catch {
         if (!ignore) {
-          setState({ status: "error", links: [], error: "Could not reach the server." });
+          setState({
+            status: "error",
+            links: [],
+            error: "Could not reach the server.",
+          });
         }
       }
     }
@@ -92,7 +102,9 @@ export default function LinkTable({ refreshKey = 0 }) {
   } else if (state.status === "error") {
     content = <TableMessage tone="error">{state.error}</TableMessage>;
   } else if (state.links.length === 0) {
-    content = <TableMessage>No links yet. Create your first one above.</TableMessage>;
+    content = (
+      <TableMessage>No links yet. Create your first one above.</TableMessage>
+    );
   } else {
     content = (
       <div className="overflow-x-auto rounded-2xl border border-zinc-200 bg-white shadow-sm">
@@ -110,23 +122,32 @@ export default function LinkTable({ refreshKey = 0 }) {
           <tbody className="divide-y divide-zinc-100">
             {state.links.map((link) => (
               <tr key={link.id}>
-                <td className="px-5 py-4 font-mono font-semibold whitespace-nowrap text-violet-600">
+                <td className="px-5 py-4 font-mono font-semibold whitespace-nowrap text-orange-600">
                   /{link.code}
                   {/* 🔒 = password-protected (screen 06, CMT-44). */}
                   {link.hasPassword && (
-                    <span title="Password-protected" aria-label="Password-protected" className="ml-1.5">
+                    <span
+                      title="Password-protected"
+                      aria-label="Password-protected"
+                      className="ml-1.5"
+                    >
                       🔒
                     </span>
                   )}
                 </td>
                 {/* Long URLs are cut short; the full URL shows on hover (PRD FR-14). */}
-                <td className="max-w-xs truncate px-5 py-4 text-zinc-600" title={link.longUrl}>
+                <td
+                  className="max-w-xs truncate px-5 py-4 text-zinc-600"
+                  title={link.longUrl}
+                >
                   {link.longUrl.replace(/^https?:\/\//, "")}
                 </td>
                 <td className="px-5 py-4">
                   <SafetyBadge status={link.safetyStatus} />
                 </td>
-                <td className="px-5 py-4 font-semibold">{numberFormat.format(link.totalClicks)}</td>
+                <td className="px-5 py-4 font-semibold">
+                  {numberFormat.format(link.totalClicks)}
+                </td>
                 <td className="px-5 py-4 whitespace-nowrap text-zinc-600">
                   {dateFormat.format(new Date(link.createdAt))}
                 </td>
@@ -267,17 +288,31 @@ function EditLinkPopup({ link, onClose, onSaved }) {
   return (
     <Modal open={Boolean(link)} onClose={close} labelledBy="edit-title">
       {link && (
-        <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-4">
+        <form
+          onSubmit={handleSubmit}
+          noValidate
+          className="flex flex-col gap-4"
+        >
           <div>
-            <h2 id="edit-title" className="font-mono text-lg font-semibold text-violet-600">
+            <h2
+              id="edit-title"
+              className="font-mono text-lg font-semibold text-orange-600"
+            >
               /{link.code}
             </h2>
-            <p className="text-sm text-zinc-500">The short code can&apos;t be changed after creation.</p>
+            <p className="text-sm text-zinc-500">
+              The short code can&apos;t be changed after creation.
+            </p>
           </div>
 
           <label className="flex flex-col gap-1.5 text-sm font-medium">
             Destination URL
-            <input name="longUrl" type="url" defaultValue={link.longUrl} className={inputClass} />
+            <input
+              name="longUrl"
+              type="url"
+              defaultValue={link.longUrl}
+              className={inputClass}
+            />
           </label>
 
           <label className="flex flex-col gap-1.5 text-sm font-medium">
@@ -305,12 +340,18 @@ function EditLinkPopup({ link, onClose, onSaved }) {
           )}
 
           <label className="flex flex-col gap-1.5 text-sm font-medium">
-            {link.hasPassword ? "Change password (optional)" : "Password (optional)"}
+            {link.hasPassword
+              ? "Change password (optional)"
+              : "Password (optional)"}
             <input
               name="password"
               type="password"
               autoComplete="new-password"
-              placeholder={link.hasPassword ? "Leave empty to keep the current one" : "6+ characters"}
+              placeholder={
+                link.hasPassword
+                  ? "Leave empty to keep the current one"
+                  : "6+ characters"
+              }
               className={inputClass}
             />
           </label>
@@ -322,13 +363,17 @@ function EditLinkPopup({ link, onClose, onSaved }) {
           )}
 
           <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
-            <button type="button" onClick={close} className={`${smallButton} px-5 py-2.5`}>
+            <button
+              type="button"
+              onClick={close}
+              className={`${smallButton} px-5 py-2.5`}
+            >
               Cancel
             </button>
             <button
               type="submit"
               disabled={saving}
-              className="rounded-xl bg-linear-to-r from-violet-500 to-cyan-500 px-5 py-2.5 text-sm font-semibold text-white hover:opacity-90 disabled:opacity-60"
+              className="rounded-xl bg-linear-to-r from-orange-500 to-orange-600 px-5 py-2.5 text-sm font-semibold text-white hover:opacity-90 disabled:opacity-60"
             >
               {saving ? "Saving…" : "Save changes"}
             </button>
@@ -364,10 +409,12 @@ function DeleteLinkPopup({ link, onClose, onDeleted }) {
       {link && (
         <>
           <h2 id="delete-title" className="text-lg font-semibold">
-            Delete <span className="font-mono text-violet-600">/{link.code}</span>?
+            Delete{" "}
+            <span className="font-mono text-orange-600">/{link.code}</span>?
           </h2>
           <p className="mt-2 text-sm text-zinc-500">
-            The short link will stop working, and this code can&apos;t be used again.
+            The short link will stop working, and this code can&apos;t be used
+            again.
           </p>
 
           {error && (
@@ -377,7 +424,11 @@ function DeleteLinkPopup({ link, onClose, onDeleted }) {
           )}
 
           <div className="mt-5 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
-            <button type="button" onClick={close} className={`${smallButton} px-5 py-2.5`}>
+            <button
+              type="button"
+              onClick={close}
+              className={`${smallButton} px-5 py-2.5`}
+            >
               Cancel
             </button>
             <button

@@ -1,7 +1,7 @@
 import PlanPicker from "@/components/PlanPicker";
 
 // /dashboard/billing: see and switch your plan (PRD FR-15).
-export const metadata = { title: "Plan & billing · Comets" };
+export const metadata = { title: "Plan & billing · CometURL" };
 
 export default function BillingPage() {
   return (

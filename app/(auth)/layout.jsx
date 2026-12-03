@@ -1,30 +1,23 @@
-import Link from "next/link";
+import BrandLogo, { BRAND } from "@/components/BrandLogo";
 
 // Shared frame for /signup and /login (screens PDF v2, screen 04).
 // Left: dark brand panel. Right: the page's form (children).
 // "(auth)" is a route group: the brackets keep it out of the URL,
 // so the pages are /signup and /login, not /auth/signup.
 
-// The gradient square with a white dot used as the Comets logo in the screens.
-function Logo() {
-  return (
-    <Link href="/" className="flex items-center gap-2 text-lg font-semibold tracking-tight">
-      <span className="relative block h-7 w-7 rounded-lg bg-linear-to-br from-violet-500 to-cyan-500">
-        <span className="absolute top-1.5 right-1.5 h-2 w-2 rounded-full bg-white" />
-      </span>
-      Comets
-    </Link>
-  );
+// CometURL logo: white on the dark brand panel, navy above the form on phones.
+function Logo({ tone = "dark" }) {
+  return <BrandLogo tone={tone} size="md" />;
 }
 
 export default function AuthLayout({ children }) {
   return (
     <div className="flex min-h-screen flex-1">
       {/* Brand panel. Hidden on phones so the form fits the screen. */}
-      <aside className="relative hidden w-1/2 flex-col justify-between overflow-hidden bg-[#0b1020] p-10 text-white lg:flex">
+      <aside className="relative hidden w-1/2 flex-col justify-between overflow-hidden bg-[#050B2B] p-10 text-white lg:flex">
         {/* Soft coloured glows in the background (decoration only). */}
-        <div className="pointer-events-none absolute -top-20 -left-24 h-96 w-96 rounded-full bg-violet-600/30 blur-3xl" />
-        <div className="pointer-events-none absolute -bottom-24 left-1/3 h-80 w-80 rounded-full bg-purple-600/25 blur-3xl" />
+        <div className="pointer-events-none absolute -top-20 -left-24 h-96 w-96 rounded-full bg-orange-600/30 blur-3xl" />
+        <div className="pointer-events-none absolute -bottom-24 left-1/3 h-80 w-80 rounded-full bg-blue-700/25 blur-3xl" />
 
         <div className="relative">
           <Logo />
@@ -34,13 +27,13 @@ export default function AuthLayout({ children }) {
           <h2 className="text-4xl leading-tight font-bold tracking-tight">
             Every click,
             <br />
-            <span className="bg-linear-to-r from-violet-400 to-cyan-400 bg-clip-text text-transparent">
+            <span className="bg-linear-to-r from-orange-400 to-amber-300 bg-clip-text text-transparent">
               counted right.
             </span>
           </h2>
           <p className="mt-4 text-sm text-zinc-300">
-            Save your links, see real visitors (no bots, no refreshes) and manage all your QR
-            codes in one place.
+            Save your links, see real visitors (no bots, no refreshes) and
+            manage all your QR codes in one place.
           </p>
 
           {/* Example stats card from the screen design. The numbers are a fixed
@@ -59,11 +52,15 @@ export default function AuthLayout({ children }) {
                 <p className="text-2xl font-bold">94</p>
                 <p className="text-xs text-zinc-400">unique</p>
               </div>
-              <svg viewBox="0 0 140 36" className="ml-auto h-9 w-36" aria-hidden="true">
+              <svg
+                viewBox="0 0 140 36"
+                className="ml-auto h-9 w-36"
+                aria-hidden="true"
+              >
                 <polyline
                   points="0,32 12,22 24,26 36,20 48,22 60,14 72,16 84,12 96,10 108,4 120,4 140,6"
                   fill="none"
-                  stroke="#a5b4fc"
+                  stroke="#FFB347"
                   strokeWidth="2"
                   strokeLinecap="round"
                   strokeLinejoin="round"
@@ -73,7 +70,9 @@ export default function AuthLayout({ children }) {
           </div>
         </div>
 
-        <p className="relative text-xs text-zinc-400">Team Comets · Elite Batch</p>
+        <p className="relative text-xs text-zinc-400">
+          {BRAND.tagline} · Team Comets
+        </p>
       </aside>
 
       {/* Form side */}
@@ -81,7 +80,7 @@ export default function AuthLayout({ children }) {
         <div className="w-full max-w-sm">
           {/* On phones the brand panel is hidden, so show the logo here instead. */}
           <div className="mb-8 lg:hidden">
-            <Logo />
+            <Logo tone="light" />
           </div>
           {children}
         </div>

@@ -8,7 +8,11 @@ import { PLANS } from "@/lib/plans";
 // Logged-in users can switch plans here; guests are sent to sign up.
 // Test mode: no payment is taken (see app/api/billing/plan/route.js).
 
-const priceFormat = new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 });
+const priceFormat = new Intl.NumberFormat("en-IN", {
+  style: "currency",
+  currency: "INR",
+  maximumFractionDigits: 0,
+});
 
 export default function PlanPicker({ dark = false }) {
   // undefined = still loading, null = guest
@@ -37,11 +41,15 @@ export default function PlanPicker({ dark = false }) {
         body: JSON.stringify({ plan: planId }),
       });
       const body = await response.json();
-      if (!response.ok) throw new Error(body.error?.message ?? "Could not change the plan");
+      if (!response.ok)
+        throw new Error(body.error?.message ?? "Could not change the plan");
       setMe(body.user);
       setMessage({
         ok: true,
-        text: planId === "pro" ? "You are on Pro now. Enjoy the higher limits!" : "You are back on the Free plan.",
+        text:
+          planId === "pro"
+            ? "You are on Pro now. Enjoy the higher limits!"
+            : "You are back on the Free plan.",
       });
     } catch (error) {
       setMessage({ ok: false, text: error.message });
@@ -50,7 +58,9 @@ export default function PlanPicker({ dark = false }) {
     }
   }
 
-  const card = dark ? "border-white/10 bg-white/5 text-white" : "border-zinc-200 bg-white text-zinc-900";
+  const card = dark
+    ? "border-white/10 bg-white/5 text-white"
+    : "border-zinc-200 bg-white text-zinc-900";
   const muted = dark ? "text-zinc-400" : "text-zinc-500";
 
   return (
@@ -63,18 +73,20 @@ export default function PlanPicker({ dark = false }) {
             <section
               key={plan.id}
               className={`relative flex flex-col gap-4 rounded-2xl border p-6 ${card} ${
-                pro ? "ring-2 ring-violet-500" : ""
+                pro ? "ring-2 ring-orange-500" : ""
               }`}
             >
               {pro && (
-                <span className="absolute -top-3 left-6 rounded-full bg-linear-to-r from-violet-500 to-cyan-500 px-3 py-0.5 text-xs font-semibold text-white">
+                <span className="absolute -top-3 left-6 rounded-full bg-linear-to-r from-orange-500 to-orange-600 px-3 py-0.5 text-xs font-semibold text-white">
                   Most popular
                 </span>
               )}
               <div>
                 <h2 className="text-lg font-semibold">{plan.name}</h2>
                 <p className="mt-1">
-                  <span className="text-3xl font-bold">{priceFormat.format(plan.priceInr)}</span>
+                  <span className="text-3xl font-bold">
+                    {priceFormat.format(plan.priceInr)}
+                  </span>
                   <span className={`text-sm ${muted}`}> / month</span>
                 </p>
               </div>
@@ -90,16 +102,20 @@ export default function PlanPicker({ dark = false }) {
               </ul>
 
               {me === undefined ? (
-                <span className={`h-10 animate-pulse rounded-xl ${dark ? "bg-white/10" : "bg-zinc-100"}`} />
+                <span
+                  className={`h-10 animate-pulse rounded-xl ${dark ? "bg-white/10" : "bg-zinc-100"}`}
+                />
               ) : me === null ? (
                 <Link
                   href="/signup"
-                  className="rounded-xl bg-linear-to-r from-violet-500 to-cyan-500 px-4 py-2.5 text-center text-sm font-semibold text-white hover:opacity-90"
+                  className="rounded-xl bg-linear-to-r from-orange-500 to-orange-600 px-4 py-2.5 text-center text-sm font-semibold text-white hover:opacity-90"
                 >
                   {pro ? "Start with Pro" : "Sign up free"}
                 </Link>
               ) : current ? (
-                <span className={`rounded-xl border px-4 py-2.5 text-center text-sm font-semibold ${dark ? "border-white/20" : "border-zinc-200"}`}>
+                <span
+                  className={`rounded-xl border px-4 py-2.5 text-center text-sm font-semibold ${dark ? "border-white/20" : "border-zinc-200"}`}
+                >
                   Your current plan
                 </span>
               ) : (
@@ -109,13 +125,17 @@ export default function PlanPicker({ dark = false }) {
                   onClick={() => choose(plan.id)}
                   className={`rounded-xl px-4 py-2.5 text-sm font-semibold disabled:opacity-60 ${
                     pro
-                      ? "bg-linear-to-r from-violet-500 to-cyan-500 text-white hover:opacity-90"
+                      ? "bg-linear-to-r from-orange-500 to-orange-600 text-white hover:opacity-90"
                       : dark
                         ? "border border-white/20 hover:bg-white/10"
                         : "border border-zinc-200 hover:bg-zinc-50"
                   }`}
                 >
-                  {busy === plan.id ? "Switching…" : pro ? "Upgrade to Pro" : "Switch to Free"}
+                  {busy === plan.id
+                    ? "Switching…"
+                    : pro
+                      ? "Upgrade to Pro"
+                      : "Switch to Free"}
                 </button>
               )}
             </section>
@@ -132,8 +152,8 @@ export default function PlanPicker({ dark = false }) {
         </p>
       )}
       <p className={`text-xs ${muted}`}>
-        Test mode: switching plans is free and no card is needed. Real payments (e.g. Razorpay) plug into the same
-        plan switch later.
+        Test mode: switching plans is free and no card is needed. Real payments
+        (e.g. Razorpay) plug into the same plan switch later.
       </p>
     </div>
   );

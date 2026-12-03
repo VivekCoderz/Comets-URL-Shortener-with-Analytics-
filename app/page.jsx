@@ -45,7 +45,7 @@ function Hero({ user, onCreated }) {
   return (
     <div
       id="top"
-      className="relative flex flex-1 flex-col overflow-x-clip bg-[#0b1020] text-white"
+      className="relative flex flex-1 flex-col overflow-x-clip bg-[#050B2B] text-white"
     >
       {/* Background: drifting colour glows, a faint grid and a few comets.
           Decoration only (aria-hidden), and still for reduced-motion users. */}
@@ -53,9 +53,9 @@ function Hero({ user, onCreated }) {
         aria-hidden="true"
         className="pointer-events-none absolute inset-x-0 top-0 h-[900px] overflow-hidden"
       >
-        <div className="animate-aurora absolute -top-40 -left-32 h-[520px] w-[520px] rounded-full bg-violet-600/35 blur-[110px]" />
-        <div className="animate-aurora absolute -top-32 -right-40 h-[480px] w-[480px] rounded-full bg-cyan-500/25 blur-[110px] [animation-delay:-6s]" />
-        <div className="animate-aurora absolute top-72 left-1/3 h-[420px] w-[420px] rounded-full bg-fuchsia-600/20 blur-[120px] [animation-delay:-12s]" />
+        <div className="animate-aurora absolute -top-40 -left-32 h-[520px] w-[520px] rounded-full bg-orange-600/35 blur-[110px]" />
+        <div className="animate-aurora absolute -top-32 -right-40 h-[480px] w-[480px] rounded-full bg-blue-600/25 blur-[110px] [animation-delay:-6s]" />
+        <div className="animate-aurora absolute top-72 left-1/3 h-[420px] w-[420px] rounded-full bg-blue-700/20 blur-[120px] [animation-delay:-12s]" />
         <div className="bg-grid absolute inset-0" />
         {[
           ["10%", "75%", "0s"],
@@ -67,7 +67,7 @@ function Hero({ user, onCreated }) {
             className="animate-comet absolute h-px w-40 bg-linear-to-r from-white to-transparent"
             style={{ top, left, animationDelay: delay }}
           >
-            <span className="absolute top-1/2 left-0 h-1.5 w-1.5 -translate-y-1/2 rounded-full bg-white shadow-[0_0_12px_4px_rgba(167,139,250,0.8)]" />
+            <span className="absolute top-1/2 left-0 h-1.5 w-1.5 -translate-y-1/2 rounded-full bg-white shadow-[0_0_12px_4px_rgba(255,154,46,0.85)]" />
           </span>
         ))}
       </div>
@@ -76,7 +76,7 @@ function Hero({ user, onCreated }) {
 
       <main className="relative mx-auto flex w-full max-w-4xl flex-col items-center gap-6 px-4 pt-16 pb-24 text-center sm:pt-24">
         <p className="animate-fade-up flex items-center gap-2 rounded-full border border-white/15 bg-white/5 py-1 pr-4 pl-1 text-sm text-zinc-200 backdrop-blur">
-          <span className="rounded-full bg-linear-to-r from-violet-500 to-cyan-500 px-2.5 py-0.5 text-xs font-semibold">
+          <span className="rounded-full bg-linear-to-r from-orange-500 to-orange-600 px-2.5 py-0.5 text-xs font-semibold">
             {user ? "Hi" : "New"}
           </span>
           {user
@@ -87,7 +87,7 @@ function Hero({ user, onCreated }) {
         <h1 className="animate-fade-up text-5xl leading-[1.05] font-bold tracking-tight [animation-delay:100ms] sm:text-7xl">
           Long links, made
           <br />
-          <span className="animate-gradient bg-linear-to-r from-violet-400 via-cyan-300 to-violet-400 bg-clip-text text-transparent">
+          <span className="animate-gradient bg-linear-to-r from-orange-400 via-amber-200 to-orange-400 bg-clip-text text-transparent">
             <RotatingWord
               words={["short", "beautiful", "trackable", "brandable", "safe"]}
             />
@@ -100,7 +100,7 @@ function Hero({ user, onCreated }) {
         </p>
 
         <div className="animate-fade-up relative w-full max-w-3xl [animation-delay:300ms]">
-          <div className="absolute -inset-1 rounded-3xl bg-linear-to-r from-violet-500/40 via-cyan-400/30 to-violet-500/40 opacity-70 blur-xl" />
+          <div className="absolute -inset-1 rounded-3xl bg-linear-to-r from-orange-500/40 via-amber-300/30 to-orange-500/40 opacity-70 blur-xl" />
           <div className="relative">
             <LinkForm variant="hero" onCreated={onCreated} />
           </div>
@@ -140,12 +140,12 @@ function Result({ link, user, onReset }) {
   const host = shortUrlText.slice(0, shortUrlText.length - link.code.length);
 
   return (
-    <div className="flex flex-1 flex-col bg-indigo-50/60 text-zinc-900">
+    <div className="flex flex-1 flex-col bg-orange-50/60 text-zinc-900">
       <SiteHeader dark={false} user={user} controlled />
 
       <main className="animate-fade-up mx-auto flex w-full max-w-2xl flex-col gap-4 px-4 py-8">
-        <section className="relative overflow-hidden rounded-2xl bg-[#0b1020] p-6 text-white">
-          <div className="pointer-events-none absolute -top-16 -right-16 h-48 w-48 rounded-full bg-cyan-500/25 blur-3xl" />
+        <section className="relative overflow-hidden rounded-2xl bg-[#050B2B] p-6 text-white">
+          <div className="pointer-events-none absolute -top-16 -right-16 h-48 w-48 rounded-full bg-blue-600/25 blur-3xl" />
           <p className="relative flex items-center gap-2 text-sm text-zinc-300">
             <span className="h-2 w-2 rounded-full bg-emerald-400" />
             Your short link is ready
@@ -153,7 +153,7 @@ function Result({ link, user, onReset }) {
           <div className="relative mt-3 flex flex-wrap items-center justify-between gap-4">
             <p className="font-mono text-2xl font-semibold break-all sm:text-3xl">
               <span className="text-zinc-300">{host}</span>
-              <span className="bg-linear-to-r from-violet-400 to-cyan-400 bg-clip-text text-transparent">
+              <span className="bg-linear-to-r from-orange-400 to-amber-300 bg-clip-text text-transparent">
                 {link.code}
               </span>
             </p>
@@ -173,7 +173,7 @@ function Result({ link, user, onReset }) {
         {/* QR designer (FR-10, CMT-38). Guests' QR is made in the browser and not saved. */}
         <QrDesigner mode="guest" code={link.code} shortUrl={link.shortUrl} />
 
-        <section className="flex flex-col items-start justify-between gap-4 rounded-2xl bg-linear-to-r from-violet-500 to-cyan-500 p-6 text-white sm:flex-row sm:items-center">
+        <section className="flex flex-col items-start justify-between gap-4 rounded-2xl bg-linear-to-r from-orange-500 to-orange-600 p-6 text-white sm:flex-row sm:items-center">
           {user ? (
             <>
               <div>
@@ -186,7 +186,7 @@ function Result({ link, user, onReset }) {
                 href={
                   link.id ? `/dashboard/links/${link.id}` : "/dashboard/links"
                 }
-                className="shrink-0 rounded-xl bg-white px-5 py-2.5 text-sm font-semibold text-violet-600 hover:bg-white/90"
+                className="shrink-0 rounded-xl bg-white px-5 py-2.5 text-sm font-semibold text-orange-600 hover:bg-white/90"
               >
                 See analytics →
               </Link>
@@ -204,7 +204,7 @@ function Result({ link, user, onReset }) {
               </div>
               <Link
                 href="/signup"
-                className="shrink-0 rounded-xl bg-white px-5 py-2.5 text-sm font-semibold text-violet-600 hover:bg-white/90"
+                className="shrink-0 rounded-xl bg-white px-5 py-2.5 text-sm font-semibold text-orange-600 hover:bg-white/90"
               >
                 Sign up free →
               </Link>
@@ -215,7 +215,7 @@ function Result({ link, user, onReset }) {
         <button
           type="button"
           onClick={onReset}
-          className="self-center text-sm font-medium text-violet-600 hover:underline"
+          className="self-center text-sm font-medium text-orange-600 hover:underline"
         >
           Shorten another link
         </button>

@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import BrandLogo from "@/components/BrandLogo";
 import { useEffect, useState } from "react";
 import useCurrentUser from "@/components/useCurrentUser";
 
@@ -10,17 +11,8 @@ import useCurrentUser from "@/components/useCurrentUser";
 // While we don't know yet, a placeholder of the same size keeps the bar still.
 
 export function Logo({ dark = true }) {
-  return (
-    <Link
-      href="/"
-      className={`group flex items-center gap-2 text-lg font-semibold tracking-tight ${dark ? "text-white" : "text-zinc-900"}`}
-    >
-      <span className="relative block h-7 w-7 rounded-lg bg-linear-to-br from-violet-500 to-cyan-500 transition-transform duration-300 group-hover:rotate-12">
-        <span className="absolute top-1.5 right-1.5 h-2 w-2 rounded-full bg-white" />
-      </span>
-      Comets
-    </Link>
-  );
+  // Full logo on tablets/desktop, icon only on small phones.
+  return <BrandLogo tone={dark ? "dark" : "light"} size="md" compact />;
 }
 
 const NAV = [
@@ -53,7 +45,7 @@ export default function SiteHeader({
     : "text-zinc-600 hover:text-zinc-900";
   const bar = scrolled
     ? dark
-      ? "border-white/10 bg-[#0b1020]/75 backdrop-blur-xl"
+      ? "border-white/10 bg-[#050B2B]/75 backdrop-blur-xl"
       : "border-zinc-200 bg-white/80 backdrop-blur-xl"
     : "border-transparent";
 
@@ -88,7 +80,7 @@ export default function SiteHeader({
             <>
               <Link
                 href="/dashboard"
-                className="group flex items-center gap-1.5 rounded-lg bg-linear-to-r from-violet-500 to-cyan-500 px-4 py-2 text-white shadow-lg shadow-violet-500/25 transition hover:shadow-violet-500/40"
+                className="group flex items-center gap-1.5 rounded-lg bg-linear-to-r from-orange-500 to-orange-600 px-4 py-2 text-white shadow-lg shadow-orange-500/25 transition hover:shadow-orange-500/40"
               >
                 Dashboard
                 <span
@@ -107,7 +99,7 @@ export default function SiteHeader({
                   {(user.name || user.email).charAt(0).toUpperCase()}
                 </span>
                 {user.plan === "pro" && (
-                  <span className="absolute -right-1 -bottom-1 rounded-full bg-linear-to-r from-violet-500 to-cyan-500 px-1 text-[9px] leading-4 font-bold text-white">
+                  <span className="absolute -right-1 -bottom-1 rounded-full bg-linear-to-r from-orange-500 to-orange-600 px-1 text-[9px] leading-4 font-bold text-white">
                     PRO
                   </span>
                 )}
@@ -127,7 +119,7 @@ export default function SiteHeader({
               </Link>
               <Link
                 href="/signup"
-                className="hidden rounded-lg bg-linear-to-r from-violet-500 to-cyan-500 px-4 py-2 text-white shadow-lg shadow-violet-500/25 transition hover:shadow-violet-500/40 sm:block"
+                className="hidden rounded-lg bg-linear-to-r from-orange-500 to-orange-600 px-4 py-2 text-white shadow-lg shadow-orange-500/25 transition hover:shadow-orange-500/40 sm:block"
               >
                 Sign up free
               </Link>

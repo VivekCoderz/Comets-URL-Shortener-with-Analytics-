@@ -3,16 +3,16 @@ import SiteHeader from "@/components/SiteHeader";
 
 // /pricing: Free vs Pro (PRD section 10, FR-15).
 export const metadata = {
-  title: "Pricing · Comets",
+  title: "Pricing · CometURL",
   description:
-    "Free and Pro plans for Comets short links, QR codes and analytics.",
+    "Free and Pro plans for CometURL short links, QR codes and analytics.",
 };
 
 export default function PricingPage() {
   return (
-    <div className="relative flex flex-1 flex-col overflow-x-clip bg-[#0b1020] text-white">
-      <div className="pointer-events-none absolute -top-24 -left-24 h-96 w-96 rounded-full bg-violet-600/30 blur-3xl" />
-      <div className="pointer-events-none absolute -top-24 -right-24 h-96 w-96 rounded-full bg-cyan-500/25 blur-3xl" />
+    <div className="relative flex flex-1 flex-col overflow-x-clip bg-[#050B2B] text-white">
+      <div className="pointer-events-none absolute -top-24 -left-24 h-96 w-96 rounded-full bg-orange-600/30 blur-3xl" />
+      <div className="pointer-events-none absolute -top-24 -right-24 h-96 w-96 rounded-full bg-blue-600/25 blur-3xl" />
 
       <SiteHeader dark />
 
