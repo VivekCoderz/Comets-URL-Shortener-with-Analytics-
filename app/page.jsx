@@ -6,134 +6,144 @@ import CopyButton from "@/components/CopyButton";
 import LinkForm from "@/components/LinkForm";
 import QrDesigner from "@/components/QrDesigner";
 import ShareButtons from "@/components/ShareButtons";
+import SiteHeader from "@/components/SiteHeader";
+import useCurrentUser from "@/components/useCurrentUser";
+import LandingSections from "@/components/home/LandingSections";
+import { RotatingWord } from "@/components/home/motion";
 
 // Home page "/" (PRD section 10): the guest shortener.
 //   Before Shorten → screen 01 (dark hero with the URL box).
 //   After Shorten  → screen 02 (your short link is ready + copy).
 //   The QR designer and share buttons (CMT-38, FR-10 + FR-10b) are on screen 02.
+// Logged in: the header shows Dashboard instead of Log in / Sign up, and
+// links made here are saved to the account (the login cookie is sent).
+
+export default function Home() {
+  // The link returned by POST /api/links, or null while the form is shown.
+  const [link, setLink] = useState(null);
+  const user = useCurrentUser();
+
+  // A new link and an existing one picked in the duplicate prompt both show the result view.
+  return link ? (
+    <Result link={link} user={user} onReset={() => setLink(null)} />
+  ) : (
+    <Hero user={user} onCreated={(created) => setLink(created)} />
+  );
+}
 
 const features = [
   { icon: "🎨", title: "Custom QR", text: "Colours + your logo" },
   { icon: "📤", title: "1-click share", text: "WhatsApp, LinkedIn" },
   { icon: "📊", title: "Real analytics", text: "No bots, no refreshes" },
+  { icon: "🛡️", title: "Safe links", text: "Google Safe Browsing" },
 ];
 
-export default function Home() {
-  // The link returned by POST /api/links, or null while the form is shown.
-  const [link, setLink] = useState(null);
+// Screen 01: animated hero, then the rest of the landing page.
+function Hero({ user, onCreated }) {
+  const firstName = user?.name ? user.name.split(" ")[0] : "";
 
-  // A new link and an existing one picked in the duplicate prompt both show the result view.
-  return link ? (
-    <Result link={link} onReset={() => setLink(null)} />
-  ) : (
-    <Hero onCreated={(created) => setLink(created)} />
-  );
-}
-
-// The gradient square with a white dot: the Comets logo from the screens.
-function Logo({ dark }) {
   return (
-    <Link
-      href="/"
-      className={`flex items-center gap-2 text-lg font-semibold tracking-tight ${dark ? "text-white" : "text-zinc-900"}`}
+    <div
+      id="top"
+      className="relative flex flex-1 flex-col overflow-x-clip bg-[#0b1020] text-white"
     >
-      <span className="relative block h-7 w-7 rounded-lg bg-linear-to-br from-violet-500 to-cyan-500">
-        <span className="absolute top-1.5 right-1.5 h-2 w-2 rounded-full bg-white" />
-      </span>
-      Comets
-    </Link>
-  );
-}
-
-function Header({ dark }) {
-  return (
-    <header className="relative mx-auto flex w-full max-w-6xl items-center justify-between px-4 py-5 sm:px-8">
-      <Logo dark={dark} />
-      <nav className="flex items-center gap-3 text-sm font-medium">
-        <Link
-          href="/login"
-          className={`rounded-lg border px-4 py-2 ${
-            dark ? "border-white/30 text-white hover:bg-white/10" : "border-zinc-200 bg-white text-zinc-900 hover:bg-zinc-50"
-          }`}
-        >
-          Log in
-        </Link>
-        <Link
-          href="/signup"
-          className="rounded-lg bg-linear-to-r from-violet-500 to-cyan-500 px-4 py-2 text-white hover:opacity-90"
-        >
-          Sign up free
-        </Link>
-      </nav>
-    </header>
-  );
-}
-
-// Screen 01
-function Hero({ onCreated }) {
-  return (
-    <div className="relative flex flex-1 flex-col overflow-hidden bg-[#0b1020] text-white">
-      {/* Soft coloured glows in the background (decoration only). */}
-      <div className="pointer-events-none absolute -top-24 -left-24 h-96 w-96 rounded-full bg-violet-600/30 blur-3xl" />
-      <div className="pointer-events-none absolute -top-24 -right-24 h-96 w-96 rounded-full bg-cyan-500/25 blur-3xl" />
-      <div className="pointer-events-none absolute -bottom-32 left-1/2 h-80 w-80 -translate-x-1/2 rounded-full bg-purple-600/25 blur-3xl" />
-
-      <Header dark />
-
-      <main className="relative mx-auto flex w-full max-w-4xl flex-1 flex-col items-center justify-center gap-6 px-4 py-16 text-center">
-        <p className="flex items-center gap-2 rounded-full border border-white/15 bg-white/5 py-1 pr-4 pl-1 text-sm text-zinc-200">
-          <span className="rounded-full bg-linear-to-r from-violet-500 to-cyan-500 px-2.5 py-0.5 text-xs font-semibold">
-            New
+      {/* Background: drifting colour glows, a faint grid and a few comets.
+          Decoration only (aria-hidden), and still for reduced-motion users. */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 h-[900px] overflow-hidden"
+      >
+        <div className="animate-aurora absolute -top-40 -left-32 h-[520px] w-[520px] rounded-full bg-violet-600/35 blur-[110px]" />
+        <div className="animate-aurora absolute -top-32 -right-40 h-[480px] w-[480px] rounded-full bg-cyan-500/25 blur-[110px] [animation-delay:-6s]" />
+        <div className="animate-aurora absolute top-72 left-1/3 h-[420px] w-[420px] rounded-full bg-fuchsia-600/20 blur-[120px] [animation-delay:-12s]" />
+        <div className="bg-grid absolute inset-0" />
+        {[
+          ["10%", "75%", "0s"],
+          ["4%", "45%", "2.5s"],
+          ["22%", "95%", "4.8s"],
+        ].map(([top, left, delay]) => (
+          <span
+            key={left}
+            className="animate-comet absolute h-px w-40 bg-linear-to-r from-white to-transparent"
+            style={{ top, left, animationDelay: delay }}
+          >
+            <span className="absolute top-1/2 left-0 h-1.5 w-1.5 -translate-y-1/2 rounded-full bg-white shadow-[0_0_12px_4px_rgba(167,139,250,0.8)]" />
           </span>
-          Custom QR codes with your own logo
+        ))}
+      </div>
+
+      <SiteHeader dark user={user} controlled />
+
+      <main className="relative mx-auto flex w-full max-w-4xl flex-col items-center gap-6 px-4 pt-16 pb-24 text-center sm:pt-24">
+        <p className="animate-fade-up flex items-center gap-2 rounded-full border border-white/15 bg-white/5 py-1 pr-4 pl-1 text-sm text-zinc-200 backdrop-blur">
+          <span className="rounded-full bg-linear-to-r from-violet-500 to-cyan-500 px-2.5 py-0.5 text-xs font-semibold">
+            {user ? "Hi" : "New"}
+          </span>
+          {user
+            ? `Welcome back${firstName ? `, ${firstName}` : ""}. Links you make here are saved to your account.`
+            : "Developer API with interactive docs"}
         </p>
 
-        <h1 className="text-4xl font-bold tracking-tight sm:text-5xl">
-          Long links, made{" "}
-          <span className="bg-linear-to-r from-violet-400 to-cyan-400 bg-clip-text text-transparent">
-            short &amp; beautiful
+        <h1 className="animate-fade-up text-5xl leading-[1.05] font-bold tracking-tight [animation-delay:100ms] sm:text-7xl">
+          Long links, made
+          <br />
+          <span className="animate-gradient bg-linear-to-r from-violet-400 via-cyan-300 to-violet-400 bg-clip-text text-transparent">
+            <RotatingWord
+              words={["short", "beautiful", "trackable", "brandable", "safe"]}
+            />
           </span>
         </h1>
-        <p className="text-zinc-300">
-          Shorten, brand your QR code and share in one click. No sign-up needed.
+        <p className="animate-fade-up max-w-xl text-lg text-zinc-300 [animation-delay:200ms]">
+          Shorten, brand your QR code and share in one click. Honest analytics,
+          built-in safety, and an API for your apps.
+          {user ? "" : " No sign-up needed."}
         </p>
 
-        <div className="w-full max-w-3xl">
-          <LinkForm variant="hero" onCreated={onCreated} />
+        <div className="animate-fade-up relative w-full max-w-3xl [animation-delay:300ms]">
+          <div className="absolute -inset-1 rounded-3xl bg-linear-to-r from-violet-500/40 via-cyan-400/30 to-violet-500/40 opacity-70 blur-xl" />
+          <div className="relative">
+            <LinkForm variant="hero" onCreated={onCreated} />
+          </div>
         </div>
 
-        <ul className="mt-4 flex flex-wrap justify-center gap-3">
+        <ul className="animate-fade-up mt-4 grid w-full max-w-3xl grid-cols-2 gap-3 [animation-delay:400ms] md:grid-cols-4">
           {features.map((feature) => (
             <li
               key={feature.title}
-              className="flex items-center gap-3 rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-left"
+              className="flex items-center gap-3 rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-left backdrop-blur transition duration-300 hover:-translate-y-0.5 hover:border-white/25"
             >
               <span aria-hidden="true" className="text-xl">
                 {feature.icon}
               </span>
               <span>
-                <span className="block text-sm font-semibold">{feature.title}</span>
-                <span className="block text-xs text-zinc-400">{feature.text}</span>
+                <span className="block text-sm font-semibold">
+                  {feature.title}
+                </span>
+                <span className="block text-xs text-zinc-400">
+                  {feature.text}
+                </span>
               </span>
             </li>
           ))}
         </ul>
       </main>
+
+      <LandingSections user={user} />
     </div>
   );
 }
 
 // Screen 02 (left column)
-function Result({ link, onReset }) {
+function Result({ link, user, onReset }) {
   // "comets.vercel.app/geeta-fest" → host part in grey, code in colour.
   const shortUrlText = link.shortUrl.replace(/^https?:\/\//, "");
   const host = shortUrlText.slice(0, shortUrlText.length - link.code.length);
 
   return (
     <div className="flex flex-1 flex-col bg-indigo-50/60 text-zinc-900">
-      <Header />
+      <SiteHeader dark={false} user={user} controlled />
 
-      <main className="mx-auto flex w-full max-w-2xl flex-col gap-4 px-4 py-8">
+      <main className="animate-fade-up mx-auto flex w-full max-w-2xl flex-col gap-4 px-4 py-8">
         <section className="relative overflow-hidden rounded-2xl bg-[#0b1020] p-6 text-white">
           <div className="pointer-events-none absolute -top-16 -right-16 h-48 w-48 rounded-full bg-cyan-500/25 blur-3xl" />
           <p className="relative flex items-center gap-2 text-sm text-zinc-300">
@@ -152,7 +162,10 @@ function Result({ link, onReset }) {
               <ShareButtons shortUrl={link.shortUrl} />
             </div>
           </div>
-          <p className="relative mt-2 truncate text-sm text-zinc-400" title={link.longUrl}>
+          <p
+            className="relative mt-2 truncate text-sm text-zinc-400"
+            title={link.longUrl}
+          >
             → {link.longUrl.replace(/^https?:\/\//, "")}
           </p>
         </section>
@@ -160,19 +173,43 @@ function Result({ link, onReset }) {
         {/* QR designer (FR-10, CMT-38). Guests' QR is made in the browser and not saved. */}
         <QrDesigner mode="guest" code={link.code} shortUrl={link.shortUrl} />
 
-        <section className="flex flex-col items-start justify-between gap-4 rounded-2xl sm:flex-row sm:items-center bg-linear-to-r from-violet-500 to-cyan-500 p-6 text-white">
-          <div>
-            <h2 className="text-lg font-semibold">See who clicked your link</h2>
-            <p className="text-sm text-white/85">
-              Sign up free to save links, see analytics and manage all your QR codes.
-            </p>
-          </div>
-          <Link
-            href="/signup"
-            className="shrink-0 rounded-xl bg-white px-5 py-2.5 text-sm font-semibold text-violet-600 hover:bg-white/90"
-          >
-            Sign up free →
-          </Link>
+        <section className="flex flex-col items-start justify-between gap-4 rounded-2xl bg-linear-to-r from-violet-500 to-cyan-500 p-6 text-white sm:flex-row sm:items-center">
+          {user ? (
+            <>
+              <div>
+                <h2 className="text-lg font-semibold">Saved to your account</h2>
+                <p className="text-sm text-white/85">
+                  Clicks, unique visitors, countries and devices show up live.
+                </p>
+              </div>
+              <Link
+                href={
+                  link.id ? `/dashboard/links/${link.id}` : "/dashboard/links"
+                }
+                className="shrink-0 rounded-xl bg-white px-5 py-2.5 text-sm font-semibold text-violet-600 hover:bg-white/90"
+              >
+                See analytics →
+              </Link>
+            </>
+          ) : (
+            <>
+              <div>
+                <h2 className="text-lg font-semibold">
+                  See who clicked your link
+                </h2>
+                <p className="text-sm text-white/85">
+                  Sign up free to save links, see analytics and manage all your
+                  QR codes.
+                </p>
+              </div>
+              <Link
+                href="/signup"
+                className="shrink-0 rounded-xl bg-white px-5 py-2.5 text-sm font-semibold text-violet-600 hover:bg-white/90"
+              >
+                Sign up free →
+              </Link>
+            </>
+          )}
         </section>
 
         <button

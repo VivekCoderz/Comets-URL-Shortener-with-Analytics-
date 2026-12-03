@@ -24,3 +24,94 @@ body {
   color: var(--foreground);
   font-family: var(--font-sans), Arial, Helvetica, sans-serif;
 }
+
+/* ---- Landing page animations (home page) --------------------------------
+   Plain CSS keyframes, no animation library. Everything is switched off for
+   people who ask their OS for less motion (prefers-reduced-motion). */
+
+html {
+  scroll-behavior: smooth;
+}
+
+@keyframes aurora {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  33% { transform: translate(6%, -4%) scale(1.12); }
+  66% { transform: translate(-5%, 5%) scale(0.95); }
+}
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(24px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes gradient-pan {
+  0% { background-position: 0% 50%; }
+  100% { background-position: 200% 50%; }
+}
+@keyframes comet {
+  0% { transform: translate(0, 0) rotate(-35deg); opacity: 0; }
+  8% { opacity: 1; }
+  60% { opacity: 1; }
+  100% { transform: translate(-70vw, 50vw) rotate(-35deg); opacity: 0; }
+}
+@keyframes marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+@keyframes grow-bar {
+  from { transform: scaleY(0.08); }
+  to { transform: scaleY(1); }
+}
+@keyframes draw-line {
+  to { stroke-dashoffset: 0; }
+}
+@keyframes ping-ring {
+  0% { transform: scale(0.8); opacity: 0.7; }
+  100% { transform: scale(2.2); opacity: 0; }
+}
+@keyframes blink {
+  50% { opacity: 0; }
+}
+@keyframes word-in {
+  from { opacity: 0; transform: translateY(60%); filter: blur(6px); }
+  to { opacity: 1; transform: translateY(0); filter: blur(0); }
+}
+
+.animate-aurora { animation: aurora 18s ease-in-out infinite; }
+.animate-float { animation: float 6s ease-in-out infinite; }
+.animate-fade-up { animation: fade-up 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+.animate-gradient { background-size: 200% auto; animation: gradient-pan 6s linear infinite; }
+.animate-comet { animation: comet 7s linear infinite; }
+.animate-marquee { animation: marquee 30s linear infinite; }
+.animate-ping-ring { animation: ping-ring 2.4s cubic-bezier(0, 0, 0.2, 1) infinite; }
+.animate-blink { animation: blink 1s step-end infinite; }
+.animate-word { animation: word-in 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+
+/* Scroll reveal: <Reveal> adds .is-visible when the block enters the screen. */
+.reveal { opacity: 0; transform: translateY(28px); transition: opacity 0.8s ease, transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1); }
+.reveal.is-visible { opacity: 1; transform: none; }
+.reveal.is-visible .bar { animation: grow-bar 1.1s cubic-bezier(0.2, 0.7, 0.2, 1) both; transform-origin: bottom; }
+.reveal.is-visible .draw { animation: draw-line 2s ease forwards; }
+
+/* Faint grid behind the hero, fading out at the edges. */
+.bg-grid {
+  background-image:
+    linear-gradient(to right, rgb(255 255 255 / 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(255 255 255 / 0.05) 1px, transparent 1px);
+  background-size: 56px 56px;
+  mask-image: radial-gradient(ellipse at 50% 30%, black 30%, transparent 75%);
+}
+
+/* Card border that lights up under the mouse (--x/--y set by <SpotlightCard>). */
+.spotlight {
+  background: radial-gradient(400px circle at var(--x, 50%) var(--y, 50%), rgb(139 92 246 / 0.16), transparent 45%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+  .reveal { opacity: 1; transform: none; }
+  .animate-comet { display: none; }
+}
