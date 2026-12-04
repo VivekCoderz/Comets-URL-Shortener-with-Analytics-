@@ -81,7 +81,7 @@ describe("alias rules (unit)", () => {
         // Added with the unsafe-link page, billing page, sitemap and OpenAPI spec.
         "unsafe", "billing", "sitemap.xml", "openapi.json",
         // Added with Link Guardian: the public abuse report page.
-        "report",
+        "report", "link-scheduled",
       ].sort(),
     );
     expect(isReserved("Login")).toBe(true);

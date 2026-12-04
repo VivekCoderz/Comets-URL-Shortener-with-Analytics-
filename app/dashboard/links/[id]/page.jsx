@@ -5,6 +5,7 @@ import CopyButton from "@/components/CopyButton";
 import LinkAnalytics from "@/components/LinkAnalytics";
 import QrDesigner from "@/components/QrDesigner";
 import { RiskCard } from "@/components/RiskBadge";
+import RoutingEditor from "@/components/RoutingEditor";
 import ShareButtons from "@/components/ShareButtons";
 import { getCurrentUser } from "@/lib/auth";
 import { shortUrlFor } from "@/lib/links";
@@ -83,6 +84,9 @@ async function LinkDetails({ params }) {
       />
 
       <LinkAnalytics linkId={String(link._id)} />
+
+      {/* Smart routing: rules, A/B test, start time, fallback (lib/routing.js). */}
+      <RoutingEditor linkId={String(link._id)} longUrl={link.longUrl} />
     </div>
   );
 }

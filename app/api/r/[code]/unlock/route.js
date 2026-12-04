@@ -2,6 +2,7 @@ import { after, NextResponse } from "next/server";
 import { z } from "zod";
 import { checkPassword } from "@/lib/auth";
 import { buildClickEvent } from "@/lib/clickEvent";
+import { compactRouting, notLiveYet, pickDestination, visitorFrom } from "@/lib/routing";
 import { pushClickEvent } from "@/lib/clicks";
 import { connectDB } from "@/lib/db";
 import { apiError, readJson } from "@/lib/errors";
@@ -71,6 +72,8 @@ export async function POST(request, { params }) {
   if (link.safetyStatus === "unsafe") {
     return apiError("UNSAFE_URL", "This link was flagged as unsafe.", 422);
   }
+  const routed = { url: link.longUrl, routing: compactRouting(link.routing) };
+  if (notLiveYet(routed)) return apiError("LINK_NOT_LIVE", "This link isn't live yet.", 425);
 
   const ok = await checkPassword(parsed.data.password, link.passwordHash);
   if (!ok) {
@@ -84,9 +87,11 @@ export async function POST(request, { params }) {
   // Right password: forget the earlier wrong tries and count the click.
   // Wrong tries are never counted as clicks (PRD rule 7.7).
   await clearPasswordFailures(code, ip);
-  const event = buildClickEvent(request, { id: String(link._id), code });
+  // Same smart routing as the normal redirect (lib/routing.js).
+  const destination = pickDestination(routed, visitorFrom(request));
+  const event = buildClickEvent(request, { id: String(link._id), code }, { variant: destination.variant });
   after(() => pushClickEvent(event));
 
-  if (wantsJson(request)) return Response.json({ url: link.longUrl });
-  return NextResponse.redirect(link.longUrl, 302);
+  if (wantsJson(request)) return Response.json({ url: destination.url });
+  return NextResponse.redirect(destination.url, 302);
 }

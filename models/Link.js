@@ -66,6 +66,15 @@ const linkSchema = new Schema(
     // Abuse reports from visitors (POST /api/report). The owner sees them in Link Guardian.
     reportCount: { type: Number, default: 0 },
 
+    // Smart routing (lib/routing.js): device / OS / country rules, an A/B
+    // split, a start time and a fallback URL. Empty = the link works as before.
+    routing: {
+      rules: [{ _id: false, type: { type: String, enum: ["device", "os", "country"] }, values: [String], url: String }],
+      variants: [{ _id: false, url: String, weight: Number }],
+      fallbackUrl: { type: String, default: null },
+      activatesAt: { type: Date, default: null },
+    },
+
     // Incremented by the click flush (bots and refreshes are not counted).
     totalClicks: { type: Number, required: true, default: 0 },
     lastClickedAt: { type: Date },
