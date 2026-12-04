@@ -55,6 +55,16 @@ const linkSchema = new Schema(
       default: "unchecked",
     },
     safetyCheckedAt: { type: Date },
+    // Link Guardian (lib/riskScore.js): risk of the destination, 0-100, with
+    // readable reasons. A warning for the owner; it never blocks a link.
+    risk: {
+      score: { type: Number, min: 0, max: 100 },
+      level: { type: String, enum: ["low", "medium", "high"] },
+      reasons: [{ _id: false, code: String, text: String }],
+      checkedAt: { type: Date },
+    },
+    // Abuse reports from visitors (POST /api/report). The owner sees them in Link Guardian.
+    reportCount: { type: Number, default: 0 },
 
     // Incremented by the click flush (bots and refreshes are not counted).
     totalClicks: { type: Number, required: true, default: 0 },
@@ -69,6 +79,8 @@ linkSchema.index({ userId: 1, createdAt: -1 });
 linkSchema.index({ userId: 1, longUrl: 1 });
 // Lets the re-check job find links by safety status quickly.
 linkSchema.index({ safetyStatus: 1 });
+// Link Guardian lists a user's riskiest links first.
+linkSchema.index({ userId: 1, "risk.score": -1 });
 
 // Reuse the model if it already exists, so Next.js hot reload
 // does not throw OverwriteModelError. (We use `mongoose.models` instead of a

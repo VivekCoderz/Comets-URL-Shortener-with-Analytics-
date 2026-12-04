@@ -80,6 +80,8 @@ describe("alias rules (unit)", () => {
         "link-not-found",
         // Added with the unsafe-link page, billing page, sitemap and OpenAPI spec.
         "unsafe", "billing", "sitemap.xml", "openapi.json",
+        // Added with Link Guardian: the public abuse report page.
+        "report",
       ].sort(),
     );
     expect(isReserved("Login")).toBe(true);

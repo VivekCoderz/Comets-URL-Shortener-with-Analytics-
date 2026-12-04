@@ -4,6 +4,7 @@ import { apiError, readJson } from "@/lib/errors";
 import { deleteLinkCache } from "@/lib/linkCache";
 import { publicLink } from "@/lib/links";
 import { getHitsForLinks, getStatus } from "@/lib/linkStatus";
+import { riskFields } from "@/lib/riskScore";
 import { checkUrlSafety, UNSAFE_URL_MESSAGE } from "@/lib/safeBrowsing";
 import { editLinkSchema, firstIssue } from "@/lib/validators";
 import { LinkModel } from "@/models/Link";
@@ -70,6 +71,7 @@ export async function PATCH(request, { params }) {
     if (safetyStatus === "unsafe") return apiError("UNSAFE_URL", UNSAFE_URL_MESSAGE, 422);
     link.safetyStatus = safetyStatus;
     link.safetyCheckedAt = safetyStatus === "unchecked" ? null : new Date();
+    link.risk = riskFields(fields.longUrl, safetyStatus);
   }
   for (const [field, value] of Object.entries(fields)) {
     if (value !== undefined) link[field] = value;

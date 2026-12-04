@@ -12,6 +12,7 @@ import LogoutButton from "@/app/dashboard/logout-button";
 const NAVIGATION = [
   { label: "Overview", href: "/dashboard", icon: "📊" },
   { label: "My links", href: "/dashboard/links", icon: "🔗" },
+  { label: "Link Guardian", href: "/dashboard/guardian", icon: "🛡️" },
   { label: "API keys", href: "/dashboard/api-keys", icon: "🔑" },
   { label: "Plan & billing", href: "/dashboard/billing", icon: "⭐" },
   { label: "API docs", href: "/docs", icon: "📘" },

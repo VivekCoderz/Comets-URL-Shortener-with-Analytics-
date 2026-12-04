@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import CopyButton from "@/components/CopyButton";
 import LinkAnalytics from "@/components/LinkAnalytics";
 import QrDesigner from "@/components/QrDesigner";
+import { RiskCard } from "@/components/RiskBadge";
 import ShareButtons from "@/components/ShareButtons";
 import { getCurrentUser } from "@/lib/auth";
 import { shortUrlFor } from "@/lib/links";
@@ -61,6 +62,12 @@ async function LinkDetails({ params }) {
           <ShareButtons shortUrl={shortUrl} />
         </div>
       </header>
+
+      {/* Link Guardian score for the destination (lib/riskScore.js). */}
+      <RiskCard
+        risk={link.risk?.level ? { score: link.risk.score, level: link.risk.level, reasons: (link.risk.reasons ?? []).map(({ code, text }) => ({ code, text })) } : null}
+        reportCount={link.reportCount ?? 0}
+      />
 
       {/* QR designer (FR-10, CMT-38). Plain values only: the lean document has ObjectIds. */}
       <QrDesigner
