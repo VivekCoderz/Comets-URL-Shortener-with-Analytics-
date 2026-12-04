@@ -5,6 +5,7 @@ import BrandLogo from "@/components/BrandLogo";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import LogoutButton from "@/app/dashboard/logout-button";
+import { OPEN_PALETTE_EVENT } from "@/components/CommandPalette";
 
 // Dashboard navigation: a sidebar on wide screens, a top bar with a menu
 // button on phones (PRD section 6: usable down to 360 px wide).
@@ -71,6 +72,24 @@ function NavLinks({ pathname, onNavigate }) {
   );
 }
 
+// Opens the Ctrl+K palette (components/CommandPalette.jsx).
+function SearchButton({ onClick }) {
+  return (
+    <button
+      type="button"
+      onClick={() => {
+        onClick?.();
+        window.dispatchEvent(new Event(OPEN_PALETTE_EVENT));
+      }}
+      className="flex items-center gap-2 rounded-lg border border-zinc-200 px-3 py-2 text-sm text-zinc-500 hover:bg-zinc-50"
+    >
+      <span aria-hidden="true">⌕</span>
+      <span className="flex-1 text-left">Search</span>
+      <kbd className="rounded border border-zinc-200 px-1.5 text-[10px]">Ctrl K</kbd>
+    </button>
+  );
+}
+
 function Account({ me }) {
   if (!me) return null;
   return (
@@ -119,6 +138,7 @@ export default function DashboardNav() {
           id="mobile-nav"
           className="flex flex-col gap-3 border-b border-zinc-200 bg-white px-4 py-4 lg:hidden"
         >
+          <SearchButton onClick={() => setOpen(false)} />
           <NavLinks pathname={pathname} onNavigate={() => setOpen(false)} />
           <Account me={me} />
           <LogoutButton />
@@ -128,6 +148,7 @@ export default function DashboardNav() {
       {/* Wide screens: fixed sidebar. */}
       <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col gap-6 border-r border-zinc-200 bg-white px-4 py-6 lg:flex">
         <Logo />
+        <SearchButton />
         <NavLinks pathname={pathname} />
         <div className="mt-auto flex flex-col gap-2">
           <Account me={me} />
