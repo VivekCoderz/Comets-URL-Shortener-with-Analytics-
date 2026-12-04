@@ -1,3 +1,4 @@
+import { audit } from "@/lib/audit";
 import mongoose from "mongoose";
 import { publicApiKey } from "@/lib/apiKey";
 import { getCurrentUser } from "@/lib/auth";
@@ -8,7 +9,7 @@ import { ApiKeyModel } from "@/models/ApiKey";
 // Revokes the key: it stops working at once and can never work again.
 // The document is kept (with revokedAt) so the list still shows it.
 // Someone else's key is a 404, not a 403, like links (CMT-15).
-export async function DELETE(_request, { params }) {
+export async function DELETE(request, { params }) {
   const user = await getCurrentUser(); // also connects to MongoDB
   if (!user) return apiError("UNAUTHORIZED", "Please log in", 401);
 
@@ -22,6 +23,7 @@ export async function DELETE(_request, { params }) {
   if (!key.revokedAt) {
     key.revokedAt = new Date();
     await key.save();
+    await audit(user._id, "api_key.revoked", { name: key.name, prefix: key.keyPrefix }, request);
   }
   return Response.json({ apiKey: publicApiKey(key) });
 }

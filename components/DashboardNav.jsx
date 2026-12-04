@@ -15,6 +15,7 @@ const NAVIGATION = [
   { label: "Link Guardian", href: "/dashboard/guardian", icon: "🛡️" },
   { label: "API keys", href: "/dashboard/api-keys", icon: "🔑" },
   { label: "Plan & billing", href: "/dashboard/billing", icon: "⭐" },
+  { label: "Activity", href: "/dashboard/activity", icon: "🕘" },
   { label: "API docs", href: "/docs", icon: "📘" },
 ];
 

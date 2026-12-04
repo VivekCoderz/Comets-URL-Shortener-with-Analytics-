@@ -1,3 +1,4 @@
+import { audit } from "@/lib/audit";
 import { z } from "zod";
 import { getCurrentUser, publicUser } from "@/lib/auth";
 import { apiError, readJson } from "@/lib/errors";
@@ -27,6 +28,7 @@ export async function POST(request) {
   if (!parsed.success) return apiError("VALIDATION_ERROR", firstIssue(parsed.error), 400);
   const plan = PLANS[parsed.data.plan];
 
+  if (user.plan !== plan.id) await audit(user._id, "plan.changed", { from: user.plan, to: plan.id }, request);
   user.plan = plan.id;
   user.dailyLinkLimit = plan.dailyLinks;
   await user.save();

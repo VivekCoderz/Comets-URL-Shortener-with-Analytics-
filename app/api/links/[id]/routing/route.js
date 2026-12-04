@@ -1,3 +1,4 @@
+import { audit } from "@/lib/audit";
 import mongoose from "mongoose";
 import { getCurrentUser } from "@/lib/auth";
 import { apiError, readJson } from "@/lib/errors";
@@ -59,6 +60,12 @@ export async function PUT(request, { params }) {
 
   link.routing = parsed.data;
   await link.save();
+  await audit(
+    user._id,
+    "link.routing_updated",
+    { code: link.code, rules: parsed.data.rules.length, variants: parsed.data.variants.length },
+    request,
+  );
   // The redirect reads the cached copy: drop it so the next click uses the new setup.
   await deleteLinkCache(link.code);
 
