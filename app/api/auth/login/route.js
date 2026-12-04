@@ -1,4 +1,5 @@
 import { connectDB } from "@/lib/db";
+import { audit } from "@/lib/audit";
 import { checkPassword, createToken, hashPassword, publicUser, setAuthCookie } from "@/lib/auth";
 import { apiError, readJson } from "@/lib/errors";
 import { loginLimitResponse, checkLoginLimit, clientIp } from "@/lib/rateLimit";
@@ -31,6 +32,7 @@ export async function POST(request) {
   dummyHash ??= await hashPassword("not-a-real-password");
   const ok = await checkPassword(password, user?.passwordHash ?? dummyHash);
   if (!user || !ok || user.status !== "active") {
+    if (user) await audit(user._id, "login_failed", {}, request);
     return apiError("INVALID_CREDENTIALS", INVALID, 401);
   }
 
@@ -38,5 +40,6 @@ export async function POST(request) {
   await user.save();
 
   await setAuthCookie(await createToken(user._id));
+  await audit(user._id, "login", {}, request);
   return Response.json({ user: publicUser(user) });
 }

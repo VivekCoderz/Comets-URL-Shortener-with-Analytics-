@@ -1,9 +1,11 @@
+import { audit } from "@/lib/audit";
 import mongoose from "mongoose";
 import { getCurrentUser, hashPassword } from "@/lib/auth";
 import { apiError, readJson } from "@/lib/errors";
 import { deleteLinkCache } from "@/lib/linkCache";
 import { publicLink } from "@/lib/links";
 import { getHitsForLinks, getStatus } from "@/lib/linkStatus";
+import { riskFields } from "@/lib/riskScore";
 import { checkUrlSafety, UNSAFE_URL_MESSAGE } from "@/lib/safeBrowsing";
 import { editLinkSchema, firstIssue } from "@/lib/validators";
 import { LinkModel } from "@/models/Link";
@@ -70,6 +72,7 @@ export async function PATCH(request, { params }) {
     if (safetyStatus === "unsafe") return apiError("UNSAFE_URL", UNSAFE_URL_MESSAGE, 422);
     link.safetyStatus = safetyStatus;
     link.safetyCheckedAt = safetyStatus === "unchecked" ? null : new Date();
+    link.risk = riskFields(fields.longUrl, safetyStatus);
   }
   for (const [field, value] of Object.entries(fields)) {
     if (value !== undefined) link[field] = value;
@@ -80,6 +83,8 @@ export async function PATCH(request, { params }) {
   if (password === null) link.passwordHash = undefined;
   else if (password !== undefined) link.passwordHash = await hashPassword(password);
   await link.save();
+  // Field names only: never the password or its hash.
+  await audit(user._id, "link.updated", { code: link.code, fields: Object.keys(parsed.data).filter((k) => parsed.data[k] !== undefined) }, request);
 
   // Remove the old cached copy so the redirect uses the new destination, the
   // new active/disabled state, or the new expiry date / click limit (CMT-32) on
@@ -92,7 +97,7 @@ export async function PATCH(request, { params }) {
 // DELETE /api/links/[id]  →  200 { ok: true }
 // Soft delete: the document stays, with isDeleted = true. The code is never
 // reused, so an old printed QR code can never open someone else's page (PRD 7.10).
-export async function DELETE(_request, { params }) {
+export async function DELETE(request, { params }) {
   const user = await getCurrentUser();
   if (!user) return apiError("UNAUTHORIZED", "Please log in", 401);
 
@@ -102,6 +107,7 @@ export async function DELETE(_request, { params }) {
 
   link.isDeleted = true;
   await link.save();
+  await audit(user._id, "link.deleted", { code: link.code }, request);
 
   // Remove the cached copy so a deleted link stops redirecting right away.
   await deleteLinkCache(link.code);

@@ -678,6 +678,7 @@ function Footer() {
         ["Features", "/#features"],
         ["Pricing", "/pricing"],
         ["Dashboard", "/dashboard"],
+        ["Report a link", "/report"],
       ],
     ],
     [

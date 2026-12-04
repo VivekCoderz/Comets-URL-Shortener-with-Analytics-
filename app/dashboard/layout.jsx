@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import CommandPalette from "@/components/CommandPalette";
 import DashboardNav from "@/components/DashboardNav";
 
 // Shell for every /dashboard page: navigation + the page itself.
@@ -12,6 +13,8 @@ export default function DashboardLayout({ children }) {
       <Suspense fallback={<div className="h-14 shrink-0 border-b border-zinc-200 bg-white lg:h-auto lg:w-60 lg:border-r lg:border-b-0" />}>
         <DashboardNav />
       </Suspense>
+      {/* Ctrl+K search and jump (components/CommandPalette.jsx). */}
+      <CommandPalette />
       <main className="min-w-0 flex-1 p-4 sm:p-6 lg:p-8">{children}</main>
     </div>
   );

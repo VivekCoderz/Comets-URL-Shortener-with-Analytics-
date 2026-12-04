@@ -11,6 +11,7 @@ import {
   incrementLinkHits,
   MISSING_LINK,
 } from "@/lib/linkCache";
+import { compactRouting, notLiveYet, pickDestination, visitorFrom } from "@/lib/routing";
 import { LinkModel } from "@/models/Link";
 import { z } from "zod";
 
@@ -87,6 +88,7 @@ async function redirect(request, params, result) {
       maxClicks: document.maxClicks,
       hasPassword: Boolean(document.passwordHash),
       unsafe: document.safetyStatus === "unsafe",
+      routing: compactRouting(document.routing),
     };
     await cacheRedirectLink(code, link);
   }
@@ -94,8 +96,17 @@ async function redirect(request, params, result) {
   // Flagged by Safe Browsing after it was made (PRD FR-13): warn, never redirect.
   if (link.unsafe) return NextResponse.redirect(new URL("/unsafe", request.url), 302);
 
-  if (!link.active || (link.expiresAt && Date.parse(link.expiresAt) <= Date.now())) {
-    return expiredResponse(request);
+  // Disabled by the owner: always the expired page.
+  if (!link.active) return expiredResponse(request);
+
+  // Smart routing: before the start time, or once expired, a fallback URL
+  // (if the owner set one) replaces the "not live yet" / "expired" page.
+  const fallback = link.routing?.fallbackUrl;
+  if (notLiveYet(link)) {
+    return fallback ? NextResponse.redirect(fallback, 302) : NextResponse.redirect(new URL("/link-scheduled", request.url), 302);
+  }
+  if (link.expiresAt && Date.parse(link.expiresAt) <= Date.now()) {
+    return fallback ? NextResponse.redirect(fallback, 302) : expiredResponse(request);
   }
 
   // Click limit (PRD FR-08, CMT-30). INCR is atomic: if 20 people click at the
@@ -108,10 +119,10 @@ async function redirect(request, params, result) {
   if (link.maxClicks !== null && link.maxClicks !== undefined) {
     if (isBotUserAgent(request.headers.get("user-agent"))) {
       const hits = await getLinkHits(code);
-      if (hits !== null && hits >= link.maxClicks) return expiredResponse(request);
+      if (hits !== null && hits >= link.maxClicks) return fallback ? NextResponse.redirect(fallback, 302) : expiredResponse(request);
     } else {
       const hits = await incrementLinkHits(code);
-      if (hits !== null && hits > link.maxClicks) return expiredResponse(request);
+      if (hits !== null && hits > link.maxClicks) return fallback ? NextResponse.redirect(fallback, 302) : expiredResponse(request);
     }
   }
 
@@ -119,9 +130,11 @@ async function redirect(request, params, result) {
     return NextResponse.redirect(new URL(`/p/${code}`, request.url), 302);
   }
 
+  // Rules → A/B variant → main URL (lib/routing.js).
+  const destination = pickDestination(link, visitorFrom(request));
   const clickedAt = new Date();
-  const event = buildClickEvent(request, { ...link, code }, { clickedAt });
+  const event = buildClickEvent(request, { ...link, code }, { clickedAt, variant: destination.variant });
   after(() => pushClickEvent(event));
 
-  return NextResponse.redirect(link.url, 302);
+  return NextResponse.redirect(destination.url, 302);
 }

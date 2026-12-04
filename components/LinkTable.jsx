@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import CopyButton from "@/components/CopyButton";
 import Modal from "@/components/Modal";
@@ -143,7 +144,21 @@ export default function LinkTable({ refreshKey = 0 }) {
                   {link.longUrl.replace(/^https?:\/\//, "")}
                 </td>
                 <td className="px-5 py-4">
-                  <SafetyBadge status={link.safetyStatus} />
+                  <div className="flex flex-wrap items-center gap-1">
+                    <SafetyBadge status={link.safetyStatus} />
+                    {/* Link Guardian warning, only when there is something to look at. */}
+                    {link.risk && link.risk.level !== "low" && (
+                      <Link
+                        href="/dashboard/guardian"
+                        title={link.risk.reasons.map((reason) => reason.text).join("\n")}
+                        className={`rounded-full px-2 py-0.5 text-xs font-medium whitespace-nowrap ${
+                          link.risk.level === "high" ? "bg-red-100 text-red-700" : "bg-amber-100 text-amber-800"
+                        }`}
+                      >
+                        {link.risk.level === "high" ? "High risk" : "Check"}
+                      </Link>
+                    )}
+                  </div>
                 </td>
                 <td className="px-5 py-4 font-semibold">
                   {numberFormat.format(link.totalClicks)}

@@ -21,6 +21,8 @@ const clickSchema = new Schema(
     os: { type: String },
     referrer: { type: String, default: "" }, // domain only, e.g. instagram.com; "" = Direct
     source: { type: String, enum: ["link", "qr"], required: true, default: "link" },
+    // Smart routing A/B test: which variant this visitor was sent to (A–D). Unset otherwise.
+    variant: { type: String, enum: ["A", "B", "C", "D"] },
 
     isBot: { type: Boolean, required: true, default: false }, // excluded from charts
     isRefresh: { type: Boolean, required: true, default: false }, // excluded from total clicks
@@ -33,6 +35,10 @@ const clickSchema = new Schema(
 
 // Per-link analytics read the newest clicks first.
 clickSchema.index({ linkId: 1, clickedAt: -1 });
+// Smart insights read one user's clicks per hour (lib/insightsData.js).
+clickSchema.index({ userId: 1, clickedAt: -1 });
+// A/B results per link.
+clickSchema.index({ linkId: 1, variant: 1 }, { partialFilterExpression: { variant: { $exists: true } } });
 
 // TTL index: MongoDB deletes raw clicks 180 days after clickedAt (privacy, PRD section 6).
 // Daily totals stay in dailystats.
