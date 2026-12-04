@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import AnalyticsBreakdownCharts from "@/components/charts/AnalyticsBreakdownCharts";
 import DailyChart from "@/components/charts/DailyChart";
+import InsightsPanel from "@/components/InsightsPanel";
 
 // The dashboard overview (PRD FR-14, page /dashboard): cards, clicks per day
 // across all links, the busiest links, and breakdowns.
@@ -136,6 +137,9 @@ export default function OverviewDashboard() {
           hint="Not counted as clicks"
         />
       </div>
+
+      {/* Trend, forecast, best hour… from real clicks (lib/insights.js). */}
+      <InsightsPanel />
 
       <section className="rounded-2xl border border-zinc-200 bg-white p-4">
         <h2 className="mb-3 text-sm font-semibold">

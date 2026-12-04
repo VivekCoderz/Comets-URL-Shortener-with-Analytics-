@@ -35,6 +35,8 @@ const clickSchema = new Schema(
 
 // Per-link analytics read the newest clicks first.
 clickSchema.index({ linkId: 1, clickedAt: -1 });
+// Smart insights read one user's clicks per hour (lib/insightsData.js).
+clickSchema.index({ userId: 1, clickedAt: -1 });
 // A/B results per link.
 clickSchema.index({ linkId: 1, variant: 1 }, { partialFilterExpression: { variant: { $exists: true } } });
 
