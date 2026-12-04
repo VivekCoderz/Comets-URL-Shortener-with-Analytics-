@@ -15,6 +15,11 @@ Built by **Team Comets** (Elite Batch, Project 1): Vivek, Imran Nazir, Aayush Jh
 - **Public REST API** (`/api/v1`): scoped API keys (stored as SHA-256 hashes), per-key rate limits with `X-RateLimit-*` headers, **OpenAPI 3.1 spec** at `/api/v1/openapi.json` and **interactive docs with a live "Try it" console** at `/docs`.
 - **Safety**: Google Safe Browsing check on create and a weekly re-check by the cron job, other shorteners blocked, SSRF guard (no private/local/IP-literal or credential URLs), login rate limit, strict security headers + CSP.
 - **Plans**: Free and Pro (`/pricing`, test-mode switch) with plan-based link quota, key count and API rate limits.
+- **Link Guardian**: every destination gets a 0–100 risk score with readable reasons (look-alike brands such as `paypal-login.xyz`, raw IPs, punycode, program downloads, hidden redirects…), worked out from the URL text only: the server never opens a possibly harmful page. A warning, never a block (only Google Safe Browsing blocks). Visitors can report a link at `/report` (rate-limited, one report per person per link); the owner sees scores and reports on `/dashboard/guardian`.
+- **Smart routing**: per-link rules by device, OS or country ("iPhone → App Store"), an A/B split over 2–4 URLs by weight with real per-variant results, a scheduled start time and a fallback URL that replaces the "expired" page.
+- **Smart insights**: week-over-week trend, a 7-day forecast (least-squares trend with a likely range, labelled as an estimate), spikes (z-score), the best hour to share (IST) and rising links, all computed from real clicks in `lib/insights.js`. Cards only appear when the data supports them.
+- **Activity log**: logins, failed logins, API key, plan and link changes on `/dashboard/activity` (90 days, salted IP hash only).
+- **Productivity**: UTM builder with quick picks in the link form, and a Ctrl+K command palette to jump to any page or find a link.
 
 ## Architecture
 
@@ -219,6 +224,13 @@ This is the contract every member builds against (PRD v1.6, section 9). Change i
 | GET | `/api/v1/openapi.json` | — | OpenAPI 3.1 spec of `/api/v1` | added |
 | GET | `/api/links/:id/analytics/export` | JWT (Pro) | `?range=7|30|90` → CSV download | added |
 | POST | `/api/billing/plan` | JWT | `{ plan: "free" | "pro" }`, test mode (no payment yet) | added |
+| GET | `/api/guardian` | JWT | Link Guardian: risk summary, riskiest links, visitor reports (own links) | added |
+| POST | `/api/guardian/scan` | JWT | Score all own links again (once a minute) | added |
+| POST | `/api/report` | — | `{ link, reason, details? }` abuse report; 5 per hour per person | added |
+| GET | `/api/links/:id/routing` | JWT | Smart routing setup + clicks per A/B variant | added |
+| PUT | `/api/links/:id/routing` | JWT | `{ rules?, variants?, fallbackUrl?, activatesAt? }`; every URL validated and Safe Browsing checked | added |
+| GET | `/api/analytics/insights` | JWT | Trend, forecast, spikes, peak hour, insight cards | added |
+| GET | `/api/audit` | JWT | Own activity log, `?before=` for older entries | added |
 
 ### Status codes
 

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { addUtm, UTM_PRESETS } from "@/lib/utm";
 import DuplicatePrompt from "@/components/DuplicatePrompt";
 import { getEnv } from "@/lib/env";
 import {
@@ -61,6 +62,9 @@ export default function LinkForm({ variant = "hero", onCreated }) {
   const [quota, setQuota] = useState(null);
   const [showPassword, setShowPassword] = useState(false);
   const [passwordError, setPasswordError] = useState("");
+  // UTM builder (card only): tags added to the long URL before shortening.
+  const [showUtm, setShowUtm] = useState(false);
+  const [utm, setUtm] = useState({ source: "", medium: "", campaign: "" });
 
   const isCard = variant === "card";
 
@@ -150,6 +154,15 @@ export default function LinkForm({ variant = "hero", onCreated }) {
     // The alias rules (length, characters, reserved words) are checked by the
     // server (CMT-16), which sends a clear message we show under the box.
     const request = { longUrl: parsed.data };
+    if (isCard && showUtm) {
+      request.longUrl = addUtm(parsed.data, utm);
+      // Tags can push a long URL past the limit: check again.
+      const tagged = longUrlSchema.safeParse(request.longUrl);
+      if (!tagged.success) {
+        setError(firstIssue(tagged.error));
+        return;
+      }
+    }
     const alias = String(form.get("alias") ?? "").trim();
     if (alias) request.alias = alias;
 
@@ -381,6 +394,19 @@ export default function LinkForm({ variant = "hero", onCreated }) {
         >
           🔒 Password
         </button>
+        <button
+          type="button"
+          onClick={() => setShowUtm((open) => !open)}
+          aria-expanded={showUtm}
+          aria-controls="link-utm"
+          className={`rounded-full border px-3 py-1 ${
+            showUtm
+              ? "border-orange-300 bg-orange-50 text-orange-700"
+              : "border-zinc-200 text-zinc-600 hover:bg-zinc-50"
+          }`}
+        >
+          🏷️ UTM tags
+        </button>
         {showPassword && (
           <input
             id="link-password"
@@ -395,6 +421,37 @@ export default function LinkForm({ variant = "hero", onCreated }) {
         )}
       </div>
       {errorText(passwordError, "password-error")}
+      {showUtm && (
+        <fieldset id="link-utm" className="mt-3 flex flex-col gap-2 rounded-xl border border-zinc-200 bg-zinc-50/60 p-3 text-sm">
+          <legend className="sr-only">UTM tags</legend>
+          <div className="flex flex-wrap items-center gap-1.5">
+            <span className="text-xs text-zinc-500">Quick pick:</span>
+            {Object.entries(UTM_PRESETS).map(([label, preset]) => (
+              <button
+                key={label}
+                type="button"
+                onClick={() => setUtm((current) => ({ ...current, ...preset }))}
+                className="rounded-full border border-zinc-200 bg-white px-2.5 py-0.5 text-xs hover:border-orange-300"
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+          <div className="grid gap-2 sm:grid-cols-3">
+            {["source", "medium", "campaign"].map((field) => (
+              <input
+                key={field}
+                value={utm[field]}
+                onChange={(event) => setUtm((current) => ({ ...current, [field]: event.target.value }))}
+                aria-label={`utm_${field}`}
+                placeholder={`utm_${field}${field === "campaign" ? " (e.g. fest-2026)" : ""}`}
+                className="rounded-lg border border-zinc-300 bg-white px-3 py-1.5 text-zinc-900 outline-none placeholder:text-zinc-400 focus:border-orange-500 focus:ring-4 focus:ring-orange-100"
+              />
+            ))}
+          </div>
+          <p className="text-xs text-zinc-500">Added to the long URL when you press Shorten, so Google Analytics on that site knows where visitors came from.</p>
+        </fieldset>
+      )}
       {prompt}
     </form>
   );

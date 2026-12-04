@@ -1,3 +1,4 @@
+import { audit } from "@/lib/audit";
 import { createApiKeySchema, generateApiKey, hashApiKey, KEY_PREFIX_LENGTH, MAX_ACTIVE_KEYS, publicApiKey } from "@/lib/apiKey";
 import { getCurrentUser } from "@/lib/auth";
 import { apiError, readJson } from "@/lib/errors";
@@ -42,6 +43,7 @@ export async function POST(request) {
     rateLimitPerMin: plan.apiPerMinute,
   });
 
+  await audit(user._id, "api_key.created", { name, prefix: doc.keyPrefix, scopes }, request);
   return Response.json({ key, apiKey: publicApiKey(doc) }, { status: 201 });
 }
 
