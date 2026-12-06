@@ -119,8 +119,17 @@ describe("plans and CSV export", () => {
     expect((await res.json()).error.code).toBe("PLAN_REQUIRED");
   });
 
-  it("switching to Pro raises the limits at once", async () => {
+  it("Pro is coming soon: an upgrade is refused and the user stays on Free", async () => {
+    expect(PLANS.pro.comingSoon).toBe(true);
     const res = await setPlan("pro");
+    expect(res.status).toBe(403);
+    expect((await res.json()).error.code).toBe("COMING_SOON");
+    expect((await UserModel.findById(user._id).lean()).plan).toBe("free");
+  });
+
+  it("once Pro is on sale, switching to it raises the limits at once", async () => {
+    PLANS.pro.comingSoon = false; // what launching payments will do
+    const res = await setPlan("pro").finally(() => (PLANS.pro.comingSoon = true));
     expect(res.status).toBe(200);
     const fresh = await UserModel.findById(user._id).lean();
     expect(fresh.plan).toBe("pro");

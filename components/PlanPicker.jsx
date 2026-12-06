@@ -78,7 +78,7 @@ export default function PlanPicker({ dark = false }) {
             >
               {pro && (
                 <span className="absolute -top-3 left-6 rounded-full bg-linear-to-r from-orange-500 to-orange-600 px-3 py-0.5 text-xs font-semibold text-white">
-                  Most popular
+                  {plan.comingSoon ? "Coming soon" : "Most popular"}
                 </span>
               )}
               <div>
@@ -101,7 +101,15 @@ export default function PlanPicker({ dark = false }) {
                 ))}
               </ul>
 
-              {me === undefined ? (
+              {plan.comingSoon && !current ? (
+                // Not on sale yet (lib/plans.js): no sign-up or upgrade button.
+                <span
+                  aria-disabled="true"
+                  className={`cursor-not-allowed rounded-xl border border-dashed px-4 py-2.5 text-center text-sm font-semibold ${dark ? "border-white/25 text-zinc-300" : "border-zinc-300 text-zinc-500"}`}
+                >
+                  Coming soon
+                </span>
+              ) : me === undefined ? (
                 <span
                   className={`h-10 animate-pulse rounded-xl ${dark ? "bg-white/10" : "bg-zinc-100"}`}
                 />
@@ -152,8 +160,9 @@ export default function PlanPicker({ dark = false }) {
         </p>
       )}
       <p className={`text-xs ${muted}`}>
-        Test mode: switching plans is free and no card is needed. Real payments
-        (e.g. Razorpay) plug into the same plan switch later.
+        {Object.values(PLANS).some((plan) => plan.comingSoon)
+          ? "Pro is coming soon with secure online payments. Everything on Free is yours to use today."
+          : "Test mode: switching plans is free and no card is needed."}
       </p>
     </div>
   );

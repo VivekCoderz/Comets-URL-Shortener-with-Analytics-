@@ -28,6 +28,11 @@ export async function POST(request) {
   if (!parsed.success) return apiError("VALIDATION_ERROR", firstIssue(parsed.error), 400);
   const plan = PLANS[parsed.data.plan];
 
+  // Pro isn't on sale yet (lib/plans.js). Someone already on it keeps it.
+  if (plan.comingSoon && user.plan !== plan.id) {
+    return apiError("COMING_SOON", `${plan.name} is coming soon. You'll be able to upgrade once payments are live.`, 403);
+  }
+
   if (user.plan !== plan.id) await audit(user._id, "plan.changed", { from: user.plan, to: plan.id }, request);
   user.plan = plan.id;
   user.dailyLinkLimit = plan.dailyLinks;
