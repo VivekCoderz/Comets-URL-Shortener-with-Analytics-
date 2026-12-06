@@ -78,16 +78,29 @@ export default function PlanPicker({ dark = false }) {
             >
               {pro && (
                 <span className="absolute -top-3 left-6 rounded-full bg-linear-to-r from-orange-500 to-orange-600 px-3 py-0.5 text-xs font-semibold text-white">
-                  {plan.comingSoon ? "Coming soon" : "Most popular"}
+                  {plan.launchOffer ? "Launch offer · Free for now" : "Most popular"}
                 </span>
               )}
               <div>
                 <h2 className="text-lg font-semibold">{plan.name}</h2>
                 <p className="mt-1">
-                  <span className="text-3xl font-bold">
-                    {priceFormat.format(plan.priceInr)}
-                  </span>
-                  <span className={`text-sm ${muted}`}> / month</span>
+                  {plan.launchOffer ? (
+                    <>
+                      {/* Launch offer (lib/plans.js): normal price struck through. */}
+                      <span className={`mr-2 text-xl line-through ${muted}`}>
+                        {priceFormat.format(plan.priceInr)}
+                      </span>
+                      <span className="text-3xl font-bold text-emerald-500">Free</span>
+                      <span className={`text-sm ${muted}`}> for now</span>
+                    </>
+                  ) : (
+                    <>
+                      <span className="text-3xl font-bold">
+                        {priceFormat.format(plan.priceInr)}
+                      </span>
+                      <span className={`text-sm ${muted}`}> / month</span>
+                    </>
+                  )}
                 </p>
               </div>
               <ul className="flex flex-1 flex-col gap-2 text-sm">
@@ -101,15 +114,7 @@ export default function PlanPicker({ dark = false }) {
                 ))}
               </ul>
 
-              {plan.comingSoon && !current ? (
-                // Not on sale yet (lib/plans.js): no sign-up or upgrade button.
-                <span
-                  aria-disabled="true"
-                  className={`cursor-not-allowed rounded-xl border border-dashed px-4 py-2.5 text-center text-sm font-semibold ${dark ? "border-white/25 text-zinc-300" : "border-zinc-300 text-zinc-500"}`}
-                >
-                  Coming soon
-                </span>
-              ) : me === undefined ? (
+              {me === undefined ? (
                 <span
                   className={`h-10 animate-pulse rounded-xl ${dark ? "bg-white/10" : "bg-zinc-100"}`}
                 />
@@ -118,7 +123,7 @@ export default function PlanPicker({ dark = false }) {
                   href="/signup"
                   className="rounded-xl bg-linear-to-r from-orange-500 to-orange-600 px-4 py-2.5 text-center text-sm font-semibold text-white hover:opacity-90"
                 >
-                  {pro ? "Start with Pro" : "Sign up free"}
+                  {pro ? (plan.launchOffer ? "Sign up and get Pro free" : "Start with Pro") : "Sign up free"}
                 </Link>
               ) : current ? (
                 <span
@@ -142,7 +147,9 @@ export default function PlanPicker({ dark = false }) {
                   {busy === plan.id
                     ? "Switching…"
                     : pro
-                      ? "Upgrade to Pro"
+                      ? plan.launchOffer
+                        ? "Get Pro free"
+                        : "Upgrade to Pro"
                       : "Switch to Free"}
                 </button>
               )}
@@ -160,9 +167,9 @@ export default function PlanPicker({ dark = false }) {
         </p>
       )}
       <p className={`text-xs ${muted}`}>
-        {Object.values(PLANS).some((plan) => plan.comingSoon)
-          ? "Pro is coming soon with secure online payments. Everything on Free is yours to use today."
-          : "Test mode: switching plans is free and no card is needed."}
+        {Object.values(PLANS).some((plan) => plan.launchOffer)
+          ? "Launch offer: Pro is free for now, no card needed. If Pro becomes paid later, nothing is ever charged without you choosing to pay."
+          : "Switching plans takes effect at once."}
       </p>
     </div>
   );
