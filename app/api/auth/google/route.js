@@ -1,9 +1,12 @@
-import { NextResponse } from "next/server";
+import { connection, NextResponse } from "next/server";
 import { GOOGLE_STATE_COOKIE, GOOGLE_STATE_SECONDS, googleConfig, startGoogleLogin } from "@/lib/googleAuth";
 import { clientIp, fixedWindowLimit, hashIp } from "@/lib/rateLimit";
 
 // GET /api/auth/google → 302 to Google's sign-in page (lib/googleAuth.js).
 export async function GET(request) {
+  // Run on every request, never at build time: each visitor needs their own
+  // random state, verifier and nonce (and the secrets aren't there at build).
+  await connection();
   const config = googleConfig();
   if (!config) return NextResponse.redirect(new URL("/login?error=google-off", request.url), 302);
 
