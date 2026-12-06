@@ -13,6 +13,11 @@ import { ApiKeyModel } from "@/models/ApiKey";
 // webhook calls after a successful payment, and the pricing page sends the
 // user to the checkout instead of calling it directly.
 //
+// The free launch offer is only for accounts that signed in with Google
+// (Google checked the email). Password sign-ups have no email check, so
+// without this rule anyone could make spam accounts with free Pro. Users
+// already on Pro keep it, and switching to Free always works.
+//
 // Switching updates every limit that depends on the plan at once:
 //   - user.dailyLinkLimit (the daily link limit reads it on every create)
 //   - rateLimitPerMin on the user's working API keys
@@ -27,6 +32,11 @@ export async function POST(request) {
   const parsed = planSchema.safeParse(await readJson(request));
   if (!parsed.success) return apiError("VALIDATION_ERROR", firstIssue(parsed.error), 400);
   const plan = PLANS[parsed.data.plan];
+
+  // Free launch offer: needs a Google-linked account (see the note at the top).
+  if (plan.launchOffer && user.plan !== plan.id && !user.googleId) {
+    return apiError("GOOGLE_REQUIRED", "Sign in with Google to unlock Pro free", 403);
+  }
 
   if (user.plan !== plan.id) await audit(user._id, "plan.changed", { from: user.plan, to: plan.id }, request);
   user.plan = plan.id;

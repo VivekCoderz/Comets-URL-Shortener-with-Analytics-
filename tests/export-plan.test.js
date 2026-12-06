@@ -61,6 +61,8 @@ beforeAll(async () => {
   user = await UserModel.create({
     email: `export-${tag}@comets-test.dev`,
     passwordHash: "unused",
+    // Google-linked, so the free Pro launch offer is allowed (tests/sec-pro-gate.test.js).
+    googleId: `g-export-${tag}`,
   });
   link = await LinkModel.create({
     userId: user._id,
