@@ -31,6 +31,6 @@ export async function POST(request) {
     throw error;
   }
 
-  await setAuthCookie(await createToken(user._id));
+  await setAuthCookie(await createToken(user._id, user.sessionVersion));
   return Response.json({ user: publicUser(user) }, { status: 201 });
 }

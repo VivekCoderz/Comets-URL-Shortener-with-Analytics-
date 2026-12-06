@@ -16,7 +16,17 @@ const userSchema = new Schema(
     // bcrypt hash, never the plain password.
     // `select: false` keeps it out of every query result unless we ask for it
     // with `.select("+passwordHash")` (only the login route should do that).
-    passwordHash: { type: String, required: true, select: false },
+    // Not required: people who only use "Continue with Google" have no password.
+    passwordHash: { type: String, select: false },
+
+    // Google account id ("sub" in Google's ID token), set by Continue with Google.
+    // sparse: many accounts have none, and they don't clash in the unique index.
+    googleId: { type: String, unique: true, sparse: true },
+
+    // Goes up by one to sign the account out everywhere: every login cookie
+    // carries the version it was made with (lib/auth.js), and an older one
+    // stops working. Used when a Google sign-in takes over an account.
+    sessionVersion: { type: Number, required: true, default: 0 },
 
     name: { type: String, trim: true },
 

@@ -2,7 +2,7 @@ import StatusPage from "@/components/StatusPage";
 
 // The redirect sends visitors here when the owner set a start time
 // (smart routing, lib/routing.js) that hasn't come yet, and no fallback URL.
-export const metadata = { title: "Not live yet · CometURL" };
+export const metadata = { title: "Not live yet · CometURL", robots: { index: false } };
 
 export default function LinkScheduledPage() {
   return (

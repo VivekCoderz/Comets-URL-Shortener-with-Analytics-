@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import BrandLogo from "@/components/BrandLogo";
+import { HOME_FAQ } from "@/lib/faq";
 import CopyButton from "@/components/CopyButton";
 import { CountUp, Reveal, SpotlightCard } from "@/components/home/motion";
 import { PLANS } from "@/lib/plans";
@@ -567,32 +568,8 @@ function PricingTeaser() {
 }
 
 // ---- FAQ ------------------------------------------------------------------
-const FAQ = [
-  [
-    "Do I need an account?",
-    "No. Anyone can shorten a link and make a QR code. Sign up (free) to save links, see analytics and edit them later.",
-  ],
-  [
-    "Is /Fest the same as /fest?",
-    "Yes. Short codes are case-insensitive, so people can't land on the wrong link by typing a capital letter.",
-  ],
-  [
-    "What counts as a click?",
-    "A real visit. Bots and link previews (WhatsApp, Slack, crawlers) are not counted, and a quick refresh by the same person counts only as a refresh.",
-  ],
-  [
-    "Do you track people?",
-    "We never store IP addresses. Unique visitors are counted with a salted, one-day hash, and raw click data is deleted after 180 days.",
-  ],
-  [
-    "What happens when a link expires?",
-    "Visitors see a friendly “link expired” page instead of the destination. You can change the expiry or click limit any time.",
-  ],
-  [
-    "Can my app create links?",
-    "Yes. Create an API key in the dashboard and call the REST API. Free keys get 60 requests a minute, Pro keys 300.",
-  ],
-];
+// Same list as the FAQ structured data on the home page (lib/faq.js).
+const FAQ = HOME_FAQ;
 
 function Faq() {
   return (
@@ -670,12 +647,13 @@ function FinalCta({ user }) {
   );
 }
 
-function Footer() {
+export function Footer() {
   const columns = [
     [
       "Product",
       [
-        ["Features", "/#features"],
+        ["Features", "/features"],
+        ["QR code generator", "/qr-code-generator"],
         ["Pricing", "/pricing"],
         ["Dashboard", "/dashboard"],
         ["Report a link", "/report"],
@@ -697,10 +675,18 @@ function Footer() {
         ["API keys", "/dashboard/api-keys"],
       ],
     ],
+    [
+      "Legal",
+      [
+        ["Privacy", "/privacy"],
+        ["Terms", "/terms"],
+        ["Acceptable use", "/acceptable-use"],
+      ],
+    ],
   ];
   return (
     <footer className="mt-8 border-t border-white/10">
-      <div className="mx-auto grid w-full max-w-6xl gap-10 px-4 py-12 sm:px-8 md:grid-cols-4">
+      <div className="mx-auto grid w-full max-w-6xl gap-10 px-4 py-12 sm:px-8 md:grid-cols-5">
         <div>
           <BrandLogo tone="dark" size="md" />
           <p className="mt-3 text-sm text-zinc-400">

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import GoogleButton from "@/components/GoogleButton";
 import { firstIssue, loginSchema } from "@/lib/validators";
 
 const inputClass =
@@ -57,6 +58,10 @@ export default function LoginPage() {
   return (
     <>
       <h1 className="mb-6 text-2xl font-bold tracking-tight">Welcome back</h1>
+
+      <div className="mb-4">
+        <GoogleButton />
+      </div>
 
       {/* noValidate: skip the browser's own popups so Zod shows our messages. */}
       <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-4">

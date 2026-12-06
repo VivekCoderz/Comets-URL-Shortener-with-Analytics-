@@ -7,6 +7,7 @@ import SiteHeader from "@/components/SiteHeader";
 // /report?link=abc fills in the link.
 export const metadata = {
   title: "Report a link · CometURL",
+  alternates: { canonical: "/report" },
   description: "Report a CometURL short link that leads to phishing, malware, spam or a scam.",
 };
 

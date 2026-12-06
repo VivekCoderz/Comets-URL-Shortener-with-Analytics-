@@ -2,6 +2,9 @@ import { Suspense } from "react";
 import CommandPalette from "@/components/CommandPalette";
 import DashboardNav from "@/components/DashboardNav";
 
+// Private pages: keep them out of search engines.
+export const metadata = { title: "Dashboard · CometURL", robots: { index: false, follow: false } };
+
 // Shell for every /dashboard page: navigation + the page itself.
 // proxy.js sends logged-out users to /login before any of this loads.
 // The nav reads the URL (usePathname) to highlight the current page, which is
