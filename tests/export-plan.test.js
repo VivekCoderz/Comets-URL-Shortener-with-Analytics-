@@ -119,7 +119,8 @@ describe("plans and CSV export", () => {
     expect((await res.json()).error.code).toBe("PLAN_REQUIRED");
   });
 
-  it("switching to Pro raises the limits at once", async () => {
+  it("switching to Pro (free launch offer) raises the limits at once", async () => {
+    expect(PLANS.pro.launchOffer).toBe(true);
     const res = await setPlan("pro");
     expect(res.status).toBe(200);
     const fresh = await UserModel.findById(user._id).lean();

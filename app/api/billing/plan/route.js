@@ -8,8 +8,8 @@ import { ApiKeyModel } from "@/models/ApiKey";
 
 // POST /api/billing/plan  { plan: "free" | "pro" }  →  200 { user }   (PRD FR-15)
 //
-// TEST MODE: there is no payment provider yet (PRD Q11), so switching plans is
-// free and instant. When payments are added, this route is what the payment
+// LAUNCH OFFER: there is no payment provider yet (PRD Q11), so switching plans
+// is free and instant (PLANS.pro.launchOffer). When payments are added, this route is what the payment
 // webhook calls after a successful payment, and the pricing page sends the
 // user to the checkout instead of calling it directly.
 //

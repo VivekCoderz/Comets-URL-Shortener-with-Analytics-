@@ -78,16 +78,29 @@ export default function PlanPicker({ dark = false }) {
             >
               {pro && (
                 <span className="absolute -top-3 left-6 rounded-full bg-linear-to-r from-orange-500 to-orange-600 px-3 py-0.5 text-xs font-semibold text-white">
-                  Most popular
+                  {plan.launchOffer ? "Launch offer · Free for now" : "Most popular"}
                 </span>
               )}
               <div>
                 <h2 className="text-lg font-semibold">{plan.name}</h2>
                 <p className="mt-1">
-                  <span className="text-3xl font-bold">
-                    {priceFormat.format(plan.priceInr)}
-                  </span>
-                  <span className={`text-sm ${muted}`}> / month</span>
+                  {plan.launchOffer ? (
+                    <>
+                      {/* Launch offer (lib/plans.js): normal price struck through. */}
+                      <span className={`mr-2 text-xl line-through ${muted}`}>
+                        {priceFormat.format(plan.priceInr)}
+                      </span>
+                      <span className="text-3xl font-bold text-emerald-500">Free</span>
+                      <span className={`text-sm ${muted}`}> for now</span>
+                    </>
+                  ) : (
+                    <>
+                      <span className="text-3xl font-bold">
+                        {priceFormat.format(plan.priceInr)}
+                      </span>
+                      <span className={`text-sm ${muted}`}> / month</span>
+                    </>
+                  )}
                 </p>
               </div>
               <ul className="flex flex-1 flex-col gap-2 text-sm">
@@ -110,7 +123,7 @@ export default function PlanPicker({ dark = false }) {
                   href="/signup"
                   className="rounded-xl bg-linear-to-r from-orange-500 to-orange-600 px-4 py-2.5 text-center text-sm font-semibold text-white hover:opacity-90"
                 >
-                  {pro ? "Start with Pro" : "Sign up free"}
+                  {pro ? (plan.launchOffer ? "Sign up and get Pro free" : "Start with Pro") : "Sign up free"}
                 </Link>
               ) : current ? (
                 <span
@@ -134,7 +147,9 @@ export default function PlanPicker({ dark = false }) {
                   {busy === plan.id
                     ? "Switching…"
                     : pro
-                      ? "Upgrade to Pro"
+                      ? plan.launchOffer
+                        ? "Get Pro free"
+                        : "Upgrade to Pro"
                       : "Switch to Free"}
                 </button>
               )}
@@ -152,8 +167,9 @@ export default function PlanPicker({ dark = false }) {
         </p>
       )}
       <p className={`text-xs ${muted}`}>
-        Test mode: switching plans is free and no card is needed. Real payments
-        (e.g. Razorpay) plug into the same plan switch later.
+        {Object.values(PLANS).some((plan) => plan.launchOffer)
+          ? "Launch offer: Pro is free for now, no card needed. If Pro becomes paid later, nothing is ever charged without you choosing to pay."
+          : "Switching plans takes effect at once."}
       </p>
     </div>
   );
