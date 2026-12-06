@@ -21,6 +21,8 @@ afterAll(async () => {
   const keys = await getRedis().keys(`${prefix}*`);
   if (keys.length) await getRedis().del(...keys);
   await getRedis().del(`rl:auth:${hashIp(routeIp)}`);
+  // The wrong-password lock for the made-up email used below.
+  await getRedis().del(`rl:login-email:${hashIp(`nobody-${prefix.slice(5, 13)}@test.dev`)}`);
 });
 
 describe("checkLoginLimit", () => {

@@ -4,6 +4,7 @@ import SiteHeader from "@/components/SiteHeader";
 // /pricing: Free vs Pro (PRD section 10, FR-15).
 export const metadata = {
   title: "Pricing · CometURL",
+  alternates: { canonical: "/pricing" },
   description:
     "Free and Pro plans for CometURL short links, QR codes and analytics.",
 };

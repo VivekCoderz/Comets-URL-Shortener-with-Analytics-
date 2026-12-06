@@ -30,7 +30,7 @@ async function createToken(subject = "user-123") {
 
 describe("dashboard proxy", () => {
   it("only matches dashboard pages", () => {
-    expect(config.matcher).toBe("/dashboard/:path*");
+    expect(config.matcher).toEqual(["/dashboard/:path*", "/api/:path*"]);
   });
 
   it.each([undefined, "token=invalid-token"])(
@@ -56,5 +56,39 @@ describe("dashboard proxy", () => {
 
     expect(response.status).toBe(307);
     expect(response.headers.get("location")).toBe("https://comets.test/login");
+  });
+});
+
+// CSRF: API writes carrying the login cookie must come from our own site.
+describe("proxy API origin check", () => {
+  function apiRequest({ method = "POST", origin, site, cookie = "token=abc", auth } = {}) {
+    const headers = { host: "comets.test" };
+    if (cookie) headers.cookie = cookie;
+    if (origin) headers.origin = origin;
+    if (site) headers["sec-fetch-site"] = site;
+    if (auth) headers.authorization = auth;
+    return new NextRequest("https://comets.test/api/links", { method, headers });
+  }
+
+  it("lets same-site writes through", async () => {
+    const res = await proxy(apiRequest({ origin: "https://comets.test" }));
+    expect(res.status).toBe(200);
+  });
+
+  it("blocks writes from another site", async () => {
+    const res = await proxy(apiRequest({ origin: "https://evil.example" }));
+    expect(res.status).toBe(403);
+    expect((await res.json()).error.code).toBe("FORBIDDEN");
+  });
+
+  it("blocks a null Origin and cross-site Sec-Fetch-Site", async () => {
+    expect((await proxy(apiRequest({ origin: "null" }))).status).toBe(403);
+    expect((await proxy(apiRequest({ site: "cross-site" }))).status).toBe(403);
+  });
+
+  it("ignores reads, API-key calls and requests without the cookie", async () => {
+    expect((await proxy(apiRequest({ method: "GET", origin: "https://evil.example" }))).status).toBe(200);
+    expect((await proxy(apiRequest({ origin: "https://evil.example", auth: "Bearer k" }))).status).toBe(200);
+    expect((await proxy(apiRequest({ origin: "https://evil.example", cookie: null }))).status).toBe(200);
   });
 });

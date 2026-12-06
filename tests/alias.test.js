@@ -82,6 +82,8 @@ describe("alias rules (unit)", () => {
         "unsafe", "billing", "sitemap.xml", "openapi.json",
         // Added with Link Guardian: the public abuse report page.
         "report", "link-scheduled",
+        // Added for launch: SEO and legal pages, web app manifest.
+        "features", "qr-code-generator", "privacy", "terms", "acceptable-use", "manifest.webmanifest",
       ].sort(),
     );
     expect(isReserved("Login")).toBe(true);
