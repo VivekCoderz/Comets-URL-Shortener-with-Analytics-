@@ -8,6 +8,7 @@ import { openApiSpec } from "@/lib/openapi";
 // that GET /api/v1/openapi.json serves, so the docs can't drift from it.
 export const metadata = {
   title: "API docs · CometURL",
+  alternates: { canonical: "/docs" },
   description:
     "Create short links and read click analytics from your own app with the CometURL REST API.",
 };

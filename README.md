@@ -20,6 +20,9 @@ Built by **Team Comets** (Elite Batch, Project 1): Vivek, Imran Nazir, Aayush Jh
 - **Smart insights**: week-over-week trend, a 7-day forecast (least-squares trend with a likely range, labelled as an estimate), spikes (z-score), the best hour to share (IST) and rising links, all computed from real clicks in `lib/insights.js`. Cards only appear when the data supports them.
 - **Activity log**: logins, failed logins, API key, plan and link changes on `/dashboard/activity` (90 days, salted IP hash only).
 - **Productivity**: UTM builder with quick picks in the link form, and a Ctrl+K command palette to jump to any page or find a link.
+- **Continue with Google**: OAuth 2.0 code flow with PKCE, state and nonce; Google's ID token verified with `jose` (no extra package). Hidden until the Google keys are set.
+- **SEO**: `/sitemap.xml`, `/robots.txt`, web manifest, per-page titles and canonical URLs, JSON-LD (Organization, WebSite, WebApplication, FAQ, HowTo), landing pages `/features` and `/qr-code-generator`, private pages `noindex`.
+- **Legal**: `/privacy`, `/terms`, `/acceptable-use` (written to match what the code really does; have them reviewed before launch).
 
 ## Architecture
 
@@ -63,7 +66,11 @@ Why this shape: the redirect is the hot path, so it only touches Redis; MongoDB 
 
 | Threat | What we do |
 |---|---|
-| Stolen passwords | bcrypt hashes; login/signup limited to 10 tries per 15 minutes per IP |
+| Stolen passwords | bcrypt hashes; login/signup limited to 10 tries per 15 minutes per IP; 10 wrong passwords for one email lock that email for 1 hour, from any IP |
+| CSRF | `SameSite=Lax` cookie, plus `proxy.js` refuses cookie-authenticated API writes whose `Origin` / `Sec-Fetch-Site` is another site (403) |
+| Google sign-in | PKCE + state (login CSRF) + nonce (replay); only verified Google emails; linking Google to an existing email account removes its password and signs out every old session (account pre-hijacking) |
+| Signing out everywhere | Every login cookie carries the account's `sessionVersion`; raising it makes all older cookies stop working |
+| Reporting a hole | `/.well-known/security.txt` (RFC 9116) |
 | Session theft | JWT in an `httpOnly`, `SameSite=Lax`, `Secure` (in production) cookie |
 | Probing other users' links | Someone else's link always answers **404**, never 403 |
 | Password-protected links | Password only in the POST body; 5 wrong tries lock the IP for 10 minutes |
@@ -74,6 +81,12 @@ Why this shape: the redirect is the hot path, so it only touches Redis; MongoDB 
 | CSV/formula injection in exports | Cells starting with `= + - @` are prefixed with `'` |
 | Privacy | The raw IP is never stored: only SHA-256(IP + UA + secret salt + day); raw clicks expire after 180 days |
 | Race conditions | Click limit, daily link quota and rate limits all use atomic Redis `INCR` |
+
+## Going live: Google sign-in and Search Console
+
+1. **Google sign-in**: Google Cloud Console → APIs & Services → Credentials → *Create OAuth client ID* (Web application). Authorized redirect URI: `<NEXT_PUBLIC_BASE_URL>/api/auth/google/callback`. Put the values in `NEXT_PUBLIC_GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` (Vercel → Settings → Environment Variables), then redeploy (the button is built into the page).
+2. **Search Console**: add the site as a URL-prefix property, pick *HTML tag*, put only the `content` value in `NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION`, redeploy, verify, then submit `/sitemap.xml`.
+3. Optional: `NEXT_PUBLIC_CONTACT_EMAIL` for the legal pages and `security.txt`.
 
 ## Run it on your laptop
 

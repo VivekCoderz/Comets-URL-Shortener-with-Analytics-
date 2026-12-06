@@ -7,6 +7,7 @@ import mongoose, { Schema } from "mongoose";
 export const AUDIT_ACTIONS = [
   "login",
   "login_failed",
+  "google_linked",
   "link.created",
   "link.updated",
   "link.deleted",

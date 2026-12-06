@@ -2,7 +2,7 @@ import { connectDB } from "@/lib/db";
 import { audit } from "@/lib/audit";
 import { checkPassword, createToken, hashPassword, publicUser, setAuthCookie } from "@/lib/auth";
 import { apiError, readJson } from "@/lib/errors";
-import { loginLimitResponse, checkLoginLimit, clientIp } from "@/lib/rateLimit";
+import { checkEmailLoginLock, checkLoginLimit, clientIp, loginLimitResponse, recordEmailLoginFailure } from "@/lib/rateLimit";
 import { firstIssue, loginSchema } from "@/lib/validators";
 import { UserModel } from "@/models/User";
 
@@ -25,6 +25,10 @@ export async function POST(request) {
   if (!parsed.success) return apiError("VALIDATION_ERROR", firstIssue(parsed.error), 400);
   const { email, password } = parsed.data;
 
+  // Too many wrong passwords for this email lately, from any IP.
+  const emailLock = await checkEmailLoginLock(email);
+  if (!emailLock.ok) return loginLimitResponse(emailLock, apiError);
+
   await connectDB();
   // passwordHash has `select: false` in the model, so we ask for it here only.
   const user = await UserModel.findOne({ email }).select("+passwordHash");
@@ -32,6 +36,7 @@ export async function POST(request) {
   dummyHash ??= await hashPassword("not-a-real-password");
   const ok = await checkPassword(password, user?.passwordHash ?? dummyHash);
   if (!user || !ok || user.status !== "active") {
+    await recordEmailLoginFailure(email);
     if (user) await audit(user._id, "login_failed", {}, request);
     return apiError("INVALID_CREDENTIALS", INVALID, 401);
   }
@@ -39,7 +44,7 @@ export async function POST(request) {
   user.lastLoginAt = new Date();
   await user.save();
 
-  await setAuthCookie(await createToken(user._id));
+  await setAuthCookie(await createToken(user._id, user.sessionVersion));
   await audit(user._id, "login", {}, request);
   return Response.json({ user: publicUser(user) });
 }

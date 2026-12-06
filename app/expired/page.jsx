@@ -2,7 +2,7 @@ import StatusPage from "@/components/StatusPage";
 
 // The redirect route sends visitors here when a link is past its expiry date,
 // has used up its click limit, or was turned off by its owner (PRD FR-08).
-export const metadata = { title: "Link expired · CometURL" };
+export const metadata = { title: "Link expired · CometURL", robots: { index: false } };
 
 export default function ExpiredPage() {
   return (

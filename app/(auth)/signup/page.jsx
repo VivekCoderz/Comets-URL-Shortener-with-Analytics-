@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import GoogleButton from "@/components/GoogleButton";
 import { firstIssue, signupSchema } from "@/lib/validators";
 
 const inputClass =
@@ -84,6 +85,10 @@ export default function SignupPage() {
         Free forever for 50 links a day.
       </p>
 
+      <div className="mb-4">
+        <GoogleButton label="Sign up with Google" />
+      </div>
+
       {/* noValidate: skip the browser's own popups so Zod shows our messages. */}
       <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-4">
         <label className="flex flex-col gap-1.5 text-sm font-medium">
@@ -157,6 +162,11 @@ export default function SignupPage() {
         >
           {loading ? "Creating account…" : "Create account"}
         </button>
+        <p className="text-center text-xs text-zinc-500">
+          By creating an account you agree to the{" "}
+          <Link href="/terms" className="underline hover:text-zinc-700">Terms</Link> and{" "}
+          <Link href="/privacy" className="underline hover:text-zinc-700">Privacy Policy</Link>.
+        </p>
       </form>
 
       <p className="mt-4 text-center text-sm text-zinc-500">
