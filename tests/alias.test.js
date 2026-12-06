@@ -84,6 +84,8 @@ describe("alias rules (unit)", () => {
         "report", "link-scheduled",
         // Added for launch: SEO and legal pages, web app manifest.
         "features", "qr-code-generator", "privacy", "terms", "acceptable-use", "manifest.webmanifest",
+        // Search landing pages.
+        "whatsapp-link-shortener", "instagram-bio-link", "bitly-alternative", "link-chhota-kaise-kare",
       ].sort(),
     );
     expect(isReserved("Login")).toBe(true);
