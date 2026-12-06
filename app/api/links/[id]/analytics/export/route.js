@@ -19,7 +19,7 @@ export async function GET(request, { params }) {
   if (planFor(user).id !== "pro") {
     return apiError(
       "PLAN_REQUIRED",
-      "CSV export is part of the Pro plan, which is coming soon.",
+      "CSV export is part of the Pro plan (free during our launch offer). Switch in Plan & billing.",
       403,
     );
   }
