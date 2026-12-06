@@ -654,6 +654,10 @@ export function Footer() {
       [
         ["Features", "/features"],
         ["QR code generator", "/qr-code-generator"],
+        ["WhatsApp link generator", "/whatsapp-link-shortener"],
+        ["Instagram bio link", "/instagram-bio-link"],
+        ["Bitly alternative", "/bitly-alternative"],
+        ["लिंक छोटा कैसे करें", "/link-chhota-kaise-kare"],
         ["Pricing", "/pricing"],
         ["Dashboard", "/dashboard"],
         ["Report a link", "/report"],
