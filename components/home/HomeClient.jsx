@@ -14,7 +14,7 @@ import { RotatingWord } from "@/components/home/motion";
 // The guest shortener used by the home page "/" (PRD section 10) and the
 // landing pages (/qr-code-generator…). app/page.jsx is a server component that
 // adds the page's metadata and structured data around this.
-//   hero      optional { badge, title, highlight, subtitle } to change the headline
+//   hero      optional { badge, title, highlight, subtitle, guestNote } to change the headline
 //   children  optional content shown instead of the home page sections
 //   Before Shorten → screen 01 (dark hero with the URL box).
 //   After Shorten  → screen 02 (your short link is ready + copy).
@@ -116,7 +116,7 @@ function Hero({ user, hero, onCreated, children }) {
         <p className="animate-fade-up max-w-xl text-lg text-zinc-300 [animation-delay:200ms]">
           {hero?.subtitle ??
             "Shorten, brand your QR code and share in one click. Honest analytics, built-in safety, and an API for your apps."}
-          {user ? "" : " No sign-up needed."}
+          {user ? "" : (hero?.guestNote ?? " No sign-up needed.")}
         </p>
 
         <div className="animate-fade-up relative w-full max-w-3xl [animation-delay:300ms]">
