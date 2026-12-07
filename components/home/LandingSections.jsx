@@ -656,14 +656,33 @@ export function Footer() {
       [
         ["URL shortener", "/"],
         ["Features", "/features"],
-        ["QR code generator", "/qr-code-generator"],
-        ["WhatsApp link generator", "/whatsapp-link-shortener"],
-        ["Instagram bio link", "/instagram-bio-link"],
-        ["Bitly alternative", "/bitly-alternative"],
-        ["लिंक छोटा कैसे करें", "/link-chhota-kaise-kare", "hi"],
         ["Pricing", "/pricing"],
+        ["Link analytics", "/url-shortener-with-analytics"],
+        ["Link management", "/link-management"],
+        ["For business", "/url-shortener-for-business"],
         ["Dashboard", "/dashboard"],
         ["Report a link", "/report"],
+      ],
+    ],
+    [
+      "Free tools",
+      [
+        ["Free URL shortener", "/free-url-shortener"],
+        ["Custom URL shortener", "/custom-url-shortener"],
+        ["QR code generator", "/qr-code-generator"],
+        ["UTM link builder", "/utm-link-builder"],
+        ["WhatsApp link generator", "/whatsapp-link-shortener"],
+        ["Instagram bio link", "/instagram-bio-link"],
+        ["लिंक छोटा कैसे करें", "/link-chhota-kaise-kare", "hi"],
+      ],
+    ],
+    [
+      "Compare",
+      [
+        ["Choosing a shortener", "/best-url-shortener"],
+        ["Bitly alternative", "/bitly-alternative"],
+        ["TinyURL alternative", "/tinyurl-alternative"],
+        ["Rebrandly alternative", "/rebrandly-alternative"],
       ],
     ],
     [
@@ -693,7 +712,7 @@ export function Footer() {
   ];
   return (
     <footer className="mt-8 border-t border-white/10">
-      <div className="mx-auto grid w-full max-w-6xl gap-10 px-4 py-12 sm:px-8 md:grid-cols-5">
+      <div className="mx-auto grid w-full max-w-6xl gap-10 px-4 py-12 sm:grid-cols-2 sm:px-8 md:grid-cols-3 lg:grid-cols-4">
         <div>
           <BrandLogo tone="dark" size="md" />
           <p className="mt-3 text-sm text-zinc-400">

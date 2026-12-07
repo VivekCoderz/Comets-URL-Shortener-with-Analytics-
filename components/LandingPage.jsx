@@ -22,6 +22,8 @@ import { appJsonLd } from "@/lib/site";
 export const LANDING_LINKS = [
   ["URL shortener", "/"],
   ["QR code generator", "/qr-code-generator"],
+  ["UTM link builder", "/utm-link-builder"],
+  ["Custom URL shortener", "/custom-url-shortener"],
   ["WhatsApp link shortener", "/whatsapp-link-shortener"],
   ["Instagram bio link", "/instagram-bio-link"],
   ["Bitly alternative", "/bitly-alternative"],

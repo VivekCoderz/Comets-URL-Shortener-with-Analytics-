@@ -86,6 +86,11 @@ describe("alias rules (unit)", () => {
         "features", "qr-code-generator", "privacy", "terms", "acceptable-use", "manifest.webmanifest",
         // Search landing pages.
         "whatsapp-link-shortener", "instagram-bio-link", "bitly-alternative", "link-chhota-kaise-kare",
+        "free-url-shortener", "best-url-shortener", "tinyurl-alternative", "rebrandly-alternative",
+        "custom-url-shortener", "url-shortener-with-analytics", "utm-link-builder", "link-management",
+        "url-shortener-for-business",
+        // Redirects to /qr-code-generator (next.config.mjs).
+        "free-qr-code-generator",
       ].sort(),
     );
     expect(isReserved("Login")).toBe(true);
