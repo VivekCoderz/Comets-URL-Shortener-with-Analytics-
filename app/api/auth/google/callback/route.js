@@ -3,6 +3,7 @@ import { audit } from "@/lib/audit";
 import { createToken, setAuthCookie } from "@/lib/auth";
 import { connectDB } from "@/lib/db";
 import { finishGoogleLogin, GOOGLE_STATE_COOKIE, googleConfig, readGoogleCookie, sameSecret } from "@/lib/googleAuth";
+import { ApiKeyModel } from "@/models/ApiKey";
 import { UserModel } from "@/models/User";
 
 // GET /api/auth/google/callback?code=…&state=…  (Google sends the browser here)
@@ -42,14 +43,25 @@ export async function GET(request) {
   if (!user) {
     // Existing email account, not linked yet. Our sign-up doesn't verify email
     // ownership, but Google just did. So a password someone else may have set
-    // on this email is removed, and every old session is signed out
-    // (stops "account pre-hijacking"). The owner can still use Google.
+    // on this email is removed, every old session is signed out and every
+    // API key is revoked (stops "account pre-hijacking"). The owner can still use Google.
     user = await UserModel.findOneAndUpdate(
       { email: profile.email, googleId: { $exists: false } },
       { $set: { googleId: profile.googleId }, $unset: { passwordHash: 1 }, $inc: { sessionVersion: 1 } },
       { new: true },
     );
-    if (user) await audit(user._id, "google_linked", {}, request);
+    if (user) {
+      await audit(user._id, "google_linked", {}, request);
+      // API keys don't carry sessionVersion (lib/apiKey.js), so keys that
+      // person made would keep working. Revoke every active key as well.
+      const revoked = await ApiKeyModel.updateMany(
+        { userId: user._id, revokedAt: null },
+        { $set: { revokedAt: new Date() } },
+      );
+      if (revoked.modifiedCount > 0) {
+        await audit(user._id, "api_key.revoked", { reason: "google_linked", count: revoked.modifiedCount }, request);
+      }
+    }
   }
   if (!user) {
     try {

@@ -5,8 +5,11 @@ import mongoose, { Schema } from "mongoose";
 // and link changes. Kept 90 days, then MongoDB deletes it (TTL index).
 // Never stores a raw IP (only the salted hash) or any password or key.
 export const AUDIT_ACTIONS = [
+  "signup",
   "login",
   "login_failed",
+  "logout",
+  "logout_all", // "Log out of all devices" (POST /api/auth/logout-all)
   "google_linked",
   "link.created",
   "link.updated",
