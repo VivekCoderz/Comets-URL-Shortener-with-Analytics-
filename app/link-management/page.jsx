@@ -3,11 +3,13 @@ import LandingPage, { Bullets } from "@/components/LandingPage";
 // /link-management: for "link management", "manage short links".
 // Describes the dashboard as it is today (components/LinkTable.jsx, the link
 // detail page, Link Guardian, activity log). Teams and bulk tools are not
-// built, so the page does not mention them as features.
+// built, so the page does not mention them as features. Expiry date and
+// click limit have no dashboard controls yet (only the API sets them), so
+// the page names them only as API fields.
 const path = "/link-management";
 const title = "Link Management: Edit, Route & Protect Links · CometURL";
 const description =
-  "Manage all your short links in one dashboard: search, edit destinations, set expiry and passwords, route by device or country, and watch link safety.";
+  "Manage all your short links in one dashboard: search, edit destinations, add passwords, route by device or country, and watch link safety.";
 
 export const metadata = {
   title,
@@ -20,7 +22,7 @@ export const metadata = {
 const STEPS = [
   ["Sign up free", "Links you make while logged in are saved to your account, with their QR codes and analytics."],
   ["Give links titles", "Add a title like \"Diwali poster\" so you can find each link later; search looks at codes, titles and destinations."],
-  ["Set rules where needed", "Expiry date, click limit, password, a scheduled start or a fallback page, per link."],
+  ["Set rules where needed", "A password, a scheduled start time or a fallback page, per link."],
   ["Review regularly", "Check clicks, Link Guardian warnings and abuse reports, and fix or delete links you no longer need."],
 ];
 
@@ -45,9 +47,9 @@ const GROUPS = [
   {
     heading: "Control who gets where",
     items: [
-      "Expiry date and click limit, with an exact count even when many people click at once.",
       "Device, OS and country rules: one link, the right page for each visitor.",
       "A/B split between up to 4 pages, a scheduled start time and a fallback page.",
+      "Expiry date and click limit through the REST API (expiresAt, maxClicks); the dashboard has no controls for them yet.",
     ],
   },
   {
@@ -65,7 +67,7 @@ const FAQ = [
   ["Can I manage links from my own code?", "Yes. The REST API can create links, list and search them, and read one link and its analytics, with scoped API keys. See /docs."],
   ["Can my team share one dashboard?", "Not yet. Each account belongs to one person; team workspaces are not available."],
   ["Does every link get a QR code?", "Yes. Open a link in the dashboard to design its QR code with your colours and logo and download it. Scans are counted apart from clicks."],
-  ["What happens to a link when it expires?", "Visitors see a \"link expired\" page, or the fallback page you set in the link's routing."],
+  ["Can I make a link expire?", "Yes, through the REST API: send expiresAt (a date) or maxClicks (a click limit) when you create or update a link; the dashboard has no expiry controls yet. After that, visitors see a \"link expired\" page, or the fallback page you set in the link's routing."],
 ];
 
 export default function LinkManagementPage() {
@@ -106,8 +108,8 @@ export default function LinkManagementPage() {
             <Bullets
               items={[
                 "Name links by campaign and channel (/fest-insta, /fest-poster) so the list tells you what each one is.",
-                "Put an expiry date on links for one-off events, so old offers don't stay open forever.",
-                "Use a fallback page for expired links instead of a dead end.",
+                "Edit or delete links for one-off events once they are over, so old offers don't stay open forever.",
+                "Set a fallback page in a link's routing so visitors never hit a dead end.",
                 "Check Link Guardian after adding new destinations, especially links you got from someone else.",
               ]}
             />

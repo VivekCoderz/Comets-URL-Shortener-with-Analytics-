@@ -33,14 +33,14 @@ const PLAN_ROWS = [
   ["QR code with colours and logo", "Yes", "Yes", "Yes"],
   ["Click analytics", "No", "Yes", "Yes"],
   ["Edit or delete a link later", "No", "Yes", "Yes"],
-  ["Expiry date and click limit", "No", "Yes", "Yes"],
+  ["Expiry date and click limit (via the API)", "No", "Yes", "Yes"],
   ["API keys", "No", `${PLANS.free.apiKeys}`, `${PLANS.pro.apiKeys}`],
   ["CSV export of analytics", "No", "No", "Yes"],
 ];
 
 const FAQ = [
   ["Do I need an account to shorten a link?", `No. Anyone can shorten up to ${GUEST_DAILY_LIMIT} links a day without signing up. A free account raises that to ${PLANS.free.dailyLinks} a day and saves your links.`],
-  ["Do free short links expire?", "No. A link keeps working until it reaches an expiry date or click limit you set yourself (logged-in users), or you delete it. Links found to be harmful are blocked."],
+  ["Do free short links expire?", "No. A link keeps working until you delete it, or until it reaches an expiry date or click limit you set yourself through the API (logged-in users only). Links found to be harmful are blocked."],
   ["Is there a catch, like ads before the redirect?", "No. Visitors go straight to your destination, with no ad page in between. The only page in between is a warning if a link was found to be unsafe."],
   ["What does Pro cost?", `Pro raises the limit to ${PLANS.pro.dailyLinks} links a day and adds CSV export. During our launch offer it is free; see the pricing page for details.`],
   ["Can I use my own domain?", "Not yet. Short links use CometURL's own domain; you can choose the part after the slash."],

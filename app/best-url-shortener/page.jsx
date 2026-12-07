@@ -117,8 +117,8 @@ export default function BestUrlShortenerPage() {
                 </table>
               </div>
               <p className="text-sm text-zinc-400">
-                Comparing services? Check each one&apos;s own pricing and privacy pages, as plans change over time. Every
-                CometURL point above is on our <Link href="/features" className="text-orange-300 hover:underline">features</Link>{" "}
+                Comparing services? Check each one&apos;s own pricing and privacy pages, as plans change over time. Most
+                CometURL points above are explained on our <Link href="/features" className="text-orange-300 hover:underline">features</Link>{" "}
                 and <Link href="/privacy" className="text-orange-300 hover:underline">privacy</Link> pages.
               </p>
             </>

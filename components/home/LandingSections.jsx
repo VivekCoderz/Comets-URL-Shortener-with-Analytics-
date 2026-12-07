@@ -709,7 +709,7 @@ export function Footer() {
   ];
   return (
     <footer className="mt-8 border-t border-white/10">
-      <div className="mx-auto grid w-full max-w-6xl gap-10 px-4 py-12 sm:grid-cols-2 sm:px-8 md:grid-cols-4 lg:grid-cols-7">
+      <div className="mx-auto grid w-full max-w-6xl gap-10 px-4 py-12 sm:grid-cols-2 sm:px-8 md:grid-cols-3 lg:grid-cols-4">
         <div>
           <BrandLogo tone="dark" size="md" />
           <p className="mt-3 text-sm text-zinc-400">

@@ -82,7 +82,7 @@ export default function CustomUrlShortenerPage() {
               items={[
                 "A QR code for the same link, with your colours and logo.",
                 "With a free account: clicks by day, unique visitors, country, device and referrer.",
-                "Expiry date, click limit, password and scheduled start, if you want them.",
+                "A password and a scheduled start time, if you want them; an expiry date or click limit through the API.",
               ]}
             />
           ),

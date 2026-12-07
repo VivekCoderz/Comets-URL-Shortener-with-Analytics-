@@ -23,17 +23,29 @@ export default function UtmLinkBuilder() {
   const [url, setUrl] = useState("");
   const [tags, setTags] = useState({ source: "", medium: "", campaign: "", term: "", content: "" });
   const [copied, setCopied] = useState(false);
+  const [copyError, setCopyError] = useState("");
 
   const link = url.trim() ? buildUtmUrl(url, tags) : null;
+
+  // Tags the user typed that become empty after cleaning (e.g. only Hindi
+  // letters or only symbols). They are left out of the link, so we say so.
+  const dropped = Object.keys(tags).filter((name) => tags[name].trim() && !utmValue(tags[name]));
 
   function setTag(name, value) {
     setTags((current) => ({ ...current, [name]: value }));
   }
 
+  // The clipboard can be blocked (permission denied, or the page is not
+  // https), so a failure shows a short message instead of doing nothing.
   async function copy() {
-    await navigator.clipboard.writeText(link);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 1500);
+    setCopyError("");
+    try {
+      await navigator.clipboard.writeText(link);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1500);
+    } catch {
+      setCopyError("Could not copy. Select the link above and copy it by hand.");
+    }
   }
 
   // Puts the tagged link in the shortener box at the top of the page
@@ -104,6 +116,13 @@ export default function UtmLinkBuilder() {
         your reports don&apos;t split one source into two.
       </p>
 
+      {dropped.length > 0 && (
+        <p className="mt-2 text-sm text-amber-300">
+          {dropped.map((name) => `utm_${name}`).join(", ")} left out: use English letters, numbers, dots, dashes or
+          underscores.
+        </p>
+      )}
+
       {url.trim() && !link && (
         <p className="mt-3 text-sm text-red-300">Please enter the full address, starting with https:// or http://.</p>
       )}
@@ -119,6 +138,7 @@ export default function UtmLinkBuilder() {
               Shorten it ↑
             </button>
           </div>
+          {copyError && <p className="text-sm text-red-300">{copyError}</p>}
         </div>
       )}
     </section>
