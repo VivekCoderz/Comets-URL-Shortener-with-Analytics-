@@ -23,6 +23,14 @@ const linkSchema = new Schema(
 
     title: { type: String, trim: true },
 
+    // Tags to organise "My links", e.g. ["fest", "instagram-ads"]. The routes
+    // check the format with Zod (tagsSchema in lib/validators.js). Old links
+    // without this field just read as [] (Mongoose's default for arrays).
+    tags: {
+      type: [{ type: String, lowercase: true, trim: true, maxlength: 30 }],
+      validate: [(tags) => tags.length <= 10, "A link can have at most 10 tags"],
+    },
+
     // Where the link was made. No default: the route that creates it must say.
     createdVia: { type: String, required: true, enum: ["guest", "dashboard", "api"] },
 
@@ -90,6 +98,8 @@ linkSchema.index({ userId: 1, longUrl: 1 });
 linkSchema.index({ safetyStatus: 1 });
 // Link Guardian lists a user's riskiest links first.
 linkSchema.index({ userId: 1, "risk.score": -1 });
+// "My links" filtered by one tag (a multikey index: one entry per tag).
+linkSchema.index({ userId: 1, tags: 1 });
 
 // Reuse the model if it already exists, so Next.js hot reload
 // does not throw OverwriteModelError. (We use `mongoose.models` instead of a
