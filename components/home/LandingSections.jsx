@@ -656,6 +656,7 @@ export function Footer() {
       [
         ["URL shortener", "/"],
         ["Features", "/features"],
+        ["Blog", "/blog"],
         ["Pricing", "/pricing"],
         ["Link analytics", "/url-shortener-with-analytics"],
         ["Link management", "/link-management"],

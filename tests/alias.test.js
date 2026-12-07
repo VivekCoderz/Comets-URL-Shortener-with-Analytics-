@@ -91,6 +91,8 @@ describe("alias rules (unit)", () => {
         "url-shortener-for-business",
         // Redirects to /qr-code-generator (next.config.mjs).
         "free-qr-code-generator",
+        // Blog.
+        "blog",
       ].sort(),
     );
     expect(isReserved("Login")).toBe(true);

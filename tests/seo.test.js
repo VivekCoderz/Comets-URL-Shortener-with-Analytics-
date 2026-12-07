@@ -8,6 +8,7 @@ import sitemap from "@/app/sitemap";
 import manifest from "@/app/manifest";
 import Breadcrumbs from "@/components/Breadcrumbs";
 import { isReserved } from "@/lib/reserved";
+import { POSTS } from "@/lib/blog";
 import * as site from "@/lib/site";
 import { breadcrumbJsonLd, PUBLIC_PAGES, siteUrl } from "@/lib/site";
 
@@ -85,7 +86,8 @@ describe("page metadata", () => {
 describe("robots.txt and sitemap.xml", () => {
   it("lists only indexable public pages, with absolute URLs and a last-modified date", () => {
     const entries = sitemap();
-    expect(entries.length).toBe(PUBLIC_PAGES.length);
+    // Every public page plus every blog post.
+    expect(entries.length).toBe(PUBLIC_PAGES.length + POSTS.length);
     for (const entry of entries) {
       expect(entry.url).toMatch(/^https?:\/\//);
       expect(entry.lastModified).toBeInstanceOf(Date);

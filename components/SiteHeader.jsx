@@ -20,6 +20,7 @@ const NAV = [
   { label: "Features", href: "/features" },
   { label: "QR codes", href: "/qr-code-generator" },
   { label: "Developers", href: "/docs" },
+  { label: "Blog", href: "/blog" },
   { label: "Pricing", href: "/pricing" },
 ];
 
