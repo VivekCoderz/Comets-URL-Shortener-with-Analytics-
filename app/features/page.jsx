@@ -37,7 +37,7 @@ const GROUPS = [
     icon: "📊",
     items: [
       ["Honest numbers", "Bots and link previews (WhatsApp, Slack, crawlers) are filtered out, and refreshes are counted separately."],
-      ["Who, where, how", "Clicks per day, unique visitors, countries, cities, devices, browsers and referrers, in Indian time."],
+      ["Who, where, how", "Clicks per day, unique visitors, countries, devices, browsers and referrers, in Indian time."],
       ["Smart insights", "Week-over-week trend, a 7-day forecast, spikes and the best hour to share, worked out from your real clicks."],
       ["Privacy first", "IP addresses are never stored; raw click data is deleted after 180 days."],
       ["CSV export (Pro)", "Download a link's analytics for your own reports."],

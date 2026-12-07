@@ -313,7 +313,7 @@ function FeatureBento() {
             </h3>
             <p className="mt-2 max-w-md text-sm text-zinc-400">
               Bots, link previews and refreshes are filtered out. Unique
-              visitors, QR scans, countries, cities, devices and referrers, day
+              visitors, QR scans, countries, devices and referrers, day
               by day in Indian time. Export to CSV on Pro.
             </p>
             <ChartVisual />

@@ -22,7 +22,7 @@ const STEPS = [
 const INCLUDED = [
   ["Custom short names (aliases)", "Yes"],
   ["QR codes with your colours and logo", "Yes, PNG download, no watermark"],
-  ["Click analytics (unique, city, device, referrer)", "Yes"],
+  ["Click analytics (unique visitors, country, device, referrer)", "Yes"],
   ["Edit where a link goes", "Yes"],
   ["Expiry date, click limit, password", "Yes"],
   ["Device / country routing and A/B split", "Yes"],

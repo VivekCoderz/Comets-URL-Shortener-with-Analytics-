@@ -15,7 +15,7 @@ const STEPS = [
   ["Enter your number", "Type your WhatsApp number with the country code (+91 for India). No need for spaces or a leading 0."],
   ["Add a message", "Optional: the text people will see already typed, like \"Hi, I want to order…\"."],
   ["Shorten the link", "Press \"Shorten it\" to turn the long wa.me link into a short one, with your own name if you like."],
-  ["Share and track", "Put it in your Instagram bio, ads, visiting card or as a QR code, and see the clicks by day, city and device."],
+  ["Share and track", "Put it in your Instagram bio, ads, visiting card or as a QR code, and see the clicks by day, country and device."],
 ];
 
 const FAQ = [
@@ -48,7 +48,7 @@ export default function WhatsAppLinkShortenerPage() {
             <Bullets
               items={[
                 "A wa.me link with a message is long and full of %20 codes. A short link looks clean in a bio, an SMS or on print.",
-                "You see how many people clicked, from which city and device, so you know which post or ad brought the chats.",
+                "You see how many people clicked, from which country and device, so you know which post or ad brought the chats.",
                 "Change the number or the message later without reprinting your posters or QR codes.",
                 "Turn it into a QR code for your shop counter, menu or visiting card.",
               ]}
