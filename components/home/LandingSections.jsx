@@ -657,6 +657,7 @@ export function Footer() {
         ["WhatsApp link generator", "/whatsapp-link-shortener"],
         ["Instagram bio link", "/instagram-bio-link"],
         ["Bitly alternative", "/bitly-alternative"],
+        ["Bulk URL shortener", "/bulk-url-shortener"],
         ["लिंक छोटा कैसे करें", "/link-chhota-kaise-kare"],
         ["Pricing", "/pricing"],
         ["Dashboard", "/dashboard"],

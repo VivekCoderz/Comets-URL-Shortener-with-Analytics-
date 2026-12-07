@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import CopyButton from "@/components/CopyButton";
 import LinkForm from "@/components/LinkForm";
@@ -44,6 +45,23 @@ export default function MyLinksPage() {
           </div>
         </div>
       )}
+
+      {/* Bulk shortening page and a CSV of every link (GET /api/links/export). */}
+      <div className="flex flex-wrap justify-end gap-2">
+        <Link
+          href="/dashboard/links/bulk"
+          className="rounded-lg border border-zinc-200 bg-white px-3 py-2 text-sm font-medium hover:bg-zinc-50"
+        >
+          📦 Bulk shorten
+        </Link>
+        <a
+          href="/api/links/export"
+          download
+          className="rounded-lg border border-zinc-200 bg-white px-3 py-2 text-sm font-medium hover:bg-zinc-50"
+        >
+          ⬇ Export all links (CSV)
+        </a>
+      </div>
 
       <LinkTable refreshKey={refreshKey} />
     </div>

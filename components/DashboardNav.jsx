@@ -13,6 +13,7 @@ import { OPEN_PALETTE_EVENT } from "@/components/CommandPalette";
 const NAVIGATION = [
   { label: "Overview", href: "/dashboard", icon: "📊" },
   { label: "My links", href: "/dashboard/links", icon: "🔗" },
+  { label: "Bulk shorten", href: "/dashboard/links/bulk", icon: "📦" },
   { label: "Link Guardian", href: "/dashboard/guardian", icon: "🛡️" },
   { label: "API keys", href: "/dashboard/api-keys", icon: "🔑" },
   { label: "Plan & billing", href: "/dashboard/billing", icon: "⭐" },
@@ -21,7 +22,13 @@ const NAVIGATION = [
 ];
 
 function isActive(pathname, href) {
-  return href === "/dashboard" ? pathname === href : pathname.startsWith(href);
+  if (href === "/dashboard") return pathname === href;
+  // "Bulk shorten" lives under "My links": on /dashboard/links/bulk only the
+  // more exact item (the longer href) is highlighted.
+  const longer = NAVIGATION.some(
+    (item) => item.href.length > href.length && pathname.startsWith(item.href),
+  );
+  return pathname.startsWith(href) && !longer;
 }
 
 function Logo() {

@@ -9,6 +9,7 @@ const LABELS = {
   login: ["🔓", "Logged in"],
   login_failed: ["⚠️", "Failed login attempt"],
   "link.created": ["🔗", "Created a link"],
+  "link.bulk_created": ["📦", "Bulk shortened links"],
   "link.updated": ["✏️", "Edited a link"],
   "link.deleted": ["🗑️", "Deleted a link"],
   "link.routing_updated": ["🧭", "Changed smart routing"],
@@ -31,6 +32,7 @@ function describe(entry) {
   if (d.code && d.fields) return `/${d.code} · ${d.fields.join(", ")}`;
   if (d.code && d.rules !== undefined) return `/${d.code} · ${d.rules} rules, ${d.variants} variants`;
   if (d.code) return `/${d.code}${d.via ? ` · via ${d.via}` : ""}`;
+  if (d.total !== undefined) return `${d.created} created, ${d.existing} already yours, ${d.failed} failed (of ${d.total})`;
   if (d.prefix) return `${d.name} (${d.prefix}…)`;
   if (d.to) return `${d.from} → ${d.to}`;
   return "";

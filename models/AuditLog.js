@@ -9,6 +9,7 @@ export const AUDIT_ACTIONS = [
   "login_failed",
   "google_linked",
   "link.created",
+  "link.bulk_created",
   "link.updated",
   "link.deleted",
   "link.routing_updated",

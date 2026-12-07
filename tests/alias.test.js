@@ -86,6 +86,7 @@ describe("alias rules (unit)", () => {
         "features", "qr-code-generator", "privacy", "terms", "acceptable-use", "manifest.webmanifest",
         // Search landing pages.
         "whatsapp-link-shortener", "instagram-bio-link", "bitly-alternative", "link-chhota-kaise-kare",
+        "bulk-url-shortener",
       ].sort(),
     );
     expect(isReserved("Login")).toBe(true);

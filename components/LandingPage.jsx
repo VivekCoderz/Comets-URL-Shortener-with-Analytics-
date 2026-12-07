@@ -4,7 +4,8 @@ import HomeClient from "@/components/home/HomeClient";
 import { appJsonLd, faqJsonLd, howToJsonLd } from "@/lib/site";
 
 // One layout for the search landing pages (/whatsapp-link-shortener,
-// /instagram-bio-link, /bitly-alternative, /link-chhota-kaise-kare).
+// /instagram-bio-link, /bitly-alternative, /link-chhota-kaise-kare,
+// /bulk-url-shortener).
 // Each page is the same working shortener at the top (HomeClient), then:
 //   tool      optional extra tool (e.g. the WhatsApp link builder)
 //   steps     [[title, text], …]       → "How to" list + HowTo structured data
@@ -19,6 +20,7 @@ export const LANDING_LINKS = [
   ["WhatsApp link shortener", "/whatsapp-link-shortener"],
   ["Instagram bio link", "/instagram-bio-link"],
   ["Bitly alternative", "/bitly-alternative"],
+  ["Bulk URL shortener", "/bulk-url-shortener"],
   ["Link chhota kaise kare", "/link-chhota-kaise-kare"],
 ];
 
