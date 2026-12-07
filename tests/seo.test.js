@@ -5,12 +5,13 @@ import manifest from "@/app/manifest";
 import { HOME_FAQ } from "@/lib/faq";
 import { isReserved } from "@/lib/reserved";
 import { faqJsonLd, PUBLIC_PAGES } from "@/lib/site";
+import { POSTS } from "@/lib/blog";
 
 // SEO files (robots.txt, sitemap.xml, manifest) and structured data.
 describe("SEO", () => {
-  it("lists only public pages in the sitemap, with absolute URLs", () => {
+  it("lists only public pages and blog posts in the sitemap, with absolute URLs", () => {
     const urls = sitemap().map((entry) => entry.url);
-    expect(urls.length).toBe(PUBLIC_PAGES.length);
+    expect(urls.length).toBe(PUBLIC_PAGES.length + POSTS.length);
     for (const url of urls) expect(url).toMatch(/^https?:\/\//);
     expect(urls.some((url) => url.includes("/dashboard") || url.includes("/api/"))).toBe(false);
   });

@@ -653,6 +653,7 @@ export function Footer() {
       "Product",
       [
         ["Features", "/features"],
+        ["Blog", "/blog"],
         ["QR code generator", "/qr-code-generator"],
         ["WhatsApp link generator", "/whatsapp-link-shortener"],
         ["Instagram bio link", "/instagram-bio-link"],

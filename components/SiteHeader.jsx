@@ -18,6 +18,7 @@ export function Logo({ dark = true }) {
 const NAV = [
   { label: "Features", href: "/#features" },
   { label: "Developers", href: "/docs" },
+  { label: "Blog", href: "/blog" },
   { label: "Pricing", href: "/pricing" },
 ];
 
