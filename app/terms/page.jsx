@@ -1,22 +1,22 @@
 import Link from "next/link";
 import ContactLine from "@/components/ContactLine";
 import PublicPage, { Prose } from "@/components/PublicPage";
-import { LEGAL_UPDATED } from "@/lib/site";
+import { LEGAL_UPDATED, pageMetadata } from "@/lib/site";
 
 // /terms: the rules for using CometURL.
 const title = "Terms of Service · CometURL";
 const description = "The rules for using CometURL short links, QR codes, analytics and the API.";
 
-export const metadata = {
-  title,
-  description,
-  alternates: { canonical: "/terms" },
-  openGraph: { title, description, url: "/terms" },
-};
+export const metadata = pageMetadata({ title, description, path: "/terms" });
 
 export default function TermsPage() {
   return (
-    <PublicPage eyebrow="Legal" title="Terms of Service" intro={`Last updated: ${LEGAL_UPDATED}`}>
+    <PublicPage
+      eyebrow="Legal"
+      title="Terms of Service"
+      intro={`Last updated: ${LEGAL_UPDATED}`}
+      breadcrumbs={[{ name: "Home", path: "/" }, { name: "Terms of Service", path: "/terms" }]}
+    >
       <Prose>
         <p>
           By using CometURL (the website, short links, QR codes and the API) you agree to these terms. If you don&apos;t

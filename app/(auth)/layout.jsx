@@ -24,13 +24,15 @@ export default function AuthLayout({ children }) {
         </div>
 
         <div className="relative max-w-md">
-          <h2 className="text-4xl leading-tight font-bold tracking-tight">
+          {/* A <p>, not a heading: the page's own <h1> (the form title) must be
+              the first heading, and this slogan is decoration. */}
+          <p className="text-4xl leading-tight font-bold tracking-tight">
             Every click,
             <br />
             <span className="bg-linear-to-r from-orange-400 to-amber-300 bg-clip-text text-transparent">
               counted right.
             </span>
-          </h2>
+          </p>
           <p className="mt-4 text-sm text-zinc-300">
             Save your links, see real visitors (no bots, no refreshes) and
             manage all your QR codes in one place.

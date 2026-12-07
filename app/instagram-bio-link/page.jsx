@@ -1,4 +1,5 @@
 import LandingPage, { Bullets } from "@/components/LandingPage";
+import { pageMetadata } from "@/lib/site";
 
 // /instagram-bio-link: for "instagram bio link", "link in bio shortener",
 // "short link for instagram".
@@ -7,13 +8,7 @@ const title = "Free Short Link for Instagram Bio with Click Tracking · CometURL
 const description =
   "Make a short, clean link for your Instagram bio, stories and posts. Choose your own name, see how many followers clicked, and change it anytime.";
 
-export const metadata = {
-  title,
-  description,
-  alternates: { canonical: path },
-  openGraph: { title, description, url: path },
-  twitter: { title, description },
-};
+export const metadata = pageMetadata({ title, description, path });
 
 const STEPS = [
   ["Paste your link", "Your shop, YouTube video, form, WhatsApp chat or website: paste it in the box above."],
