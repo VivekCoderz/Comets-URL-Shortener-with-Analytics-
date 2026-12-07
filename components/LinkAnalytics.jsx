@@ -3,8 +3,8 @@
 import { useEffect, useState } from "react";
 import AnalyticsBreakdownCharts from "@/components/charts/AnalyticsBreakdownCharts";
 import DailyChart from "@/components/charts/DailyChart";
+import { GroupPicker, longDay, RangePicker, rangeQuery } from "@/components/charts/RangePicker";
 
-const RANGES = [7, 30, 90];
 const numberFormat = new Intl.NumberFormat("en-IN");
 
 function StatCard({ label, value, dashed = false }) {
@@ -21,34 +21,40 @@ function StatCard({ label, value, dashed = false }) {
 }
 
 // The analytics part of the link details page (Screen 08): the 4 boxes,
-// the 7d / 30d / 90d switch, the clicks-per-day chart and the breakdown charts.
-// Data comes from Tripti's GET /api/links/[id]/analytics?range=7|30|90 (CMT-26).
+// the 7d / 30d / 90d / Custom range, the clicks chart (by day, week or month)
+// and the breakdown charts.
+// Data comes from Tripti's GET /api/links/[id]/analytics?range=7|30|90 (CMT-26),
+// or ?from=…&to=… for a custom range, plus &group=day|week|month.
 export default function LinkAnalytics({ linkId }) {
-  const [range, setRange] = useState(7);
-  // { range, data } or { range, error }. Keeping the range lets us tell an
+  // { range: 7 } (a button) or { from, to } (custom), see RangePicker.
+  const [selection, setSelection] = useState({ range: 7 });
+  const [group, setGroup] = useState("day");
+  // The query string of the current choice, e.g. "range=7&group=day".
+  const query = rangeQuery(selection, group);
+  // { query, data } or { query, error }. Keeping the query lets us tell an
   // old answer from the answer for the range the user has now picked.
   const [result, setResult] = useState(null);
 
   useEffect(() => {
-    // If the user clicks another range before this answer arrives, ignore it.
+    // If the user picks another range before this answer arrives, ignore it.
     let ignore = false;
 
-    fetch(`/api/links/${linkId}/analytics?range=${range}`)
+    fetch(`/api/links/${linkId}/analytics?${query}`)
       .then(async (response) => {
         const body = await response.json();
         if (!response.ok)
           throw new Error(body.error?.message ?? "Could not load analytics");
         return body;
       })
-      .then((data) => !ignore && setResult({ range, data }))
-      .catch((error) => !ignore && setResult({ range, error: error.message }));
+      .then((data) => !ignore && setResult({ query, data }))
+      .catch((error) => !ignore && setResult({ query, error: error.message }));
 
     return () => {
       ignore = true;
     };
-  }, [linkId, range]);
+  }, [linkId, query]);
 
-  const loading = result?.range !== range;
+  const loading = result?.query !== query;
   const data = loading ? null : result.data;
   const error = loading ? null : result.error;
 
@@ -80,44 +86,36 @@ export default function LinkAnalytics({ linkId }) {
       </div>
 
       <section className="rounded-xl border border-zinc-200 bg-white p-4">
-        <div className="mb-3 flex items-center justify-between gap-3">
-          <h2 className="text-sm font-semibold">Clicks per day</h2>
+        <div className="mb-3 flex flex-wrap items-start justify-between gap-3">
+          <div className="flex flex-col gap-2">
+            <div className="flex flex-wrap items-center gap-2">
+              <h2 className="text-sm font-semibold">Clicks per {group}</h2>
+              <GroupPicker group={group} onChange={setGroup} activeClass="bg-blue-600 text-white" />
+            </div>
+            {data && (
+              <p className="text-xs text-zinc-500">
+                {longDay(data.from)} – {longDay(data.to)} (India time)
+                {group === "week" && ", weeks start on Monday"}
+              </p>
+            )}
+          </div>
 
-          <div className="flex items-center gap-2">
-            {/* Pro feature: the route answers 403 PLAN_REQUIRED on Free. */}
+          <div className="flex flex-wrap items-start justify-end gap-2">
+            {/* Pro feature: the route answers 403 PLAN_REQUIRED on Free.
+                The file has the same days as the chart. */}
             <a
-              href={`/api/links/${linkId}/analytics/export?range=${range}`}
+              href={`/api/links/${linkId}/analytics/export?${rangeQuery(selection)}`}
               className="rounded-lg border border-zinc-200 px-3 py-1.5 text-sm text-zinc-600 hover:bg-zinc-100"
               title="Download the daily numbers and breakdowns (Pro)"
             >
               Export CSV
             </a>
-            <div
-              role="group"
-              aria-label="Date range"
-              className="flex rounded-lg border border-zinc-200 p-0.5"
-            >
-              {RANGES.map((days) => (
-                <button
-                  key={days}
-                  type="button"
-                  onClick={() => setRange(days)}
-                  aria-pressed={range === days}
-                  className={`rounded-md px-3 py-1 text-sm ${
-                    range === days
-                      ? "bg-blue-600 text-white"
-                      : "text-zinc-600 hover:bg-zinc-100"
-                  }`}
-                >
-                  {days}d
-                </button>
-              ))}
-            </div>
+            <RangePicker selection={selection} onChange={setSelection} activeClass="bg-blue-600 text-white" />
           </div>
         </div>
 
         {data ? (
-          <DailyChart data={data.daily} />
+          <DailyChart data={data.series} group={data.group} />
         ) : (
           <p className="flex h-64 items-center justify-center text-sm text-zinc-500">
             {error ? "No data" : "Loading…"}
