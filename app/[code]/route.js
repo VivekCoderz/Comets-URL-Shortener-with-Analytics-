@@ -1,16 +1,10 @@
 import { after, connection, NextResponse } from "next/server";
 import { buildClickEvent } from "@/lib/clickEvent";
+import { clickLimitReached, expiredResponse, takeClick } from "@/lib/clickLimit";
 import { pushClickEvent } from "@/lib/clicks";
 import { connectDB } from "@/lib/db";
 import { isBotUserAgent } from "@/lib/enrich";
-import {
-  cacheMissingLink,
-  cacheRedirectLink,
-  getCachedLink,
-  getLinkHits,
-  incrementLinkHits,
-  MISSING_LINK,
-} from "@/lib/linkCache";
+import { cacheMissingLink, cacheRedirectLink, getCachedLink, MISSING_LINK } from "@/lib/linkCache";
 import { compactRouting, notLiveYet, pickDestination, visitorFrom } from "@/lib/routing";
 import { LinkModel } from "@/models/Link";
 import { z } from "zod";
@@ -21,22 +15,6 @@ const codeSchema = z.string().min(1);
 // That page calls notFound(), so the browser gets the 404 page and a 404 status.
 function linkNotFound(request) {
   return NextResponse.redirect(new URL("/link-not-found", request.url), 302);
-}
-
-function expiredResponse(request) {
-  const acceptsJson = request.headers
-    .get("accept")
-    ?.split(",")
-    .some((mediaType) => mediaType.split(";")[0].trim().toLowerCase() === "application/json");
-
-  if (acceptsJson) {
-    return NextResponse.json(
-      { error: { code: "LINK_EXPIRED", message: "This link has expired." } },
-      { status: 410 },
-    );
-  }
-
-  return NextResponse.redirect(new URL("/expired", request.url), 302);
 }
 
 // One log line per redirect (CMT-18), e.g.
@@ -109,22 +87,18 @@ async function redirect(request, params, result) {
     return fallback ? NextResponse.redirect(fallback, 302) : expiredResponse(request);
   }
 
-  // Click limit (PRD FR-08, CMT-30). INCR is atomic: if 20 people click at the
-  // same moment, Redis still hands out 1, 2, … 20 one by one, so exactly
-  // maxClicks of them get through, never more.
+  // Click limit (PRD FR-08, CMT-30), see lib/clickLimit.js.
   // Bots (link previews, crawlers) must not use up the limit, so they only
   // READ the count. They are still blocked once the limit is reached:
   // anyone can fake a bot user-agent, so it must not be a way around the limit.
-  // hits is null when Redis is down: then we can't count, so nobody is blocked.
-  if (link.maxClicks !== null && link.maxClicks !== undefined) {
-    if (isBotUserAgent(request.headers.get("user-agent"))) {
-      const hits = await getLinkHits(code);
-      if (hits !== null && hits >= link.maxClicks) return fallback ? NextResponse.redirect(fallback, 302) : expiredResponse(request);
-    } else {
-      const hits = await incrementLinkHits(code);
-      if (hits !== null && hits > link.maxClicks) return fallback ? NextResponse.redirect(fallback, 302) : expiredResponse(request);
-    }
-  }
+  // Password links also only READ it here: the unlock route uses up the click
+  // after the RIGHT password, so just opening the password page (or typing a
+  // wrong password) never uses up a click.
+  const readOnly = link.hasPassword || isBotUserAgent(request.headers.get("user-agent"));
+  const allowed = readOnly
+    ? !(await clickLimitReached(code, link.maxClicks))
+    : await takeClick(code, link.maxClicks);
+  if (!allowed) return fallback ? NextResponse.redirect(fallback, 302) : expiredResponse(request);
 
   if (link.hasPassword) {
     return NextResponse.redirect(new URL(`/p/${code}`, request.url), 302);

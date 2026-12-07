@@ -72,7 +72,8 @@ afterAll(async () => {
   await LinkModel.deleteOne({ code });
   // Lockout counters (lib/rateLimit.js passwordKey) and the link cache.
   const keys = usedIps.map((ip) => `pwfail:${code}:${hashIp(ip)}`);
-  await getRedis().del(`link:${code}`, ...keys);
+  // Also the per-link wrong-password ceiling and the click counter.
+  await getRedis().del(`link:${code}`, `rl:pwfail-link:${code}`, `link:hits:${code}`, ...keys);
 });
 
 describe("POST /api/r/[code]/unlock", () => {
