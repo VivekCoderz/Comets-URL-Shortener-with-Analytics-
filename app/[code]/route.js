@@ -50,10 +50,12 @@ function notLiveYetResponse(request) {
   return NextResponse.redirect(new URL("/link-scheduled", request.url), 302);
 }
 
-// Expired, click limit used up, or turned off: bots get a real 410; people
-// get the shared answer from lib/clickLimit.js (410 JSON or the /expired page).
+// Expired, click limit used up, or turned off. lib/clickLimit.js answers API
+// callers (Accept: application/json) with 410 JSON and people with the
+// /expired page; other bots get a bare 410 page instead of the redirect.
 function expiredResponse(request) {
-  if (isBot(request)) return botStatusPage(410, "Link expired");
+  const wantsJson = request.headers.get("accept")?.toLowerCase().includes("application/json");
+  if (isBot(request) && !wantsJson) return botStatusPage(410, "Link expired");
   return expiredPage(request);
 }
 

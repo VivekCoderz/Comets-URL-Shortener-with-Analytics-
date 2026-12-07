@@ -92,7 +92,9 @@ async function patch(id, body) {
 }
 
 function open(code) {
-  return REDIRECT(new Request(`http://localhost:3000/${code}`), { params: Promise.resolve({ code }) });
+  // A browser user agent: bots get a bare status code instead of a redirect (SEO).
+  const headers = { "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/130.0" };
+  return REDIRECT(new Request(`http://localhost:3000/${code}`, { headers }), { params: Promise.resolve({ code }) });
 }
 
 beforeAll(async () => {
