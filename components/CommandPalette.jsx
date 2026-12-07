@@ -10,6 +10,7 @@ import { useEffect, useRef, useState } from "react";
 const PAGES = [
   { label: "Overview", hint: "Dashboard", href: "/dashboard", icon: "📊" },
   { label: "My links", hint: "Create and manage links", href: "/dashboard/links", icon: "🔗" },
+  { label: "Bulk shorten", hint: "Up to 100 links at once", href: "/dashboard/links/bulk", icon: "📦" },
   { label: "Link Guardian", hint: "Risk scores and reports", href: "/dashboard/guardian", icon: "🛡️" },
   { label: "API keys", hint: "Keys for /api/v1", href: "/dashboard/api-keys", icon: "🔑" },
   { label: "Plan & billing", hint: "Free or Pro", href: "/dashboard/billing", icon: "⭐" },

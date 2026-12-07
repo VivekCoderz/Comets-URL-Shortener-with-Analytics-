@@ -6,7 +6,8 @@ import { Footer } from "@/components/home/LandingSections";
 import { appJsonLd } from "@/lib/site";
 
 // One layout for the search landing pages (/qr-code-generator, /whatsapp-link-shortener,
-// /instagram-bio-link, /bitly-alternative, /link-chhota-kaise-kare).
+// /instagram-bio-link, /bitly-alternative, /link-chhota-kaise-kare, /bulk-url-shortener
+// and the other tool / comparison pages listed in lib/site.js PUBLIC_PAGES).
 // Each page is the same working shortener at the top (HomeClient), then:
 //   tool      optional extra tool (e.g. the WhatsApp link builder)
 //   steps     [[title, text], …]       → "How to" list
@@ -27,6 +28,7 @@ export const LANDING_LINKS = [
   ["WhatsApp link shortener", "/whatsapp-link-shortener"],
   ["Instagram bio link", "/instagram-bio-link"],
   ["Bitly alternative", "/bitly-alternative"],
+  ["Bulk URL shortener", "/bulk-url-shortener"],
   ["Link chhota kaise kare", "/link-chhota-kaise-kare"],
 ];
 

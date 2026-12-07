@@ -672,6 +672,7 @@ export function Footer() {
         ["Custom URL shortener", "/custom-url-shortener"],
         ["QR code generator", "/qr-code-generator"],
         ["UTM link builder", "/utm-link-builder"],
+        ["Bulk URL shortener", "/bulk-url-shortener"],
         ["WhatsApp link generator", "/whatsapp-link-shortener"],
         ["Instagram bio link", "/instagram-bio-link"],
         ["लिंक छोटा कैसे करें", "/link-chhota-kaise-kare", "hi"],

@@ -15,6 +15,7 @@ const LABELS = {
   logout_all: ["🚪", "Logged out of all devices"],
   google_linked: ["🔗", "Linked Google sign-in"],
   "link.created": ["🔗", "Created a link"],
+  "link.bulk_created": ["📦", "Bulk shortened links"],
   "link.updated": ["✏️", "Edited a link"],
   "link.deleted": ["🗑️", "Deleted a link"],
   "link.routing_updated": ["🧭", "Changed smart routing"],
@@ -37,6 +38,7 @@ function describe(entry) {
   if (d.code && d.fields) return `/${d.code} · ${d.fields.join(", ")}`;
   if (d.code && d.rules !== undefined) return `/${d.code} · ${d.rules} rules, ${d.variants} variants`;
   if (d.code) return `/${d.code}${d.via ? ` · via ${d.via}` : ""}`;
+  if (d.total !== undefined) return `${d.created} created, ${d.existing} already yours, ${d.failed} failed (of ${d.total})`;
   if (d.prefix) return `${d.name} (${d.prefix}…)`;
   if (d.reason === "google_linked") return `${d.count} key${d.count === 1 ? "" : "s"}, revoked when Google was linked`;
   if (d.to) return `${d.from} → ${d.to}`;
