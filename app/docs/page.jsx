@@ -1,17 +1,19 @@
 import Link from "next/link";
 import ApiConsole from "@/components/ApiConsole";
 import BrandLogo from "@/components/BrandLogo";
+import Breadcrumbs from "@/components/Breadcrumbs";
+import { Footer } from "@/components/home/LandingSections";
 import { getEnv } from "@/lib/env";
 import { openApiSpec } from "@/lib/openapi";
+import { pageMetadata } from "@/lib/site";
 
 // /docs: public API reference (PRD FR-12), built from the same OpenAPI spec
 // that GET /api/v1/openapi.json serves, so the docs can't drift from it.
-export const metadata = {
-  title: "API docs · CometURL",
-  alternates: { canonical: "/docs" },
-  description:
-    "Create short links and read click analytics from your own app with the CometURL REST API.",
-};
+export const metadata = pageMetadata({
+  title: "URL Shortener API Docs (REST) · CometURL",
+  description: "Create short links and read click analytics from your own app with the CometURL REST API.",
+  path: "/docs",
+});
 
 const METHOD_COLORS = {
   get: "bg-emerald-500/15 text-emerald-300",
@@ -74,6 +76,12 @@ export default function DocsPage() {
       </header>
 
       <main className="relative mx-auto flex w-full max-w-5xl flex-col gap-10 px-4 py-10 sm:px-8">
+        <Breadcrumbs
+          items={[
+            { name: "Home", path: "/" },
+            { name: "API docs", path: "/docs" },
+          ]}
+        />
         <section className="flex flex-col gap-3">
           <h1 className="text-4xl font-bold tracking-tight">
             {spec.info.title}
@@ -202,6 +210,7 @@ export default function DocsPage() {
           </p>
         </section>
       </main>
+      <Footer />
     </div>
   );
 }

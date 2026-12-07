@@ -1,5 +1,6 @@
 import LandingPage, { Bullets } from "@/components/LandingPage";
 import WhatsAppLinkBuilder from "@/components/WhatsAppLinkBuilder";
+import { pageMetadata } from "@/lib/site";
 
 // /whatsapp-link-shortener: for people searching "whatsapp link shortener",
 // "wa.me link generator" or "whatsapp chat link".
@@ -8,13 +9,7 @@ const title = "Free WhatsApp Link Generator & Shortener (wa.me) · CometURL";
 const description =
   "Create a WhatsApp click-to-chat link with a ready message, shorten it, make a QR code and see how many people clicked. Free, no app needed.";
 
-export const metadata = {
-  title,
-  description,
-  alternates: { canonical: path },
-  openGraph: { title, description, url: path },
-  twitter: { title, description },
-};
+export const metadata = pageMetadata({ title, description, path });
 
 const STEPS = [
   ["Enter your number", "Type your WhatsApp number with the country code (+91 for India). No need for spaces or a leading 0."],

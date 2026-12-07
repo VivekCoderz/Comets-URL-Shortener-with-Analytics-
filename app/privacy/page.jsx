@@ -1,7 +1,7 @@
 import Link from "next/link";
 import ContactLine from "@/components/ContactLine";
 import PublicPage, { Prose } from "@/components/PublicPage";
-import { LEGAL_UPDATED } from "@/lib/site";
+import { LEGAL_UPDATED, pageMetadata } from "@/lib/site";
 
 // /privacy: what we collect and why. Keep this in step with the code:
 // models/*.js, lib/enrich.js (visitor hash), lib/clicks.js, models/Click.js (180-day TTL),
@@ -9,16 +9,16 @@ import { LEGAL_UPDATED } from "@/lib/site";
 const title = "Privacy Policy · CometURL";
 const description = "What CometURL collects, why, how long we keep it, and your choices. We never store IP addresses.";
 
-export const metadata = {
-  title,
-  description,
-  alternates: { canonical: "/privacy" },
-  openGraph: { title, description, url: "/privacy" },
-};
+export const metadata = pageMetadata({ title, description, path: "/privacy" });
 
 export default function PrivacyPage() {
   return (
-    <PublicPage eyebrow="Legal" title="Privacy Policy" intro={`Last updated: ${LEGAL_UPDATED}`}>
+    <PublicPage
+      eyebrow="Legal"
+      title="Privacy Policy"
+      intro={`Last updated: ${LEGAL_UPDATED}`}
+      breadcrumbs={[{ name: "Home", path: "/" }, { name: "Privacy Policy", path: "/privacy" }]}
+    >
       <Prose>
         <p>
           CometURL is a link shortener built by Team Comets. This page explains, in plain words, what we collect when

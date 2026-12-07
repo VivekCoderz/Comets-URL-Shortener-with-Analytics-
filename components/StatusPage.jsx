@@ -3,7 +3,11 @@ import BrandLogo from "@/components/BrandLogo";
 
 // One full-screen message with a button, used by the "Link not found",
 // "This link has expired" and "This link was blocked" pages (screens PDF v2,
-// screen 12). Space-themed CometURL frame: logo on top, stars behind.
+// screen 12) and the error pages. Space-themed CometURL frame: logo on top,
+// stars behind.
+//   actionHref / actionLabel  the main button (a link); leave actionLabel out
+//                             to show your own buttons in children instead
+//   children                  optional extra content under the message
 
 // Fixed star positions (decoration only), so the server and browser agree.
 const STARS = [
@@ -25,12 +29,17 @@ const STARS = [
   [5, 84, 2],
 ];
 
+// The orange main button, also used by the error pages for "Try again".
+export const PRIMARY_BUTTON =
+  "mt-2 rounded-xl bg-linear-to-r from-orange-500 to-amber-400 px-5 py-2.5 text-sm font-semibold text-[#050B2B] shadow-lg shadow-orange-500/25 transition hover:shadow-orange-500/40";
+
 export default function StatusPage({
   badge,
   title,
   message,
   actionHref = "/",
   actionLabel,
+  children = null,
 }) {
   return (
     <div className="relative flex flex-1 flex-col overflow-hidden bg-[#050B2B] text-white">
@@ -62,12 +71,12 @@ export default function StatusPage({
             {title}
           </h1>
           <p className="text-sm leading-relaxed text-zinc-300">{message}</p>
-          <Link
-            href={actionHref}
-            className="mt-2 rounded-xl bg-linear-to-r from-orange-500 to-amber-400 px-5 py-2.5 text-sm font-semibold text-[#050B2B] shadow-lg shadow-orange-500/25 transition hover:shadow-orange-500/40"
-          >
-            {actionLabel}
-          </Link>
+          {actionLabel && (
+            <Link href={actionHref} className={PRIMARY_BUTTON}>
+              {actionLabel}
+            </Link>
+          )}
+          {children}
         </div>
       </main>
     </div>

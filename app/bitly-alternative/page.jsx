@@ -1,4 +1,5 @@
 import LandingPage, { Bullets } from "@/components/LandingPage";
+import { pageMetadata } from "@/lib/site";
 
 // /bitly-alternative: for "bitly alternative", "free bitly alternative".
 // Only facts about CometURL are stated; for other services we point people
@@ -8,13 +9,7 @@ const title = "Free Bitly Alternative: Short Links, QR Codes & Analytics · Come
 const description =
   "Looking for a free Bitly alternative? CometURL gives you short links with custom names, QR codes with your logo, click analytics, smart routing and an API.";
 
-export const metadata = {
-  title,
-  description,
-  alternates: { canonical: path },
-  openGraph: { title, description, url: path },
-  twitter: { title, description },
-};
+export const metadata = pageMetadata({ title, description, path });
 
 const STEPS = [
   ["Make a free account", "Sign up with email or Google. Guests can shorten links too, without an account."],

@@ -15,8 +15,10 @@ export function Logo({ dark = true }) {
   return <BrandLogo tone={dark ? "dark" : "light"} size="md" compact />;
 }
 
+// Real pages (not "#section" links), so search engines can follow them too.
 const NAV = [
-  { label: "Features", href: "/#features" },
+  { label: "Features", href: "/features" },
+  { label: "QR codes", href: "/qr-code-generator" },
   { label: "Developers", href: "/docs" },
   { label: "Pricing", href: "/pricing" },
 ];

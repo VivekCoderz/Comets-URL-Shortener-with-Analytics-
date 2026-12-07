@@ -568,7 +568,7 @@ function PricingTeaser() {
 }
 
 // ---- FAQ ------------------------------------------------------------------
-// Same list as the FAQ structured data on the home page (lib/faq.js).
+// The questions live in lib/faq.js.
 const FAQ = HOME_FAQ;
 
 function Faq() {
@@ -647,17 +647,20 @@ function FinalCta({ user }) {
   );
 }
 
+// Site footer: plain links to every public page, so people and search
+// engines can reach them all from anywhere. [label, href, lang?]
 export function Footer() {
   const columns = [
     [
       "Product",
       [
+        ["URL shortener", "/"],
         ["Features", "/features"],
         ["QR code generator", "/qr-code-generator"],
         ["WhatsApp link generator", "/whatsapp-link-shortener"],
         ["Instagram bio link", "/instagram-bio-link"],
         ["Bitly alternative", "/bitly-alternative"],
-        ["लिंक छोटा कैसे करें", "/link-chhota-kaise-kare"],
+        ["लिंक छोटा कैसे करें", "/link-chhota-kaise-kare", "hi"],
         ["Pricing", "/pricing"],
         ["Dashboard", "/dashboard"],
         ["Report a link", "/report"],
@@ -702,9 +705,9 @@ export function Footer() {
           <div key={title}>
             <p className="text-sm font-semibold">{title}</p>
             <ul className="mt-3 flex flex-col gap-2 text-sm text-zinc-400">
-              {links.map(([label, href]) => (
+              {links.map(([label, href, lang]) => (
                 <li key={href}>
-                  <a href={href} className="transition hover:text-white">
+                  <a href={href} lang={lang} className="transition hover:text-white">
                     {label}
                   </a>
                 </li>
