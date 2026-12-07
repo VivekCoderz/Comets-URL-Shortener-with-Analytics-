@@ -14,7 +14,7 @@ export async function POST(request) {
   if (auth.error) return auth.error;
 
   const body = await readJson(request);
-  const res = await createLink({ body, user: auth.user, apiKey: auth.apiKey, ip: clientIp(request) });
+  const res = await createLink({ body, user: auth.user, apiKey: auth.apiKey, ip: clientIp(request), request });
   return withApiHeaders(res, auth.headers);
 }
 
