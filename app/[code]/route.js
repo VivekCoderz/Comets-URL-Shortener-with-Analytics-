@@ -17,10 +17,43 @@ import { z } from "zod";
 
 const codeSchema = z.string().min(1);
 
+// ---- Real status codes for bots (SEO) ---------------------------------------
+// People who open a dead link are redirected (302) to a friendly page:
+// /link-not-found, /expired, /unsafe or /link-scheduled. Those pages answer
+// 200 (except /link-not-found), so a search engine following the redirect
+// would think the short link still works. Bots (search engines, link
+// previews, curl; see isBotUserAgent in lib/enrich.js) therefore get the
+// real HTTP status straight away, with a tiny "noindex" page:
+//   404 Not Found  unknown or deleted code, or not live yet
+//   410 Gone       expired, click limit used up, or turned off by its owner
+//   403 Forbidden  blocked as unsafe (we refuse to send anyone there)
+function isBot(request) {
+  return isBotUserAgent(request.headers.get("user-agent"));
+}
+
+function botStatusPage(status, title) {
+  const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>${title} · CometURL</title></head><body><h1>${title}</h1><p><a href="/">Go to CometURL</a></p></body></html>`;
+  return new Response(html, {
+    status,
+    headers: { "content-type": "text/html; charset=utf-8", "x-robots-tag": "noindex" },
+  });
+}
+
 // Unknown or deleted code: show the "Link not found" page (CMT-19).
 // That page calls notFound(), so the browser gets the 404 page and a 404 status.
 function linkNotFound(request) {
+  if (isBot(request)) return botStatusPage(404, "Link not found");
   return NextResponse.redirect(new URL("/link-not-found", request.url), 302);
+}
+
+function unsafeResponse(request) {
+  if (isBot(request)) return botStatusPage(403, "Unsafe link blocked");
+  return NextResponse.redirect(new URL("/unsafe", request.url), 302);
+}
+
+function notLiveYetResponse(request) {
+  if (isBot(request)) return botStatusPage(404, "This link isn't live yet");
+  return NextResponse.redirect(new URL("/link-scheduled", request.url), 302);
 }
 
 function expiredResponse(request) {
@@ -36,6 +69,7 @@ function expiredResponse(request) {
     );
   }
 
+  if (isBot(request)) return botStatusPage(410, "Link expired");
   return NextResponse.redirect(new URL("/expired", request.url), 302);
 }
 
@@ -94,7 +128,7 @@ async function redirect(request, params, result) {
   }
 
   // Flagged by Safe Browsing after it was made (PRD FR-13): warn, never redirect.
-  if (link.unsafe) return NextResponse.redirect(new URL("/unsafe", request.url), 302);
+  if (link.unsafe) return unsafeResponse(request);
 
   // Disabled by the owner: always the expired page.
   if (!link.active) return expiredResponse(request);
@@ -103,7 +137,7 @@ async function redirect(request, params, result) {
   // (if the owner set one) replaces the "not live yet" / "expired" page.
   const fallback = link.routing?.fallbackUrl;
   if (notLiveYet(link)) {
-    return fallback ? NextResponse.redirect(fallback, 302) : NextResponse.redirect(new URL("/link-scheduled", request.url), 302);
+    return fallback ? NextResponse.redirect(fallback, 302) : notLiveYetResponse(request);
   }
   if (link.expiresAt && Date.parse(link.expiresAt) <= Date.now()) {
     return fallback ? NextResponse.redirect(fallback, 302) : expiredResponse(request);
@@ -117,7 +151,7 @@ async function redirect(request, params, result) {
   // anyone can fake a bot user-agent, so it must not be a way around the limit.
   // hits is null when Redis is down: then we can't count, so nobody is blocked.
   if (link.maxClicks !== null && link.maxClicks !== undefined) {
-    if (isBotUserAgent(request.headers.get("user-agent"))) {
+    if (isBot(request)) {
       const hits = await getLinkHits(code);
       if (hits !== null && hits >= link.maxClicks) return fallback ? NextResponse.redirect(fallback, 302) : expiredResponse(request);
     } else {
