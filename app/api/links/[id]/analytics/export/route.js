@@ -3,12 +3,13 @@ import { getCurrentUser } from "@/lib/auth";
 import { toCsv } from "@/lib/csv";
 import { apiError } from "@/lib/errors";
 import { planFor } from "@/lib/plans";
-import { decodeReferrer, lastIstDays } from "@/lib/stats";
-import { analyticsRangeSchema, firstIssue } from "@/lib/validators";
+import { analyticsDays, decodeReferrer } from "@/lib/stats";
+import { analyticsQuerySchema, firstIssue } from "@/lib/validators";
 import { DailyStatModel } from "@/models/DailyStat";
 import { LinkModel } from "@/models/Link";
 
 // GET /api/links/[id]/analytics/export?range=7|30|90  →  text/csv download
+//     or ?from=2026-11-01&to=2026-11-30 (the custom range chosen on the page)
 // A Pro feature (lib/plans.js). Two parts in one file:
 //   1. one row per Indian day: clicks, unique visitors, QR scans, refreshes
 //   2. the breakdowns: dimension, value, clicks
@@ -24,11 +25,12 @@ export async function GET(request, { params }) {
     );
   }
 
-  const range = analyticsRangeSchema.safeParse(
-    new URL(request.url).searchParams.get("range") ?? undefined,
+  // Same query rules as the analytics page, so the file has the same days.
+  const query = analyticsQuerySchema.safeParse(
+    Object.fromEntries(new URL(request.url).searchParams),
   );
-  if (!range.success)
-    return apiError("VALIDATION_ERROR", firstIssue(range.error), 400);
+  if (!query.success)
+    return apiError("VALIDATION_ERROR", firstIssue(query.error), 400);
 
   const { id } = await params;
   const link = mongoose.isValidObjectId(id)
@@ -39,7 +41,7 @@ export async function GET(request, { params }) {
     : null;
   if (!link) return apiError("NOT_FOUND", "Link not found", 404);
 
-  const days = lastIstDays(range.data);
+  const days = analyticsDays(query.data);
   const stats = await DailyStatModel.find({
     linkId: link._id,
     day: { $gte: days[0], $lte: days.at(-1) },
@@ -78,10 +80,14 @@ export async function GET(request, { params }) {
       rows.push([name, value, count]);
   }
 
+  // "7d" for the buttons, "2026-11-01-to-2026-11-30" for a custom range.
+  const fileRange = query.data.from
+    ? `${days[0]}-to-${days.at(-1)}`
+    : `${days.length}d`;
   return new Response(toCsv(rows), {
     headers: {
       "Content-Type": "text/csv; charset=utf-8",
-      "Content-Disposition": `attachment; filename="comets-${link.code}-${range.data}d.csv"`,
+      "Content-Disposition": `attachment; filename="comets-${link.code}-${fileRange}.csv"`,
       "Cache-Control": "no-store",
     },
   });

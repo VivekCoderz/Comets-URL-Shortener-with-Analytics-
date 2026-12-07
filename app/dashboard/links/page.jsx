@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { Suspense, useState } from "react";
 import CopyButton from "@/components/CopyButton";
 import LinkForm from "@/components/LinkForm";
 import LinkTable from "@/components/LinkTable";
@@ -63,7 +63,17 @@ export default function MyLinksPage() {
         </a>
       </div>
 
-      <LinkTable refreshKey={refreshKey} />
+      {/* LinkTable reads its filters from the URL (useSearchParams), which
+          needs a Suspense boundary in Next.js 16. */}
+      <Suspense
+        fallback={
+          <p className="rounded-2xl border border-zinc-200 bg-white px-5 py-10 text-center text-sm text-zinc-500 shadow-sm">
+            Loading your links…
+          </p>
+        }
+      >
+        <LinkTable refreshKey={refreshKey} />
+      </Suspense>
     </div>
   );
 }
