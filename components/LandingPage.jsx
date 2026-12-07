@@ -1,40 +1,50 @@
 import Link from "next/link";
+import Breadcrumbs from "@/components/Breadcrumbs";
 import JsonLd from "@/components/JsonLd";
 import HomeClient from "@/components/home/HomeClient";
-import { appJsonLd, faqJsonLd, howToJsonLd } from "@/lib/site";
+import { Footer } from "@/components/home/LandingSections";
+import { appJsonLd } from "@/lib/site";
 
-// One layout for the search landing pages (/whatsapp-link-shortener,
-// /instagram-bio-link, /bitly-alternative, /link-chhota-kaise-kare).
+// One layout for the search landing pages (/qr-code-generator, /whatsapp-link-shortener,
+// /instagram-bio-link, /bitly-alternative, /link-chhota-kaise-kare, /bulk-url-shortener
+// and the other tool / comparison pages listed in lib/site.js PUBLIC_PAGES).
 // Each page is the same working shortener at the top (HomeClient), then:
 //   tool      optional extra tool (e.g. the WhatsApp link builder)
-//   steps     [[title, text], …]       → "How to" list + HowTo structured data
+//   steps     [[title, text], …]       → "How to" list
 //   sections  [{ heading, body }]      → body is JSX
-//   faq       [[question, answer], …]  → FAQ list + FAQ structured data
+//   faq       [[question, answer], …]  → FAQ list
 // and links to the other tools, so people (and Google) can find them all.
 //   lang      "hi" for Hindi text, so screen readers and Google read it right
+//   breadcrumb optional short name for the "Home / …" trail (default: the
+//             page's label in LANDING_LINKS, else name)
+// Structured data: only the app (WebApplication) and the breadcrumb trail.
+// No FAQPage / HowTo data: Google no longer shows those rich results.
 
 export const LANDING_LINKS = [
   ["URL shortener", "/"],
   ["QR code generator", "/qr-code-generator"],
+  ["UTM link builder", "/utm-link-builder"],
+  ["Custom URL shortener", "/custom-url-shortener"],
   ["WhatsApp link shortener", "/whatsapp-link-shortener"],
   ["Instagram bio link", "/instagram-bio-link"],
   ["Bitly alternative", "/bitly-alternative"],
+  ["Bulk URL shortener", "/bulk-url-shortener"],
   ["Link chhota kaise kare", "/link-chhota-kaise-kare"],
 ];
 
 const card = "rounded-2xl border border-white/10 bg-white/5 p-5";
 
-export default function LandingPage({ path, name, description, hero, tool = null, steps, stepsTitle, sections = [], faq, faqTitle, lang }) {
+export default function LandingPage({ path, name, description, hero, tool = null, steps, stepsTitle, sections = [], faq, faqTitle, lang, breadcrumb }) {
+  const crumbName = breadcrumb ?? LANDING_LINKS.find(([, href]) => href === path)?.[0] ?? name;
+  const crumbs = [
+    { name: "Home", path: "/" },
+    { name: crumbName, path },
+  ];
+
   return (
     <>
-      <JsonLd
-        data={[
-          appJsonLd({ name, description, path }),
-          howToJsonLd({ name: stepsTitle, steps }),
-          faqJsonLd(faq),
-        ]}
-      />
-      <HomeClient hero={hero}>
+      <JsonLd data={appJsonLd({ name, description, path })} />
+      <HomeClient hero={hero} breadcrumbs={<Breadcrumbs items={crumbs} />}>
         <article lang={lang} className="relative mx-auto flex w-full max-w-4xl flex-col gap-14 px-4 pb-24 sm:px-8">
           {tool}
 
@@ -91,6 +101,7 @@ export default function LandingPage({ path, name, description, hero, tool = null
             </ul>
           </nav>
         </article>
+        <Footer />
       </HomeClient>
     </>
   );

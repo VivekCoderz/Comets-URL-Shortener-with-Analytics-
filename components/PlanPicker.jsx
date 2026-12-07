@@ -6,6 +6,8 @@ import { PLANS } from "@/lib/plans";
 
 // Free vs Pro cards (PRD FR-15, page /pricing and /dashboard/billing).
 // Logged-in users can switch plans here; guests are sent to sign up.
+// The free Pro launch offer needs a Google-linked account (me.googleLinked);
+// others are sent to Google first.
 // Test mode: no payment is taken (see app/api/billing/plan/route.js).
 
 const priceFormat = new Intl.NumberFormat("en-IN", {
@@ -119,12 +121,37 @@ export default function PlanPicker({ dark = false }) {
                   className={`h-10 animate-pulse rounded-xl ${dark ? "bg-white/10" : "bg-zinc-100"}`}
                 />
               ) : me === null ? (
-                <Link
-                  href="/signup"
-                  className="rounded-xl bg-linear-to-r from-orange-500 to-orange-600 px-4 py-2.5 text-center text-sm font-semibold text-white hover:opacity-90"
-                >
-                  {pro ? (plan.launchOffer ? "Sign up and get Pro free" : "Start with Pro") : "Sign up free"}
-                </Link>
+                <div className="flex flex-col gap-2">
+                  <Link
+                    href="/signup"
+                    className="rounded-xl bg-linear-to-r from-orange-500 to-orange-600 px-4 py-2.5 text-center text-sm font-semibold text-white hover:opacity-90"
+                  >
+                    {pro ? (plan.launchOffer ? "Sign up and get Pro free" : "Start with Pro") : "Sign up free"}
+                  </Link>
+                  {pro && plan.launchOffer && (
+                    <p className={`text-xs ${muted}`}>
+                      Sign up with Google to get Pro free.
+                    </p>
+                  )}
+                </div>
+              ) : pro && plan.launchOffer && !current && !me.googleLinked ? (
+                // The free launch offer needs a Google-linked account (the API
+                // answers GOOGLE_REQUIRED otherwise), so send them to Google first.
+                <div className="flex flex-col gap-2">
+                  {/* A full page load on purpose: this API route redirects to Google, which <Link> can't follow. */}
+                  {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
+                  <a
+                    href="/api/auth/google"
+                    className="rounded-xl bg-linear-to-r from-orange-500 to-orange-600 px-4 py-2.5 text-center text-sm font-semibold text-white hover:opacity-90"
+                  >
+                    Continue with Google to get Pro free
+                  </a>
+                  <p className={`text-xs ${muted}`}>
+                    Use the same email as this account ({me.email}). After that,
+                    you sign in with Google instead of your password. Then come
+                    back here and tap &quot;Get Pro free&quot;.
+                  </p>
+                </div>
               ) : current ? (
                 <span
                   className={`rounded-xl border px-4 py-2.5 text-center text-sm font-semibold ${dark ? "border-white/20" : "border-zinc-200"}`}
@@ -168,7 +195,7 @@ export default function PlanPicker({ dark = false }) {
       )}
       <p className={`text-xs ${muted}`}>
         {Object.values(PLANS).some((plan) => plan.launchOffer)
-          ? "Launch offer: Pro is free for now, no card needed. If Pro becomes paid later, nothing is ever charged without you choosing to pay."
+          ? "Launch offer: Pro is free for now for accounts that sign in with Google, no card needed. If Pro becomes paid later, nothing is ever charged without you choosing to pay."
           : "Switching plans takes effect at once."}
       </p>
     </div>

@@ -82,6 +82,9 @@ describe.skipIf(!routesReady)("auth routes", () => {
   afterAll(async () => {
     const { connectDB } = await import("@/lib/db");
     const conn = await connectDB();
+    // Sign-up and login write activity entries (lib/audit.js): remove them too.
+    const users = await conn.connection.collection("users").find({ email: { $in: testEmails } }).toArray();
+    await conn.connection.collection("auditlogs").deleteMany({ userId: { $in: users.map((u) => u._id) } });
     await conn.connection.collection("users").deleteMany({ email: { $in: testEmails } });
     await conn.disconnect();
   });

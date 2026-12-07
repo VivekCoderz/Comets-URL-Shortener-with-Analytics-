@@ -1,3 +1,4 @@
+import { audit } from "@/lib/audit";
 import { connectDB } from "@/lib/db";
 import { createToken, hashPassword, publicUser, setAuthCookie } from "@/lib/auth";
 import { apiError, readJson } from "@/lib/errors";
@@ -32,5 +33,6 @@ export async function POST(request) {
   }
 
   await setAuthCookie(await createToken(user._id, user.sessionVersion));
+  await audit(user._id, "signup", {}, request);
   return Response.json({ user: publicUser(user) }, { status: 201 });
 }

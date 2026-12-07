@@ -1,10 +1,22 @@
+import Link from "next/link";
 import { BrandMark } from "@/components/BrandLogo";
 import StatusPage from "@/components/StatusPage";
 
-// Shown for any unknown page, and for a short code that doesn't exist or was
-// deleted: the redirect route (app/[code]/route.js) calls notFound(), and
-// Next.js renders this file with a 404 status.
-export const metadata = { title: "Link not found · CometURL" };
+// Shown with a 404 status for any unknown page, and for a short code that
+// doesn't exist or was deleted (the redirect route sends people to
+// /link-not-found, which calls notFound()). Next.js adds "noindex" itself.
+// Below the message: links to the main tools, so nobody is stuck here.
+export const metadata = { title: "Page not found · CometURL" };
+
+const HELPFUL_LINKS = [
+  ["Shorten a link", "/"],
+  ["QR code generator", "/qr-code-generator"],
+  ["WhatsApp link generator", "/whatsapp-link-shortener"],
+  ["Instagram bio link", "/instagram-bio-link"],
+  ["All features", "/features"],
+  ["API docs", "/docs"],
+  ["Report a link", "/report"],
+];
 
 // "404" where the 0 is a planet with the CometURL comet orbiting it.
 function LostInSpace() {
@@ -34,8 +46,24 @@ export default function NotFound() {
     <StatusPage
       badge={<LostInSpace />}
       title="This link drifted into space"
-      message="Check the link for typos. It may also have been deleted by its owner."
+      message="Check the address for typos. If it was a short link, its owner may have deleted it."
       actionLabel="Back to CometURL"
-    />
+    >
+      <nav aria-label="Popular pages" className="mt-4 text-sm">
+        <p className="mb-3 text-zinc-400">Or try one of these:</p>
+        <ul className="flex flex-wrap justify-center gap-2">
+          {HELPFUL_LINKS.map(([label, href]) => (
+            <li key={href}>
+              <Link
+                href={href}
+                className="inline-block rounded-full border border-white/15 px-3 py-1 text-zinc-200 hover:border-orange-300 hover:text-orange-300"
+              >
+                {label}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    </StatusPage>
   );
 }

@@ -51,8 +51,11 @@ async function makeLink(extra = {}) {
   return code;
 }
 
-function open(code) {
-  return GET(new Request(`http://localhost:3000/${code}`), { params: Promise.resolve({ code }) });
+// No user-agent = treated as a bot by the route; pass a browser one to test what people see.
+const BROWSER = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/130.0";
+function open(code, userAgent) {
+  const headers = userAgent ? { "user-agent": userAgent } : {};
+  return GET(new Request(`http://localhost:3000/${code}`, { headers }), { params: Promise.resolve({ code }) });
 }
 
 // The "[redirect] ..." line the route logged for the last request.
@@ -112,10 +115,15 @@ describe("redirect with Redis down (T5)", () => {
     vi.spyOn(console, "warn").mockImplementation(() => {});
     vi.spyOn(console, "info").mockImplementation(() => {});
 
-    const response = await open(`zz${tag}nothing`);
+    const response = await open(`zz${tag}nothing`, BROWSER);
 
     expect(response.status).toBe(302);
     expect(new URL(response.headers.get("location")).pathname).toBe("/link-not-found");
+
+    // Search engines get the 404 straight away (no redirect to a page).
+    const bot = await open(`zz${tag}nothing`, "Googlebot/2.1");
+    expect(bot.status).toBe(404);
+    expect(bot.headers.get("location")).toBeNull();
   });
 
   it("does not block a link with a click limit (clicks can't be counted)", async () => {
@@ -169,6 +177,6 @@ describe("click limit (maxClicks)", () => {
     expect(await getRedis().get(`link:hits:${code}`)).toBeNull(); // not counted
 
     expect(isExpired(await openAs(code, VISITOR))).toBe(false); // the 1 allowed click
-    expect(isExpired(await openAs(code, BOT))).toBe(true); // limit reached
+    expect((await openAs(code, BOT)).status).toBe(410); // limit reached: bots get "410 Gone"
   });
 });

@@ -3,14 +3,17 @@ import { connectDB } from "@/lib/db";
 import { getRedis } from "@/lib/redis";
 
 // Runs one check, measures how long it took and never throws.
-async function check(fn) {
+// This route is public, so the answer is only { ok, ms }: a raw error message
+// can name hosts, env vars or driver details. Those go to the server log only.
+async function check(name, fn) {
   const start = Date.now();
   try {
     await fn();
     return { ok: true, ms: Date.now() - start };
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
-    return { ok: false, ms: Date.now() - start, error: message };
+    console.warn(`[health] ${name} check failed: ${message}`);
+    return { ok: false, ms: Date.now() - start };
   }
 }
 
@@ -22,11 +25,11 @@ export async function GET() {
   await connection();
 
   const [mongodb, redis] = await Promise.all([
-    check(async () => {
+    check("mongodb", async () => {
       const db = await connectDB();
       await db.connection.db?.admin().ping();
     }),
-    check(() => getRedis().ping()),
+    check("redis", () => getRedis().ping()),
   ]);
 
   const ok = mongodb.ok && redis.ok;

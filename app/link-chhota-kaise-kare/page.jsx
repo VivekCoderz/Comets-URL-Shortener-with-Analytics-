@@ -1,5 +1,6 @@
 import Link from "next/link";
 import LandingPage, { Bullets } from "@/components/LandingPage";
+import { pageMetadata } from "@/lib/site";
 
 // /link-chhota-kaise-kare: Hindi guide for "link chhota kaise kare",
 // "url short kaise kare", "लिंक छोटा कैसे करें". The title uses both the
@@ -9,13 +10,7 @@ const title = "Link Chhota Kaise Kare? लिंक छोटा कैसे �
 const description =
   "लंबा लिंक छोटा कैसे करें: CometURL पर लिंक पेस्ट करें और 10 सेकंड में फ्री छोटा लिंक, QR कोड और क्लिक की गिनती पाएं। WhatsApp, Instagram और YouTube के लिए।";
 
-export const metadata = {
-  title,
-  description,
-  alternates: { canonical: path },
-  openGraph: { title, description, url: path, locale: "hi_IN" },
-  twitter: { title, description },
-};
+export const metadata = pageMetadata({ title, description, path, locale: "hi_IN" });
 
 const STEPS = [
   ["लंबा लिंक कॉपी करें", "जिस पेज, वीडियो या फॉर्म का लिंक छोटा करना है, उसका पूरा लिंक कॉपी कर लें।"],

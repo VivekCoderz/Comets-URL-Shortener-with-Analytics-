@@ -42,7 +42,9 @@ export async function GET(_request, { params }) {
   });
 }
 
-// PATCH /api/links/[id]  { longUrl?, title?, isActive?, expiresAt?, maxClicks?, password? }  →  200 { link }
+// PATCH /api/links/[id]  { longUrl?, title?, isActive?, expiresAt?, maxClicks?, password?, tags? }  →  200 { link }
+// isActive: false pauses the link (visitors get the expired page), true resumes it.
+// tags: the full new list, e.g. ["fest", "ads"] (lower-cased, de-duplicated, max 10).
 // expiresAt / maxClicks: null removes the limit (CMT-32). Moving the expiry date
 // into the future, or raising the click limit, makes an expired link work again.
 // The click counter in Redis (link:hits:{code}) is NOT reset when maxClicks changes.
