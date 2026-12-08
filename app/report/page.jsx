@@ -1,15 +1,18 @@
 import { Suspense } from "react";
+import Breadcrumbs from "@/components/Breadcrumbs";
 import ReportForm from "@/components/ReportForm";
 import SiteHeader from "@/components/SiteHeader";
+import { Footer } from "@/components/home/LandingSections";
+import { pageMetadata } from "@/lib/site";
 
 // /report: anyone can tell us a short link leads somewhere harmful.
 // The form posts to POST /api/report; the owner sees it in Link Guardian.
 // /report?link=abc fills in the link.
-export const metadata = {
+export const metadata = pageMetadata({
   title: "Report a link · CometURL",
-  alternates: { canonical: "/report" },
   description: "Report a CometURL short link that leads to phishing, malware, spam or a scam.",
-};
+  path: "/report",
+});
 
 // searchParams is only known per request, so the form streams in inside <Suspense>.
 async function FormWithLink({ searchParams }) {
@@ -26,6 +29,12 @@ export default function ReportPage({ searchParams }) {
       <SiteHeader dark />
 
       <main className="relative mx-auto flex w-full max-w-xl flex-col gap-6 px-4 py-12">
+        <Breadcrumbs
+          items={[
+            { name: "Home", path: "/" },
+            { name: "Report a link", path: "/report" },
+          ]}
+        />
         <div>
           <h1 className="text-3xl font-bold tracking-tight">Report a short link</h1>
           <p className="mt-2 text-zinc-300">
@@ -37,6 +46,7 @@ export default function ReportPage({ searchParams }) {
           <FormWithLink searchParams={searchParams} />
         </Suspense>
       </main>
+      <Footer />
     </div>
   );
 }

@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import CopyButton from "@/components/CopyButton";
 import Modal from "@/components/Modal";
@@ -8,9 +9,62 @@ import {
   firstIssue,
   linkPasswordSchema,
   longUrlSchema,
+  MAX_TAGS,
+  tagsSchema,
   UNSAFE_URL_MESSAGE,
   UNSAFE_URL_STATUS,
 } from "@/lib/validators";
+
+// Badge next to the short code when a visitor would NOT reach the destination
+// (status from lib/linkStatus.js). Active links get no badge.
+const STATUS_BADGES = {
+  disabled: { label: "Paused", className: "bg-zinc-100 text-zinc-600" },
+  expired_date: { label: "Expired", className: "bg-amber-100 text-amber-800" },
+  expired_clicks: { label: "Click limit reached", className: "bg-amber-100 text-amber-800" },
+};
+
+// Search, filters, sort and page live in the page URL
+// (/dashboard/links?search=fest&status=paused&tag=ads&sort=clicks&page=2),
+// so they survive a reload and the back button. Same names as GET /api/links.
+const FILTER_KEYS = ["search", "status", "tag", "sort", "page"];
+// Values that are the default anyway are left out of the URL.
+const FILTER_DEFAULTS = { sort: "newest", page: "1" };
+
+const STATUS_OPTIONS = [
+  { value: "", label: "All statuses" },
+  { value: "active", label: "Active" },
+  { value: "paused", label: "Paused" },
+  { value: "expired", label: "Expired" },
+  { value: "unsafe", label: "Unsafe" },
+];
+const SORT_OPTIONS = [
+  { value: "newest", label: "Newest first" },
+  { value: "oldest", label: "Oldest first" },
+  { value: "clicks", label: "Most clicks" },
+];
+
+// The filters in the URL → { search, status, tag, sort, page } ("" = not set).
+function readFilters(searchParams) {
+  return Object.fromEntries(FILTER_KEYS.map((key) => [key, searchParams.get(key) ?? ""]));
+}
+
+// Filters → query string, skipping empty and default values.
+// `base` keeps any other query params the page may have.
+function filterQuery(filters, base = "") {
+  const params = new URLSearchParams(base);
+  for (const key of FILTER_KEYS) {
+    const value = filters[key];
+    if (value && value !== FILTER_DEFAULTS[key]) params.set(key, value);
+    else params.delete(key);
+  }
+  return params.toString();
+}
+
+// "fest, Ads ,fest" → ["fest", "ads"] (checked with the same rules as the server).
+function parseTagsInput(text) {
+  const tags = text.split(",").map((tag) => tag.trim()).filter(Boolean);
+  return tagsSchema.safeParse(tags);
+}
 
 // Safety badge per link (CMT-50, PRD FR-13): the Safe Browsing result.
 // "Unchecked" = Google couldn't be reached yet; the re-check job (CMT-53) retries.
@@ -44,19 +98,38 @@ const inputClass =
 const smallButton =
   "rounded-lg border border-zinc-200 bg-white px-3 py-2 text-sm font-medium hover:bg-zinc-50";
 
+const selectClass =
+  "rounded-xl border border-zinc-300 bg-white px-3 py-2 text-sm outline-none focus:border-orange-500 focus:ring-4 focus:ring-orange-100";
+
 // Table of the logged-in user's links (screen 06), loaded from GET /api/links.
-// Each row: short link, destination, clicks, created, and Copy / Edit / Delete.
+// Above it: search, status / tag filters and sort. Each row: short link (with
+// a Paused / Expired badge), destination and tags, safety, clicks, created,
+// and Copy / Edit / Pause or Resume / Delete. Below it: page buttons.
 // Change `refreshKey` to load the list again, e.g. after a new link is created.
+// Reads the URL with useSearchParams(), so the page wraps it in <Suspense>.
 export default function LinkTable({ refreshKey = 0 }) {
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const filters = readFilters(searchParams);
+  // The same filters as the API query, e.g. "status=paused&sort=clicks".
+  const apiQuery = filterQuery(filters);
+
   const [state, setState] = useState({
     status: "loading",
     links: [],
+    total: 0,
+    page: 1,
+    limit: 20,
+    userTags: [],
     error: "",
   });
-  // Bumped after an edit or delete so the list is loaded again.
+  // Bumped after an edit, pause or delete so the list is loaded again.
   const [version, setVersion] = useState(0);
   const [editing, setEditing] = useState(null); // the link in the edit popup
   const [deleting, setDeleting] = useState(null); // the link in the delete popup
+  const [pausing, setPausing] = useState(null); // id of the link being paused / resumed
+  const [actionError, setActionError] = useState("");
 
   useEffect(() => {
     // `ignore` stops an old, slower request from overwriting a newer one.
@@ -64,25 +137,35 @@ export default function LinkTable({ refreshKey = 0 }) {
 
     async function load() {
       try {
-        const res = await fetch("/api/links");
+        const res = await fetch(`/api/links${apiQuery ? `?${apiQuery}` : ""}`);
         const body = await res.json().catch(() => null);
         if (ignore) return;
         if (!res.ok) {
-          setState({
+          setState((old) => ({
+            ...old,
             status: "error",
             links: [],
             error: body?.error?.message ?? "Could not load your links.",
-          });
+          }));
           return;
         }
-        setState({ status: "ready", links: body.links, error: "" });
+        setState({
+          status: "ready",
+          links: body.links,
+          total: body.total,
+          page: body.page,
+          limit: body.limit,
+          userTags: body.userTags ?? [],
+          error: "",
+        });
       } catch {
         if (!ignore) {
-          setState({
+          setState((old) => ({
+            ...old,
             status: "error",
             links: [],
             error: "Could not reach the server.",
-          });
+          }));
         }
       }
     }
@@ -91,11 +174,34 @@ export default function LinkTable({ refreshKey = 0 }) {
     return () => {
       ignore = true;
     };
-  }, [refreshKey, version]);
+  }, [refreshKey, version, apiQuery]);
 
   function reload() {
     setVersion((value) => value + 1);
   }
+
+  // Changes some filters and writes them to the URL. Any change other than
+  // the page goes back to page 1. replace (not push): typing filters should
+  // not fill the browser history.
+  function setFilters(changes) {
+    const next = { ...filters, page: "", ...changes };
+    const query = filterQuery(next, searchParams.toString());
+    router.replace(query ? `${pathname}?${query}` : pathname, { scroll: false });
+  }
+
+  // Pause = isActive false: visitors get the "expired" page until it is resumed.
+  // PATCH also clears the redirect cache, so it works from the very next click.
+  async function togglePause(link) {
+    setActionError("");
+    setPausing(link.id);
+    const message = await sendChange(link.id, "PATCH", { isActive: !link.isActive });
+    setPausing(null);
+    if (message) setActionError(message);
+    else reload();
+  }
+
+  const hasFilters = Boolean(filters.search || filters.status || filters.tag || Number(filters.page) > 1);
+  const lastPage = Math.max(1, Math.ceil(state.total / state.limit));
 
   let content;
   if (state.status === "loading" && state.links.length === 0) {
@@ -103,7 +209,9 @@ export default function LinkTable({ refreshKey = 0 }) {
   } else if (state.status === "error") {
     content = <TableMessage tone="error">{state.error}</TableMessage>;
   } else if (state.links.length === 0) {
-    content = (
+    content = hasFilters ? (
+      <TableMessage>No links match these filters.</TableMessage>
+    ) : (
       <TableMessage>No links yet. Create your first one above.</TableMessage>
     );
   } else {
@@ -135,13 +243,35 @@ export default function LinkTable({ refreshKey = 0 }) {
                       🔒
                     </span>
                   )}
+                  {STATUS_BADGES[link.status] && (
+                    <span
+                      className={`ml-2 rounded-full px-2 py-0.5 font-sans text-xs font-medium ${STATUS_BADGES[link.status].className}`}
+                    >
+                      {STATUS_BADGES[link.status].label}
+                    </span>
+                  )}
                 </td>
                 {/* Long URLs are cut short; the full URL shows on hover (PRD FR-14). */}
-                <td
-                  className="max-w-xs truncate px-5 py-4 text-zinc-600"
-                  title={link.longUrl}
-                >
-                  {link.longUrl.replace(/^https?:\/\//, "")}
+                <td className="max-w-xs px-5 py-4 text-zinc-600">
+                  <div className="truncate" title={link.longUrl}>
+                    {link.longUrl.replace(/^https?:\/\//, "")}
+                  </div>
+                  {/* Tag chips: clicking one shows only links with that tag. */}
+                  {link.tags?.length > 0 && (
+                    <div className="mt-1.5 flex flex-wrap gap-1">
+                      {link.tags.map((tag) => (
+                        <button
+                          key={tag}
+                          type="button"
+                          onClick={() => setFilters({ tag })}
+                          title={`Show links tagged ${tag}`}
+                          className="rounded-full bg-orange-50 px-2 py-0.5 text-xs font-medium text-orange-700 hover:bg-orange-100"
+                        >
+                          #{tag}
+                        </button>
+                      ))}
+                    </div>
+                  )}
                 </td>
                 <td className="px-5 py-4">
                   <div className="flex flex-wrap items-center gap-1">
@@ -179,6 +309,20 @@ export default function LinkTable({ refreshKey = 0 }) {
                     </button>
                     <button
                       type="button"
+                      onClick={() => togglePause(link)}
+                      disabled={pausing === link.id}
+                      aria-label={`${link.isActive ? "Pause" : "Resume"} /${link.code}`}
+                      title={
+                        link.isActive
+                          ? "Stop the link for now: visitors see the expired page"
+                          : "Turn the link back on"
+                      }
+                      className={`${smallButton} disabled:opacity-60`}
+                    >
+                      {link.isActive ? "Pause" : "Resume"}
+                    </button>
+                    <button
+                      type="button"
                       onClick={() => setDeleting(link)}
                       aria-label={`Delete /${link.code}`}
                       className={`${smallButton} text-red-600`}
@@ -197,7 +341,120 @@ export default function LinkTable({ refreshKey = 0 }) {
 
   return (
     <>
+      {/* Search, filters and sort. Every change goes into the page URL. */}
+      <div className="flex flex-wrap items-center gap-2">
+        {/* key: a new search in the URL (back button) refills the box. */}
+        <form
+          key={filters.search}
+          role="search"
+          onSubmit={(event) => {
+            event.preventDefault();
+            const text = String(new FormData(event.currentTarget).get("search") ?? "").trim();
+            setFilters({ search: text });
+          }}
+          className="flex min-w-60 flex-1 gap-2"
+        >
+          <input
+            name="search"
+            type="search"
+            defaultValue={filters.search}
+            maxLength={100}
+            placeholder="Search code, title or destination"
+            aria-label="Search your links"
+            className={`${selectClass} min-w-0 flex-1`}
+          />
+          <button type="submit" className={smallButton}>
+            Search
+          </button>
+        </form>
+        <select
+          value={filters.status}
+          onChange={(event) => setFilters({ status: event.target.value })}
+          aria-label="Filter by status"
+          className={selectClass}
+        >
+          {STATUS_OPTIONS.map(({ value, label }) => (
+            <option key={value} value={value}>
+              {label}
+            </option>
+          ))}
+        </select>
+        {/* Only the tags the user has actually used (userTags from the API). */}
+        {(state.userTags.length > 0 || filters.tag) && (
+          <select
+            value={filters.tag}
+            onChange={(event) => setFilters({ tag: event.target.value })}
+            aria-label="Filter by tag"
+            className={selectClass}
+          >
+            <option value="">All tags</option>
+            {[...new Set([...state.userTags, filters.tag].filter(Boolean))].map((tag) => (
+              <option key={tag} value={tag}>
+                #{tag}
+              </option>
+            ))}
+          </select>
+        )}
+        <select
+          value={filters.sort || "newest"}
+          onChange={(event) => setFilters({ sort: event.target.value })}
+          aria-label="Sort links"
+          className={selectClass}
+        >
+          {SORT_OPTIONS.map(({ value, label }) => (
+            <option key={value} value={value}>
+              {label}
+            </option>
+          ))}
+        </select>
+        {hasFilters && (
+          <button
+            type="button"
+            onClick={() => setFilters({ search: "", status: "", tag: "" })}
+            className="rounded-lg px-3 py-2 text-sm font-medium text-orange-700 hover:bg-orange-50"
+          >
+            Clear filters
+          </button>
+        )}
+      </div>
+
+      {actionError && (
+        <p role="alert" className="text-sm text-red-600">
+          {actionError}
+        </p>
+      )}
+
       {content}
+
+      {/* Page buttons, only when there is more than one page. */}
+      {state.status === "ready" && state.total > state.limit && (
+        <nav aria-label="Pages" className="flex flex-wrap items-center justify-between gap-3 text-sm text-zinc-600">
+          <span>
+            {numberFormat.format((state.page - 1) * state.limit + 1)}–
+            {numberFormat.format(Math.min(state.page * state.limit, state.total))} of{" "}
+            {numberFormat.format(state.total)} links
+          </span>
+          <div className="flex gap-2">
+            <button
+              type="button"
+              disabled={state.page <= 1}
+              onClick={() => setFilters({ page: String(state.page - 1) })}
+              className={`${smallButton} disabled:opacity-50`}
+            >
+              ← Previous
+            </button>
+            <button
+              type="button"
+              disabled={state.page >= lastPage}
+              onClick={() => setFilters({ page: String(state.page + 1) })}
+              className={`${smallButton} disabled:opacity-50`}
+            >
+              Next →
+            </button>
+          </div>
+        </nav>
+      )}
+
       {/* The popups only exist while open, so they always have a link to work on. */}
       {editing && (
         <EditLinkPopup
@@ -242,7 +499,7 @@ async function sendChange(id, method, data) {
   }
 }
 
-// Edit popup: destination URL and title (screen 09), and the link password (CMT-44).
+// Edit popup: destination URL and title (screen 09), tags, and the link password (CMT-44).
 // Expiry and max clicks are added to editing on their own day.
 //
 // Password:
@@ -282,6 +539,14 @@ function EditLinkPopup({ link, onClose, onSaved }) {
     const title = String(form.get("title") ?? "").trim();
     // An empty title box removes the title (null).
     const change = { longUrl: parsed.data, title: title || null };
+
+    // Tags: "fest, ads". Sent only when they changed; an empty box removes them all.
+    const tags = parseTagsInput(String(form.get("tags") ?? ""));
+    if (!tags.success) {
+      setError(firstIssue(tags.error));
+      return;
+    }
+    if (tags.data.join(",") !== (link.tags ?? []).join(",")) change.tags = tags.data;
 
     const password = String(form.get("password") ?? "");
     if (password.trim()) {
@@ -338,6 +603,19 @@ function EditLinkPopup({ link, onClose, onSaved }) {
               placeholder="Geeta Fest registrations"
               className={inputClass}
             />
+          </label>
+
+          <label className="flex flex-col gap-1.5 text-sm font-medium">
+            Tags (optional)
+            <input
+              name="tags"
+              defaultValue={(link.tags ?? []).join(", ")}
+              placeholder="fest, instagram"
+              className={inputClass}
+            />
+            <span className="text-xs font-normal text-zinc-500">
+              Up to {MAX_TAGS}, separated by commas. Letters, numbers and hyphens.
+            </span>
           </label>
 
           {link.hasPassword && (

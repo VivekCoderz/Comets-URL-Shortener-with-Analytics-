@@ -1,14 +1,21 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 
 // /dashboard/activity: what happened on your account (GET /api/audit).
 // Logins, failed logins, API keys, plan changes and link changes, 90 days.
+// Also has "Log out of all devices" (POST /api/auth/logout-all).
 
 const LABELS = {
+  signup: ["🎉", "Created your account"],
   login: ["🔓", "Logged in"],
   login_failed: ["⚠️", "Failed login attempt"],
+  logout: ["🚪", "Logged out"],
+  logout_all: ["🚪", "Logged out of all devices"],
+  google_linked: ["🔗", "Linked Google sign-in"],
   "link.created": ["🔗", "Created a link"],
+  "link.bulk_created": ["📦", "Bulk shortened links"],
   "link.updated": ["✏️", "Edited a link"],
   "link.deleted": ["🗑️", "Deleted a link"],
   "link.routing_updated": ["🧭", "Changed smart routing"],
@@ -31,7 +38,9 @@ function describe(entry) {
   if (d.code && d.fields) return `/${d.code} · ${d.fields.join(", ")}`;
   if (d.code && d.rules !== undefined) return `/${d.code} · ${d.rules} rules, ${d.variants} variants`;
   if (d.code) return `/${d.code}${d.via ? ` · via ${d.via}` : ""}`;
+  if (d.total !== undefined) return `${d.created} created, ${d.existing} already yours, ${d.failed} failed (of ${d.total})`;
   if (d.prefix) return `${d.name} (${d.prefix}…)`;
+  if (d.reason === "google_linked") return `${d.count} key${d.count === 1 ? "" : "s"}, revoked when Google was linked`;
   if (d.to) return `${d.from} → ${d.to}`;
   return "";
 }
@@ -42,6 +51,76 @@ function shortAgent(ua) {
   const browser = /Edg\//.test(ua) ? "Edge" : /Chrome\//.test(ua) ? "Chrome" : /Firefox\//.test(ua) ? "Firefox" : /Safari\//.test(ua) ? "Safari" : null;
   const os = /iPhone|iPad/.test(ua) ? "iOS" : /Android/.test(ua) ? "Android" : /Windows/.test(ua) ? "Windows" : /Mac OS X/.test(ua) ? "macOS" : /Linux/.test(ua) ? "Linux" : null;
   return browser && os ? `${browser} on ${os}` : (browser ?? os ?? "API client");
+}
+
+// "Log out of all devices": asks once to confirm, then signs out every
+// browser (this one too) and goes to /login.
+function LogoutAllDevices() {
+  const router = useRouter();
+  const [step, setStep] = useState("idle"); // idle → confirm → working
+  const [error, setError] = useState("");
+
+  async function logoutAll() {
+    setStep("working");
+    setError("");
+    try {
+      const res = await fetch("/api/auth/logout-all", { method: "POST" });
+      if (!res.ok) {
+        const body = await res.json().catch(() => null);
+        throw new Error(body?.error?.message ?? "Could not log out of all devices. Please try again.");
+      }
+      router.replace("/login");
+    } catch (err) {
+      setError(err.message);
+      setStep("confirm");
+    }
+  }
+
+  return (
+    <section className="rounded-2xl border border-zinc-200 bg-white px-5 py-4 shadow-sm">
+      <h2 className="font-medium">Log out of all devices</h2>
+      <p className="mt-1 text-sm text-zinc-500">
+        See a login you don&apos;t recognise? This signs you out everywhere, including this browser. API keys keep
+        working; revoke them on the API keys page.
+      </p>
+      {error && (
+        <p role="alert" className="mt-2 text-sm text-red-600">
+          {error}
+        </p>
+      )}
+      <div className="mt-3 flex flex-wrap items-center gap-2">
+        {step === "idle" ? (
+          <button
+            type="button"
+            onClick={() => setStep("confirm")}
+            className="rounded-lg border border-zinc-200 bg-white px-3 py-2 text-sm font-medium hover:bg-zinc-50"
+          >
+            Log out of all devices
+          </button>
+        ) : (
+          <>
+            <span className="text-sm">Are you sure? You will need to log in again.</span>
+            <button
+              type="button"
+              onClick={logoutAll}
+              disabled={step === "working"}
+              className="rounded-lg bg-red-600 px-3 py-2 text-sm font-medium text-white hover:bg-red-700 disabled:opacity-50"
+            >
+              {step === "working" ? "Logging out…" : "Yes, log out everywhere"}
+            </button>
+            <button
+              type="button"
+              onClick={() => setStep("idle")}
+              disabled={step === "working"}
+              className="rounded-lg border border-zinc-200 bg-white px-3 py-2 text-sm font-medium hover:bg-zinc-50 disabled:opacity-50"
+            >
+              Cancel
+            </button>
+          </>
+        )}
+      </div>
+    </section>
+  );
 }
 
 export default function ActivityPage() {
@@ -77,6 +156,8 @@ export default function ActivityPage() {
           your password. We never keep IP addresses, only a short device code.
         </p>
       </header>
+
+      <LogoutAllDevices />
 
       {state.status === "error" && (
         <p role="alert" className="rounded-2xl border border-zinc-200 bg-white px-5 py-8 text-center text-sm text-red-600">

@@ -4,13 +4,13 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import AnalyticsBreakdownCharts from "@/components/charts/AnalyticsBreakdownCharts";
 import DailyChart from "@/components/charts/DailyChart";
+import { GroupPicker, longDay, RangePicker, rangeLabel, rangeQuery } from "@/components/charts/RangePicker";
 import InsightsPanel from "@/components/InsightsPanel";
 
 // The dashboard overview (PRD FR-14, page /dashboard): cards, clicks per day
 // across all links, the busiest links, and breakdowns.
-// Data: GET /api/analytics/overview?range=7|30|90.
+// Data: GET /api/analytics/overview?range=7|30|90 (or ?from=…&to=…), &group=day|week|month.
 
-const RANGES = [7, 30, 90];
 const numberFormat = new Intl.NumberFormat("en-IN");
 
 function Card({ label, value, hint, accent }) {
@@ -28,26 +28,30 @@ function Card({ label, value, hint, accent }) {
 }
 
 export default function OverviewDashboard() {
-  const [range, setRange] = useState(30);
+  // { range: 30 } (a button) or { from, to } (custom), see RangePicker.
+  const [selection, setSelection] = useState({ range: 30 });
+  const [group, setGroup] = useState("day");
+  const query = rangeQuery(selection, group);
+  const label = rangeLabel(selection); // "30d" or "custom range"
   const [result, setResult] = useState(null);
 
   useEffect(() => {
     let ignore = false;
-    fetch(`/api/analytics/overview?range=${range}`)
+    fetch(`/api/analytics/overview?${query}`)
       .then(async (response) => {
         const body = await response.json();
         if (!response.ok)
           throw new Error(body.error?.message ?? "Could not load the overview");
         return body;
       })
-      .then((data) => !ignore && setResult({ range, data }))
-      .catch((error) => !ignore && setResult({ range, error: error.message }));
+      .then((data) => !ignore && setResult({ query, data }))
+      .catch((error) => !ignore && setResult({ query, error: error.message }));
     return () => {
       ignore = true;
     };
-  }, [range]);
+  }, [query]);
 
-  const loading = result?.range !== range;
+  const loading = result?.query !== query;
   const data = loading ? null : result.data;
   const error = loading ? null : result.error;
   const totals = data?.totals;
@@ -58,31 +62,13 @@ export default function OverviewDashboard() {
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">Overview</h1>
           <p className="text-sm text-zinc-500">
-            All your links, last {range} days (India time).
+            {selection.from
+              ? `All your links, ${longDay(selection.from)} – ${longDay(selection.to)} (India time).`
+              : `All your links, last ${selection.range} days (India time).`}
           </p>
         </div>
-        <div className="flex items-center gap-2">
-          <div
-            role="group"
-            aria-label="Date range"
-            className="flex rounded-lg border border-zinc-200 bg-white p-0.5"
-          >
-            {RANGES.map((days) => (
-              <button
-                key={days}
-                type="button"
-                onClick={() => setRange(days)}
-                aria-pressed={range === days}
-                className={`rounded-md px-3 py-1 text-sm ${
-                  range === days
-                    ? "bg-orange-600 text-white"
-                    : "text-zinc-600 hover:bg-zinc-100"
-                }`}
-              >
-                {days}d
-              </button>
-            ))}
-          </div>
+        <div className="flex items-start gap-2">
+          <RangePicker selection={selection} onChange={setSelection} />
           <Link
             href="/dashboard/links"
             className="rounded-lg bg-linear-to-r from-orange-500 to-orange-600 px-4 py-2 text-sm font-semibold text-white hover:opacity-90"
@@ -125,14 +111,14 @@ export default function OverviewDashboard() {
       </div>
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <Card label={`Clicks (${range}d)`} value={totals?.clicks ?? "–"} />
+        <Card label={`Clicks (${label})`} value={totals?.clicks ?? "–"} />
         <Card
-          label={`Unique visitors (${range}d)`}
+          label={`Unique visitors (${label})`}
           value={totals?.uniqueClicks ?? "–"}
         />
-        <Card label={`QR scans (${range}d)`} value={totals?.qrClicks ?? "–"} />
+        <Card label={`QR scans (${label})`} value={totals?.qrClicks ?? "–"} />
         <Card
-          label={`Refreshes (${range}d)`}
+          label={`Refreshes (${label})`}
           value={totals?.refreshes ?? "–"}
           hint="Not counted as clicks"
         />
@@ -142,11 +128,17 @@ export default function OverviewDashboard() {
       <InsightsPanel />
 
       <section className="rounded-2xl border border-zinc-200 bg-white p-4">
-        <h2 className="mb-3 text-sm font-semibold">
-          Clicks per day, all links
-        </h2>
+        <div className="mb-3 flex flex-wrap items-center gap-2">
+          <h2 className="text-sm font-semibold">
+            Clicks per {group}, all links
+          </h2>
+          <GroupPicker group={group} onChange={setGroup} />
+          {group === "week" && (
+            <span className="text-xs text-zinc-500">Weeks start on Monday</span>
+          )}
+        </div>
         {data ? (
-          <DailyChart data={data.daily} />
+          <DailyChart data={data.series} group={data.group} />
         ) : (
           <p className="flex h-64 items-center justify-center text-sm text-zinc-500">
             {error ? "No data" : "Loading…"}
@@ -155,7 +147,7 @@ export default function OverviewDashboard() {
       </section>
 
       <section className="rounded-2xl border border-zinc-200 bg-white p-4">
-        <h2 className="mb-3 text-sm font-semibold">Top links ({range}d)</h2>
+        <h2 className="mb-3 text-sm font-semibold">Top links ({label})</h2>
         {!data ? (
           <p className="text-sm text-zinc-500">
             {error ? "No data" : "Loading…"}

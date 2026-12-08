@@ -1,7 +1,7 @@
 import Link from "next/link";
 import JsonLd from "@/components/JsonLd";
 import PublicPage from "@/components/PublicPage";
-import { appJsonLd } from "@/lib/site";
+import { appJsonLd, pageMetadata } from "@/lib/site";
 
 // /features: everything CometURL does, written for people comparing URL
 // shorteners (and for search engines). Every item here exists in the app.
@@ -9,13 +9,7 @@ const title = "Features: Short Links, QR Codes, Analytics & Link Safety · Comet
 const description =
   "Custom short links, branded QR codes, bot-free click analytics, smart routing, A/B tests, link safety checks and a REST API. Free to start.";
 
-export const metadata = {
-  title,
-  description,
-  alternates: { canonical: "/features" },
-  openGraph: { title, description, url: "/features" },
-  twitter: { title, description },
-};
+export const metadata = pageMetadata({ title, description, path: "/features" });
 
 const GROUPS = [
   {
@@ -43,7 +37,7 @@ const GROUPS = [
     icon: "📊",
     items: [
       ["Honest numbers", "Bots and link previews (WhatsApp, Slack, crawlers) are filtered out, and refreshes are counted separately."],
-      ["Who, where, how", "Clicks per day, unique visitors, countries, cities, devices, browsers and referrers, in Indian time."],
+      ["Who, where, how", "Clicks per day, unique visitors, countries, devices, browsers and referrers, in Indian time."],
       ["Smart insights", "Week-over-week trend, a 7-day forecast, spikes and the best hour to share, worked out from your real clicks."],
       ["Privacy first", "IP addresses are never stored; raw click data is deleted after 180 days."],
       ["CSV export (Pro)", "Download a link's analytics for your own reports."],
@@ -86,6 +80,7 @@ export default function FeaturesPage() {
       title="Everything you need to share links"
       intro="Short links, QR codes, honest analytics and built-in safety. Free to start, no credit card."
       width="max-w-6xl"
+      breadcrumbs={[{ name: "Home", path: "/" }, { name: "Features", path: "/features" }]}
     >
       <JsonLd data={appJsonLd({ description, path: "/features" })} />
       <div className="grid gap-6 md:grid-cols-2">

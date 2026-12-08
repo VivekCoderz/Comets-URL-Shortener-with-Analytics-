@@ -1,9 +1,10 @@
 import StatusPage from "@/components/StatusPage";
+import { NO_INDEX } from "@/lib/site";
 
 // The redirect sends visitors here when Safe Browsing flagged a link after it
 // was created (PRD FR-13, rule 7.12). The destination is NOT shown or linked:
 // the whole point is to keep people away from it.
-export const metadata = { title: "Unsafe link blocked · CometURL", robots: { index: false } };
+export const metadata = { title: "Unsafe link blocked · CometURL", robots: NO_INDEX };
 
 export default function UnsafePage() {
   return (

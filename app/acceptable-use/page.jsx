@@ -1,7 +1,7 @@
 import Link from "next/link";
 import ContactLine from "@/components/ContactLine";
 import PublicPage, { Prose } from "@/components/PublicPage";
-import { LEGAL_UPDATED } from "@/lib/site";
+import { LEGAL_UPDATED, pageMetadata } from "@/lib/site";
 
 // /acceptable-use: what short links may not be used for, and how we enforce it.
 // Link shorteners are often abused by spammers; a clear policy plus the
@@ -9,16 +9,16 @@ import { LEGAL_UPDATED } from "@/lib/site";
 const title = "Acceptable Use Policy · CometURL";
 const description = "What CometURL short links may not be used for, and how we handle phishing, malware and spam.";
 
-export const metadata = {
-  title,
-  description,
-  alternates: { canonical: "/acceptable-use" },
-  openGraph: { title, description, url: "/acceptable-use" },
-};
+export const metadata = pageMetadata({ title, description, path: "/acceptable-use" });
 
 export default function AcceptableUsePage() {
   return (
-    <PublicPage eyebrow="Legal" title="Acceptable Use Policy" intro={`Last updated: ${LEGAL_UPDATED}`}>
+    <PublicPage
+      eyebrow="Legal"
+      title="Acceptable Use Policy"
+      intro={`Last updated: ${LEGAL_UPDATED}`}
+      breadcrumbs={[{ name: "Home", path: "/" }, { name: "Acceptable Use Policy", path: "/acceptable-use" }]}
+    >
       <Prose>
         <p>
           Short links are trusted because people can&apos;t see where they lead. To keep that trust, you may not use

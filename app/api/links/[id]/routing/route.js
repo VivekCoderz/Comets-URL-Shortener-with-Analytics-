@@ -4,6 +4,7 @@ import { getCurrentUser } from "@/lib/auth";
 import { apiError, readJson } from "@/lib/errors";
 import { deleteLinkCache } from "@/lib/linkCache";
 import { compactRouting, routingSchema, routingUrls } from "@/lib/routing";
+import { fixedWindowLimit, tooManyResponse } from "@/lib/rateLimit";
 import { checkUrlSafety, UNSAFE_URL_MESSAGE } from "@/lib/safeBrowsing";
 import { firstIssue } from "@/lib/validators";
 import { ClickModel } from "@/models/Click";
@@ -44,9 +45,15 @@ export async function GET(_request, { params }) {
 // Replaces the whole setup (send {} to turn smart routing off). Every URL gets
 // the same checks as a link's main URL: valid, not our own site, and Google
 // Safe Browsing → 422 if one is flagged (nothing is saved then).
+// At most 10 saves a minute per user → 429 RATE_LIMITED with Retry-After.
 export async function PUT(request, { params }) {
   const user = await getCurrentUser();
   if (!user) return apiError("UNAUTHORIZED", "Please log in", 401);
+
+  // Each save can ask Google Safe Browsing about up to 15 URLs, so one user
+  // may save at most 10 times a minute (security fix): 429 RATE_LIMITED after that.
+  const limit = await fixedWindowLimit(`rl:routing:${user._id}`, 10, 60);
+  if (!limit.ok) return tooManyResponse(apiError, limit.retryAfter);
 
   const parsed = routingSchema.safeParse(await readJson(request));
   if (!parsed.success) return apiError("VALIDATION_ERROR", firstIssue(parsed.error), 400);

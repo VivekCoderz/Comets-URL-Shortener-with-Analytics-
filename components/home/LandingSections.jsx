@@ -313,7 +313,7 @@ function FeatureBento() {
             </h3>
             <p className="mt-2 max-w-md text-sm text-zinc-400">
               Bots, link previews and refreshes are filtered out. Unique
-              visitors, QR scans, countries, cities, devices and referrers, day
+              visitors, QR scans, countries, devices and referrers, day
               by day in Indian time. Export to CSV on Pro.
             </p>
             <ChartVisual />
@@ -568,7 +568,7 @@ function PricingTeaser() {
 }
 
 // ---- FAQ ------------------------------------------------------------------
-// Same list as the FAQ structured data on the home page (lib/faq.js).
+// The questions live in lib/faq.js.
 const FAQ = HOME_FAQ;
 
 function Faq() {
@@ -647,20 +647,44 @@ function FinalCta({ user }) {
   );
 }
 
+// Site footer: plain links to every public page, so people and search
+// engines can reach them all from anywhere. [label, href, lang?]
 export function Footer() {
   const columns = [
     [
       "Product",
       [
+        ["URL shortener", "/"],
         ["Features", "/features"],
-        ["QR code generator", "/qr-code-generator"],
-        ["WhatsApp link generator", "/whatsapp-link-shortener"],
-        ["Instagram bio link", "/instagram-bio-link"],
-        ["Bitly alternative", "/bitly-alternative"],
-        ["लिंक छोटा कैसे करें", "/link-chhota-kaise-kare"],
+        ["Blog", "/blog"],
         ["Pricing", "/pricing"],
+        ["Link analytics", "/url-shortener-with-analytics"],
+        ["Link management", "/link-management"],
+        ["For business", "/url-shortener-for-business"],
         ["Dashboard", "/dashboard"],
         ["Report a link", "/report"],
+      ],
+    ],
+    [
+      "Free tools",
+      [
+        ["Free URL shortener", "/free-url-shortener"],
+        ["Custom URL shortener", "/custom-url-shortener"],
+        ["QR code generator", "/qr-code-generator"],
+        ["UTM link builder", "/utm-link-builder"],
+        ["Bulk URL shortener", "/bulk-url-shortener"],
+        ["WhatsApp link generator", "/whatsapp-link-shortener"],
+        ["Instagram bio link", "/instagram-bio-link"],
+        ["लिंक छोटा कैसे करें", "/link-chhota-kaise-kare", "hi"],
+      ],
+    ],
+    [
+      "Compare",
+      [
+        ["Choosing a shortener", "/best-url-shortener"],
+        ["Bitly alternative", "/bitly-alternative"],
+        ["TinyURL alternative", "/tinyurl-alternative"],
+        ["Rebrandly alternative", "/rebrandly-alternative"],
       ],
     ],
     [
@@ -690,7 +714,7 @@ export function Footer() {
   ];
   return (
     <footer className="mt-8 border-t border-white/10">
-      <div className="mx-auto grid w-full max-w-6xl gap-10 px-4 py-12 sm:px-8 md:grid-cols-5">
+      <div className="mx-auto grid w-full max-w-6xl gap-10 px-4 py-12 sm:grid-cols-2 sm:px-8 md:grid-cols-3 lg:grid-cols-4">
         <div>
           <BrandLogo tone="dark" size="md" />
           <p className="mt-3 text-sm text-zinc-400">
@@ -702,9 +726,9 @@ export function Footer() {
           <div key={title}>
             <p className="text-sm font-semibold">{title}</p>
             <ul className="mt-3 flex flex-col gap-2 text-sm text-zinc-400">
-              {links.map(([label, href]) => (
+              {links.map(([label, href, lang]) => (
                 <li key={href}>
-                  <a href={href} className="transition hover:text-white">
+                  <a href={href} lang={lang} className="transition hover:text-white">
                     {label}
                   </a>
                 </li>
