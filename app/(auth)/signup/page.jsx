@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import GoogleButton from "@/components/GoogleButton";
+import { track } from "@/lib/analytics";
 import { firstIssue, signupSchema } from "@/lib/validators";
 
 const inputClass =
@@ -68,6 +69,8 @@ export default function SignupPage() {
         );
         return;
       }
+      // Optional analytics (only with consent): the method, nothing about the person.
+      track("sign_up", { method: "email" });
       router.push("/dashboard");
     } catch {
       setError(
