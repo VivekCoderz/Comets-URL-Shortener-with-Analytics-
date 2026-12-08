@@ -681,6 +681,7 @@ export function Footer() {
     [
       "Compare",
       [
+        ["Compare overview", "/compare"],
         ["Choosing a shortener", "/best-url-shortener"],
         ["Bitly alternative", "/bitly-alternative"],
         ["TinyURL alternative", "/tinyurl-alternative"],

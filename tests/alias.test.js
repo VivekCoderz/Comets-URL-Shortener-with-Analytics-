@@ -94,6 +94,8 @@ describe("alias rules (unit)", () => {
         // Blog.
         "blog",
         "bulk-url-shortener",
+        // Comparison pages.
+        "compare",
       ].sort(),
     );
     expect(isReserved("Login")).toBe(true);
