@@ -74,6 +74,17 @@ const linkSchema = new Schema(
     // Abuse reports from visitors (POST /api/report). The owner sees them in Link Guardian.
     reportCount: { type: Number, default: 0 },
 
+    // Last broken-link check (POST /api/links/[id]/check, lib/linkCheck.js).
+    // Empty until the owner checks the link for the first time.
+    health: {
+      ok: { type: Boolean },
+      status: { type: Number }, // HTTP status, null = no answer
+      finalUrl: { type: String },
+      redirects: { type: Number },
+      error: { type: String }, // only when there was no answer
+      checkedAt: { type: Date },
+    },
+
     // Smart routing (lib/routing.js): device / OS / country rules, an A/B
     // split, a start time and a fallback URL. Empty = the link works as before.
     routing: {

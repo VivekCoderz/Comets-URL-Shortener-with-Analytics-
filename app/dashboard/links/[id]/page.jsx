@@ -1,8 +1,10 @@
 import mongoose from "mongoose";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import CopyButton from "@/components/CopyButton";
 import LinkAnalytics from "@/components/LinkAnalytics";
+import LinkHealthCheck from "@/components/LinkHealthCheck";
 import QrDesigner from "@/components/QrDesigner";
 import { RiskCard } from "@/components/RiskBadge";
 import RoutingEditor from "@/components/RoutingEditor";
@@ -61,6 +63,13 @@ async function LinkDetails({ params }) {
         <div className="flex flex-wrap items-center gap-2">
           <CopyButton text={shortUrl} />
           <ShareButtons shortUrl={shortUrl} />
+          {/* Public preview page: where the link goes, without opening it. */}
+          <Link
+            href={`/preview/${link.code}`}
+            className="rounded-lg border border-zinc-200 bg-white px-3 py-2 text-sm font-medium text-zinc-800 hover:bg-zinc-50"
+          >
+            Preview
+          </Link>
         </div>
       </header>
 
@@ -68,6 +77,23 @@ async function LinkDetails({ params }) {
       <RiskCard
         risk={link.risk?.level ? { score: link.risk.score, level: link.risk.level, reasons: (link.risk.reasons ?? []).map(({ code, text }) => ({ code, text })) } : null}
         reportCount={link.reportCount ?? 0}
+      />
+
+      {/* Broken-link checker (lib/linkCheck.js). Plain values only, no Date objects. */}
+      <LinkHealthCheck
+        linkId={String(link._id)}
+        initialHealth={
+          link.health?.checkedAt
+            ? {
+                ok: Boolean(link.health.ok),
+                status: link.health.status ?? null,
+                finalUrl: link.health.finalUrl ?? link.longUrl,
+                redirects: link.health.redirects ?? 0,
+                error: link.health.error ?? null,
+                checkedAt: link.health.checkedAt.toISOString(),
+              }
+            : null
+        }
       />
 
       {/* QR designer (FR-10, CMT-38). Plain values only: the lean document has ObjectIds. */}
