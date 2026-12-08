@@ -71,6 +71,24 @@ describe("getLinkPreview", () => {
     expect(Number(await getRedis().get(`link:hits:${usedUp}`))).toBe(2);
   });
 
+  it("says when a scheduled or expired link sends visitors to a fallback page", async () => {
+    const fallbackUrl = `https://example.com/fallback/${tag}`;
+    const scheduled = await makeLink("fb-scheduled", {
+      routing: { activatesAt: new Date(Date.now() + 3_600_000), fallbackUrl },
+    });
+    const expired = await makeLink("fb-expired", { expiresAt: new Date(Date.now() - 1000), routing: { fallbackUrl } });
+    const live = await makeLink("fb-live", { routing: { fallbackUrl } });
+
+    expect((await getLinkPreview(scheduled)).usesFallback).toBe(true);
+    expect((await getLinkPreview(expired)).usesFallback).toBe(true);
+    expect((await getLinkPreview(live)).usesFallback).toBe(false); // active: the fallback is not used
+
+    const html = await renderPreview(expired);
+    expect(html).toContain("visitors are sent to a fallback");
+    expect(html).not.toContain(fallbackUrl); // the fallback URL itself is not shown
+    expect(await renderPreview(live)).not.toContain("fallback page");
+  });
+
   it("hides the destination of a password link", async () => {
     const code = await makeLink("locked", { passwordHash: `hash-${randomUUID()}` });
     const preview = await getLinkPreview(code);

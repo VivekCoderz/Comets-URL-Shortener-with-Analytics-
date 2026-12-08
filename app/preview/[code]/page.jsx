@@ -87,6 +87,14 @@ async function Preview({ params }) {
 
         <Destination preview={preview} />
 
+        {/* The redirect sends scheduled or expired links to the owner's fallback page, if set. */}
+        {preview.usesFallback && preview.safety !== "unsafe" && (
+          <p className="text-xs text-zinc-300">
+            This link is {preview.status === "scheduled" ? "not live yet" : "expired"}, so visitors are sent to a fallback
+            page chosen by its owner.
+          </p>
+        )}
+
         {preview.safety === "reported" && (
           <p className="text-xs text-amber-200">
             Someone reported this link as harmful. Take care before you continue.

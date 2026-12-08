@@ -330,4 +330,27 @@ describe("POST /api/links/[id]/check", () => {
     expect(Number(blocked.headers.get("retry-after"))).toBeGreaterThan(0);
     expect((await blocked.json()).error.code).toBe("RATE_LIMITED");
   });
+
+  // Runs last: after this the link points to a real public site.
+  it("forgets the last check when the destination changes", async () => {
+    expect((await LinkModel.findById(link._id).lean()).health?.ok).toBe(false);
+    cookieJar.set(AUTH_COOKIE, await createToken(owner._id));
+    const { PATCH } = await import("@/app/api/links/[id]/route");
+    const res = await PATCH(
+      new Request(`http://localhost:3000/api/links/${link._id}`, {
+        method: "PATCH",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ longUrl: `https://example.com/fixed/${tag}` }),
+      }),
+      { params: Promise.resolve({ id: String(link._id) }) },
+    );
+    expect(res.status).toBe(200);
+    const saved = await LinkModel.findById(link._id).lean();
+    expect(saved.longUrl).toBe(`https://example.com/fixed/${tag}`);
+    expect(saved.health).toBeUndefined();
+
+    // Link Guardian no longer lists it as broken.
+    const { guardianOverview } = await import("@/lib/guardian");
+    expect((await guardianOverview(owner._id)).broken).toEqual([]);
+  });
 });
