@@ -117,7 +117,9 @@ describe("robots.txt and sitemap.xml", () => {
 
   it("reserves every public page path as an alias", () => {
     for (const { path } of PUBLIC_PAGES) {
-      const word = path.slice(1);
+      // Only the first part can clash with an alias (aliases have no "/"):
+      // "compare" covers /compare/bitly.
+      const word = path.slice(1).split("/")[0];
       if (word) expect(isReserved(word), word).toBe(true);
     }
   });

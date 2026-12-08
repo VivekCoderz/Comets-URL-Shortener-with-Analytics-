@@ -1,3 +1,4 @@
+import Link from "next/link";
 import LandingPage, { Bullets } from "@/components/LandingPage";
 import { PLANS } from "@/lib/plans";
 import { GUEST_DAILY_LIMIT } from "@/lib/rateLimit";
@@ -77,6 +78,11 @@ export default function TinyUrlAlternativePage() {
               <p className="text-sm text-zinc-400">
                 Comparing? Check the current plans on TinyURL&apos;s own pricing page, as limits change over time. TinyURL
                 is a trademark of its owner; CometURL is not connected to it.
+              </p>
+              <p>
+                <Link href="/compare/tinyurl" className="font-semibold text-orange-300 underline hover:text-orange-200">
+                  See the full comparison: CometURL vs TinyURL
+                </Link>
               </p>
             </>
           ),
