@@ -21,6 +21,15 @@ import { PUBLIC_PAGES, siteUrl } from "@/lib/site";
 // No database or Redis: posts are plain JS modules.
 
 const BLOCK_TYPES = ["h2", "p", "ul", "ol", "tip", "table"];
+
+// The comparison posts (competitor facts checked on official pages, 2026-12-08).
+const COMPARISON_POSTS = ["best-free-url-shorteners", "best-bitly-alternatives", "tinyurl-vs-bitly"];
+// Official sites the comparison posts may link to (the host or a subdomain).
+const OFFICIAL_DOMAINS = ["bitly.com", "tinyurl.com", "rebrandly.com", "short.io"];
+// /compare/<competitor> pages are built on a parallel branch. Until that branch
+// is merged they are not in PUBLIC_PAGES yet, so allow exactly these four.
+// TODO after the merge: delete this list (PUBLIC_PAGES will have them).
+const COMPARE_PAGES = ["/compare/bitly", "/compare/tinyurl", "/compare/rebrandly", "/compare/short-io"];
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 
 // Every piece of text in a post, to check its links.
@@ -33,7 +42,7 @@ function allTexts(post) {
 }
 
 describe("blog posts", () => {
-  it("has the 7 launch posts with unique slugs", () => {
+  it("has the 7 launch posts and 3 comparison posts with unique slugs", () => {
     const slugs = POSTS.map((post) => post.slug);
     expect(new Set(slugs).size).toBe(slugs.length);
     expect(slugs).toEqual(
@@ -45,6 +54,7 @@ describe("blog posts", () => {
         "url-shortener-vs-qr-code",
         "how-to-create-branded-short-links",
         "how-to-use-utm-parameters",
+        ...COMPARISON_POSTS,
       ]),
     );
   });
@@ -92,7 +102,11 @@ describe("blog posts", () => {
   });
 
   it.each(POSTS.map((post) => [post.slug, post]))("%s only links to safe, existing pages", (_slug, post) => {
-    const pages = new Set([...PUBLIC_PAGES.map((page) => page.path), ...POSTS.map((p) => `/blog/${p.slug}`)]);
+    const pages = new Set([
+      ...PUBLIC_PAGES.map((page) => page.path),
+      ...POSTS.map((p) => `/blog/${p.slug}`),
+      ...COMPARE_PAGES,
+    ]);
     for (const text of allTexts(post)) {
       // Every [label](href) in the text must survive the parser as a link.
       const written = [...text.matchAll(/\[([^\]]+)\]\(([^)]+)\)/g)].map((match) => match[2]);
@@ -101,6 +115,44 @@ describe("blog posts", () => {
       for (const href of parsed.filter((h) => h.startsWith("/"))) expect(pages.has(href), href).toBe(true);
     }
     for (const tool of post.tools) expect(pages.has(tool.href), tool.href).toBe(true);
+  });
+});
+
+describe("comparison posts", () => {
+  const posts = COMPARISON_POSTS.map((slug) => [slug, getPost(slug)]);
+
+  it.each(posts)("%s is dated 2026-12-08 and tagged as a comparison", (_slug, post) => {
+    expect(post).not.toBeNull();
+    expect(post.datePublished).toBe("2026-12-08");
+    expect(post.tags).toContain("comparison");
+  });
+
+  it.each(posts)("%s only links out to official competitor sites or CometURL", (_slug, post) => {
+    const ours = new URL(siteUrl()).hostname;
+    const external = allTexts(post)
+      .flatMap((text) => parseInline(text))
+      .filter((part) => part.type === "link" && !part.internal)
+      .map((part) => new URL(part.href));
+    expect(external.length).toBeGreaterThan(0);
+    for (const url of external) {
+      expect(url.protocol).toBe("https:");
+      const official = OFFICIAL_DOMAINS.some((d) => url.hostname === d || url.hostname.endsWith(`.${d}`));
+      expect(official || url.hostname === ours, url.href).toBe(true);
+    }
+  });
+
+  it.each(posts)("%s has a Sources section, a trademark note and links to /compare pages", (_slug, post) => {
+    expect(post.body.some((block) => block.type === "h2" && block.id === "sources")).toBe(true);
+    expect(post.body.at(-1).text).toMatch(/trademarks of their owners/);
+    const hrefs = allTexts(post).flatMap((text) => parseInline(text)).map((part) => part.href);
+    expect(hrefs.some((href) => COMPARE_PAGES.includes(href))).toBe(true);
+  });
+
+  it.each(posts)("%s states CometURL's limitations and never calls it the best", (_slug, post) => {
+    const text = allTexts(post).join(" ");
+    expect(text).toMatch(/no custom domains/i);
+    expect(text).toMatch(/team accounts/i);
+    expect(text).not.toMatch(/CometURL is the best/i);
   });
 });
 
