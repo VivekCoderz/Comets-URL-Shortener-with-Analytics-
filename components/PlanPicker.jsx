@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { track } from "@/lib/analytics";
 import { PLANS } from "@/lib/plans";
 
 // Free vs Pro cards (PRD FR-15, page /pricing and /dashboard/billing).
@@ -34,6 +35,7 @@ export default function PlanPicker({ dark = false }) {
   }, []);
 
   async function choose(planId) {
+    track("upgrade_cta_click", { plan: planId }); // optional analytics, only with consent
     setBusy(planId);
     setMessage(null);
     try {
@@ -46,6 +48,7 @@ export default function PlanPicker({ dark = false }) {
       if (!response.ok)
         throw new Error(body.error?.message ?? "Could not change the plan");
       setMe(body.user);
+      track("plan_changed", { plan: planId });
       setMessage({
         ok: true,
         text:
@@ -124,6 +127,7 @@ export default function PlanPicker({ dark = false }) {
                 <div className="flex flex-col gap-2">
                   <Link
                     href="/signup"
+                    onClick={() => track("upgrade_cta_click", { plan: plan.id })}
                     className="rounded-xl bg-linear-to-r from-orange-500 to-orange-600 px-4 py-2.5 text-center text-sm font-semibold text-white hover:opacity-90"
                   >
                     {pro ? (plan.launchOffer ? "Sign up and get Pro free" : "Start with Pro") : "Sign up free"}
@@ -142,6 +146,7 @@ export default function PlanPicker({ dark = false }) {
                   {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
                   <a
                     href="/api/auth/google"
+                    onClick={() => track("upgrade_cta_click", { plan: plan.id })}
                     className="rounded-xl bg-linear-to-r from-orange-500 to-orange-600 px-4 py-2.5 text-center text-sm font-semibold text-white hover:opacity-90"
                   >
                     Continue with Google to get Pro free

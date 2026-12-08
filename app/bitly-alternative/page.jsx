@@ -1,3 +1,4 @@
+import Link from "next/link";
 import LandingPage, { Bullets } from "@/components/LandingPage";
 import { pageMetadata } from "@/lib/site";
 
@@ -79,6 +80,11 @@ export default function BitlyAlternativePage() {
               <p className="text-sm text-zinc-400">
                 Comparing? Check the current plans on Bitly&apos;s own pricing page, as limits change over time.
                 Bitly is a trademark of its owner; CometURL is not connected to it.
+              </p>
+              <p>
+                <Link href="/compare/bitly" className="font-semibold text-orange-300 underline hover:text-orange-200">
+                  See the full comparison: CometURL vs Bitly
+                </Link>
               </p>
             </>
           ),

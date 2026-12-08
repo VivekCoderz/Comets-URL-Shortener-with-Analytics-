@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { track } from "@/lib/analytics";
 
 // Copies the short link and shows "Copied" (board CMT-10) plus the
 // "Link copied to clipboard" toast from screen 02.
@@ -12,6 +13,8 @@ export default function CopyButton({ text, label = "Copy", className = "" }) {
     try {
       await navigator.clipboard.writeText(text);
       setStatus("copied");
+      // Optional analytics (only with consent). The copied link is not sent.
+      track("link_copied");
     } catch {
       // The clipboard API can be blocked (old browser, page not on https).
       setStatus("failed");

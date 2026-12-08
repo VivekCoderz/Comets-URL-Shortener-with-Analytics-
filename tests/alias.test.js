@@ -93,7 +93,11 @@ describe("alias rules (unit)", () => {
         "free-qr-code-generator",
         // Blog.
         "blog",
+        // Link preview page.
+        "preview",
         "bulk-url-shortener",
+        // Comparison pages.
+        "compare",
       ].sort(),
     );
     expect(isReserved("Login")).toBe(true);

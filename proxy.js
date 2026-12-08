@@ -1,15 +1,18 @@
 import { errors, jwtVerify } from "jose";
 import { NextResponse } from "next/server";
 import { getEnv } from "@/lib/env";
+import { POSTS } from "@/lib/blog";
 import { apiError } from "@/lib/errors";
 
-// Runs before /dashboard pages and /api routes.
+// Runs before /dashboard pages, /api routes and blog posts.
 //  - /dashboard: needs a valid login cookie, else go to /login.
 //  - /api writes (POST, PATCH, DELETE…) sent with the login cookie must come
 //    from our own site (CSRF protection on top of the SameSite=Lax cookie).
+//  - /blog/<slug>: an unknown post must answer a real 404 (see checkBlogPost).
 export async function proxy(request) {
   const { pathname } = request.nextUrl;
   if (pathname.startsWith("/api/")) return checkApiOrigin(request);
+  if (pathname.startsWith("/blog/")) return checkBlogPost(request);
   return checkDashboardLogin(request);
 }
 
@@ -41,6 +44,19 @@ function checkApiOrigin(request) {
   return apiError("FORBIDDEN", "Request blocked: it did not come from this site.", 403);
 }
 
+// With Cache Components a page starts streaming (status 200) before it can
+// call notFound(), so an unknown /blog/<slug> would be a "soft 404" for Google.
+// Here, before the page renders, we know every post (lib/blog), so unknown
+// slugs are rewritten to a path no route matches: Next then shows the normal
+// "Page not found" page with a real 404 status.
+const BLOG_SLUGS = new Set(POSTS.map((post) => post.slug));
+
+function checkBlogPost(request) {
+  const slug = request.nextUrl.pathname.slice("/blog/".length).replace(/\/$/, "");
+  if (BLOG_SLUGS.has(slug)) return NextResponse.next();
+  return NextResponse.rewrite(new URL("/_missing/blog-post", request.url));
+}
+
 async function checkDashboardLogin(request) {
   const token = request.cookies.get("token")?.value;
   const redirectToLogin = () =>
@@ -63,5 +79,5 @@ async function checkDashboardLogin(request) {
 }
 
 export const config = {
-  matcher: ["/dashboard/:path*", "/api/:path*"],
+  matcher: ["/dashboard/:path*", "/api/:path*", "/blog/:slug"],
 };

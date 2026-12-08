@@ -59,6 +59,11 @@ const GROUPS = [
       ["Google Safe Browsing", "Every destination is checked when it is created and again every week. Harmful links are blocked."],
       ["Link Guardian", "A risk score with plain reasons (look-alike brands, raw IP addresses, program downloads) for every link you own."],
       ["Abuse reports", "Anyone can report a harmful link, and the owner sees it at once."],
+      [
+        "Link preview",
+        "Preview any short link: cometurl.vercel.app/preview/<code> shows where it goes, whether it is active and any safety warning, without opening it. Password-protected and blocked links keep their destination hidden.",
+      ],
+      ["Broken-link checker", "Check a link's destination from its details page: working, redirecting, broken (404 and other errors) or unreachable."],
       ["Account activity", "See every login, failed login and change on your account."],
     ],
   },

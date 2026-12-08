@@ -2,6 +2,7 @@
 
 import QRCode from "qrcode";
 import { useEffect, useRef, useState } from "react";
+import { track } from "@/lib/analytics";
 import {
   contrastRatio,
   hasEnoughContrast,
@@ -201,6 +202,7 @@ export default function QrDesigner({
 
   // Guest download: turn the canvas into a PNG file and save it.
   function handleGuestDownload() {
+    track("qr_download"); // optional analytics, only with consent
     canvasRef.current.toBlob((blob) => {
       const url = URL.createObjectURL(blob);
       const anchor = document.createElement("a");
@@ -330,6 +332,7 @@ export default function QrDesigner({
               <a
                 href={`/api/links/${linkId}/qr?size=${size}`}
                 download={qrFilename(code)}
+                onClick={() => track("qr_download")}
                 className={`${buttonClass} bg-linear-to-r from-orange-500 to-orange-600 text-white hover:opacity-90`}
               >
                 ⬇ Download PNG

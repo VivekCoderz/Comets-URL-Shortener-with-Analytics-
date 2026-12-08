@@ -5,6 +5,7 @@ import BrandLogo from "@/components/BrandLogo";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import LogoutButton from "@/app/dashboard/logout-button";
+import { CookieSettingsButton } from "@/components/ConsentBanner";
 import { OPEN_PALETTE_EVENT } from "@/components/CommandPalette";
 
 // Dashboard navigation: a sidebar on wide screens, a top bar with a menu
@@ -20,6 +21,10 @@ const NAVIGATION = [
   { label: "Activity", href: "/dashboard/activity", icon: "🕘" },
   { label: "API docs", href: "/docs", icon: "📘" },
 ];
+
+// Same look as the "Log out" button next to it.
+const COOKIE_BUTTON_CLASS =
+  "rounded-md px-3 py-2 text-left text-sm font-medium text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900";
 
 function isActive(pathname, href) {
   if (href === "/dashboard") return pathname === href;
@@ -149,6 +154,8 @@ export default function DashboardNav() {
           <NavLinks pathname={pathname} onNavigate={() => setOpen(false)} />
           <Account me={me} />
           <LogoutButton />
+          {/* Reopens the analytics consent bar (renders nothing when GA is off). */}
+          <CookieSettingsButton className={COOKIE_BUTTON_CLASS} />
         </div>
       )}
 
@@ -160,6 +167,8 @@ export default function DashboardNav() {
         <div className="mt-auto flex flex-col gap-2">
           <Account me={me} />
           <LogoutButton />
+          {/* Reopens the analytics consent bar (renders nothing when GA is off). */}
+          <CookieSettingsButton className={COOKIE_BUTTON_CLASS} />
         </div>
       </aside>
     </>

@@ -75,6 +75,10 @@ export async function PATCH(request, { params }) {
     link.safetyStatus = safetyStatus;
     link.safetyCheckedAt = safetyStatus === "unchecked" ? null : new Date();
     link.risk = riskFields(fields.longUrl, safetyStatus);
+    // The last broken-link check was for the OLD destination, so forget it:
+    // otherwise Link Guardian would show "Broken" next to the new URL.
+    // Setting it to undefined makes Mongoose remove the field.
+    link.health = undefined;
   }
   for (const [field, value] of Object.entries(fields)) {
     if (value !== undefined) link[field] = value;

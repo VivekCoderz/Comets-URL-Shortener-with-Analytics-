@@ -84,6 +84,11 @@ export default function RebrandlyAlternativePage() {
                 Comparing? Check the current plans on Rebrandly&apos;s own pricing page, as limits change over time.
                 Rebrandly is a trademark of its owner; CometURL is not connected to it.
               </p>
+              <p>
+                <Link href="/compare/rebrandly" className="font-semibold text-orange-300 underline hover:text-orange-200">
+                  See the full comparison: CometURL vs Rebrandly
+                </Link>
+              </p>
             </>
           ),
         },

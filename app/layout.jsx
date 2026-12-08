@@ -1,5 +1,7 @@
 import { Geist, Geist_Mono } from "next/font/google";
+import { Suspense } from "react";
 import "./globals.css";
+import ConsentBanner from "@/components/ConsentBanner";
 import { getEnv } from "@/lib/env";
 import { OG_IMAGE, SITE_DESCRIPTION, SITE_NAME, SITE_TITLE } from "@/lib/site";
 
@@ -56,7 +58,14 @@ export default function RootLayout({ children }) {
       lang="en"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col">{children}</body>
+      <body className="min-h-full flex flex-col">
+        {children}
+        {/* Optional Google Analytics cookie question (only when NEXT_PUBLIC_GA_ID
+            is set). It reads the page address, so it streams in inside Suspense. */}
+        <Suspense fallback={null}>
+          <ConsentBanner />
+        </Suspense>
+      </body>
     </html>
   );
 }
