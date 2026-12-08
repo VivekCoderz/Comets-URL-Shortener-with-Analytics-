@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import Link from "next/link";
+import { Suspense, useState } from "react";
 import CopyButton from "@/components/CopyButton";
 import LinkForm from "@/components/LinkForm";
 import LinkTable from "@/components/LinkTable";
@@ -45,7 +46,34 @@ export default function MyLinksPage() {
         </div>
       )}
 
-      <LinkTable refreshKey={refreshKey} />
+      {/* Bulk shortening page and a CSV of every link (GET /api/links/export). */}
+      <div className="flex flex-wrap justify-end gap-2">
+        <Link
+          href="/dashboard/links/bulk"
+          className="rounded-lg border border-zinc-200 bg-white px-3 py-2 text-sm font-medium hover:bg-zinc-50"
+        >
+          📦 Bulk shorten
+        </Link>
+        <a
+          href="/api/links/export"
+          download
+          className="rounded-lg border border-zinc-200 bg-white px-3 py-2 text-sm font-medium hover:bg-zinc-50"
+        >
+          ⬇ Export all links (CSV)
+        </a>
+      </div>
+
+      {/* LinkTable reads its filters from the URL (useSearchParams), which
+          needs a Suspense boundary in Next.js 16. */}
+      <Suspense
+        fallback={
+          <p className="rounded-2xl border border-zinc-200 bg-white px-5 py-10 text-center text-sm text-zinc-500 shadow-sm">
+            Loading your links…
+          </p>
+        }
+      >
+        <LinkTable refreshKey={refreshKey} />
+      </Suspense>
     </div>
   );
 }

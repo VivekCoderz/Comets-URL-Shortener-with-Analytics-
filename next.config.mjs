@@ -49,6 +49,13 @@ const nextConfig = {
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },
+  // Permanent (308) redirects. /free-qr-code-generator would only repeat
+  // /qr-code-generator (a duplicate page for Google), so people searching that
+  // name are sent to the one QR page instead. Redirects run before pages and
+  // short links, so the word is also reserved in lib/reserved.js.
+  async redirects() {
+    return [{ source: "/free-qr-code-generator", destination: "/qr-code-generator", permanent: true }];
+  },
 };
 
 export default nextConfig;

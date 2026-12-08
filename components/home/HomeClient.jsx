@@ -12,17 +12,18 @@ import LandingSections from "@/components/home/LandingSections";
 import { RotatingWord } from "@/components/home/motion";
 
 // The guest shortener used by the home page "/" (PRD section 10) and the
-// landing pages (/qr-code-generator…). app/page.jsx is a server component that
+// landing pages (components/LandingPage.jsx). app/page.jsx is a server component that
 // adds the page's metadata and structured data around this.
 //   hero      optional { badge, title, highlight, subtitle, guestNote } to change the headline
 //   children  optional content shown instead of the home page sections
+//   breadcrumbs optional <Breadcrumbs /> shown under the header (landing pages)
 //   Before Shorten → screen 01 (dark hero with the URL box).
 //   After Shorten  → screen 02 (your short link is ready + copy).
 //   The QR designer and share buttons (CMT-38, FR-10 + FR-10b) are on screen 02.
 // Logged in: the header shows Dashboard instead of Log in / Sign up, and
 // links made here are saved to the account (the login cookie is sent).
 
-export default function HomeClient({ hero = null, children = null }) {
+export default function HomeClient({ hero = null, breadcrumbs = null, children = null }) {
   // The link returned by POST /api/links, or null while the form is shown.
   const [link, setLink] = useState(null);
   const user = useCurrentUser();
@@ -31,7 +32,7 @@ export default function HomeClient({ hero = null, children = null }) {
   return link ? (
     <Result link={link} user={user} onReset={() => setLink(null)} />
   ) : (
-    <Hero user={user} hero={hero} onCreated={(created) => setLink(created)}>
+    <Hero user={user} hero={hero} breadcrumbs={breadcrumbs} onCreated={(created) => setLink(created)}>
       {children}
     </Hero>
   );
@@ -45,7 +46,7 @@ const features = [
 ];
 
 // Screen 01: animated hero, then the rest of the landing page.
-function Hero({ user, hero, onCreated, children }) {
+function Hero({ user, hero, breadcrumbs, onCreated, children }) {
   const firstName = user?.name ? user.name.split(" ")[0] : "";
 
   return (
@@ -79,6 +80,12 @@ function Hero({ user, hero, onCreated, children }) {
       </div>
 
       <SiteHeader dark user={user} controlled />
+
+      {breadcrumbs && (
+        <div className="relative mx-auto w-full max-w-6xl px-4 sm:px-8">
+          {breadcrumbs}
+        </div>
+      )}
 
       <main className="relative mx-auto flex w-full max-w-4xl flex-col items-center gap-6 px-4 pt-16 pb-24 text-center sm:pt-24">
         <p className="animate-fade-up flex items-center gap-2 rounded-full border border-white/15 bg-white/5 py-1 pr-4 pl-1 text-sm text-zinc-200 backdrop-blur">

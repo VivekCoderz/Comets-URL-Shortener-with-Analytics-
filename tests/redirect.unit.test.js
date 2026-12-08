@@ -208,3 +208,60 @@ describe("GET /[code]", () => {
     expect(expiredPageRedirects).toHaveLength(10);
   });
 });
+
+// SEO: search engines must see the real status of a dead link, not a 302 to
+// a page that answers 200. People still get the redirect to the friendly page.
+describe("GET /[code] status codes for bots", () => {
+  const GOOGLEBOT = "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)";
+  const BROWSER = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/130.0";
+  const base = {
+    id: "link-id",
+    userId: null,
+    url: "https://example.com/destination",
+    active: true,
+    expiresAt: null,
+    maxClicks: null,
+    hasPassword: false,
+  };
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    vi.spyOn(console, "info").mockImplementation(() => {});
+    mocks.connection.mockResolvedValue(undefined);
+  });
+
+  const cases = [
+    ["an unknown code", "__none__", 404, "http://localhost:3000/link-not-found"],
+    ["an expired link", { ...base, expiresAt: new Date(Date.now() - 1_000).toISOString() }, 410, "http://localhost:3000/expired"],
+    ["a turned-off link", { ...base, active: false }, 410, "http://localhost:3000/expired"],
+    ["an unsafe link", { ...base, unsafe: true }, 403, "http://localhost:3000/unsafe"],
+    [
+      "a link that is not live yet",
+      { ...base, routing: { activatesAt: new Date(Date.now() + 60_000).toISOString() } },
+      404,
+      "http://localhost:3000/link-scheduled",
+    ],
+  ];
+
+  for (const [what, cached, botStatus, visitorPage] of cases) {
+    it(`answers ${botStatus} to a bot for ${what}, and still redirects people`, async () => {
+      mocks.getCachedLink.mockResolvedValue(cached);
+
+      const bot = await GET(request("text/html", GOOGLEBOT), context());
+      expect(bot.status).toBe(botStatus);
+      expect(bot.headers.get("location")).toBeNull();
+      expect(bot.headers.get("x-robots-tag")).toBe("noindex");
+
+      const person = await GET(request("text/html", BROWSER), context());
+      expect(person.status).toBe(302);
+      expect(person.headers.get("location")).toBe(visitorPage);
+    });
+  }
+
+  it("still redirects bots to working links", async () => {
+    mocks.getCachedLink.mockResolvedValue(base);
+    const bot = await GET(request("text/html", GOOGLEBOT), context());
+    expect(bot.status).toBe(302);
+    expect(bot.headers.get("location")).toBe("https://example.com/destination");
+  });
+});

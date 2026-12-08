@@ -1,7 +1,7 @@
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { getEnv } from "@/lib/env";
-import { SITE_DESCRIPTION } from "@/lib/site";
+import { OG_IMAGE, SITE_DESCRIPTION, SITE_NAME, SITE_TITLE } from "@/lib/site";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -13,44 +13,38 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
-// Site-wide title, description and social preview (OG image in public/assets).
+// Site-wide defaults: title, description and social preview (OG image in
+// public/assets). Public pages set their own with pageMetadata() (lib/site.js).
 // The favicon / app icons come from app/favicon.ico, app/icon.svg and app/apple-icon.png.
 const env = getEnv({ publicOnly: true });
 const baseUrl = env.NEXT_PUBLIC_BASE_URL;
 const description = SITE_DESCRIPTION;
 // Search-friendly title: what the site is, then the brand line.
-const title = "CometURL: Free URL Shortener, QR Code Generator & Link Analytics";
+const title = SITE_TITLE;
 
 export const metadata = {
   metadataBase: new URL(baseUrl),
   title: { default: title, template: "%s" },
   description,
-  applicationName: "CometURL",
+  applicationName: SITE_NAME,
   keywords: ["url shortener", "link shortener", "free url shortener", "qr code generator", "custom short link", "link analytics", "click tracking", "bitly alternative", "CometURL"],
   // Google Search Console verification, only when the variable is set.
   ...(env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION ? { verification: { google: env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION } } : {}),
   formatDetection: { telephone: false },
   openGraph: {
     type: "website",
-    siteName: "CometURL",
+    siteName: SITE_NAME,
     title,
     description,
     url: "/",
     locale: "en_IN",
-    images: [
-      {
-        url: "/assets/og-image.png",
-        width: 1200,
-        height: 630,
-        alt: "CometURL: Shorten • Share • Track",
-      },
-    ],
+    images: [OG_IMAGE],
   },
   twitter: {
     card: "summary_large_image",
     title,
     description,
-    images: ["/assets/og-image.png"],
+    images: [OG_IMAGE.url],
   },
 };
 
