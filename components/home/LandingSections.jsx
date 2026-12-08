@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import BrandLogo from "@/components/BrandLogo";
+import { CookieSettingsButton } from "@/components/ConsentBanner";
 import { HOME_FAQ } from "@/lib/faq";
 import CopyButton from "@/components/CopyButton";
 import { CountUp, Reveal, SpotlightCard } from "@/components/home/motion";
@@ -733,6 +734,12 @@ export function Footer() {
                   </a>
                 </li>
               ))}
+              {/* Reopens the Google Analytics cookie question (hidden when analytics is off). */}
+              {title === "Legal" && (
+                <li>
+                  <CookieSettingsButton className="transition hover:text-white" />
+                </li>
+              )}
             </ul>
           </div>
         ))}

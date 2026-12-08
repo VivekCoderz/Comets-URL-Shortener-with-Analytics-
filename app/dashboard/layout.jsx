@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import CommandPalette from "@/components/CommandPalette";
 import DashboardNav from "@/components/DashboardNav";
+import DashboardViewTracker from "@/components/DashboardViewTracker";
 
 // Private pages: keep them out of search engines.
 export const metadata = { title: "Dashboard · CometURL", robots: { index: false, follow: false } };
@@ -18,6 +19,8 @@ export default function DashboardLayout({ children }) {
       </Suspense>
       {/* Ctrl+K search and jump (components/CommandPalette.jsx). */}
       <CommandPalette />
+      {/* Optional "dashboard_view" analytics event (only with consent). */}
+      <DashboardViewTracker />
       <main className="min-w-0 flex-1 p-4 sm:p-6 lg:p-8">{children}</main>
     </div>
   );

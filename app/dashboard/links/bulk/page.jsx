@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import CopyButton from "@/components/CopyButton";
+import { track } from "@/lib/analytics";
 import { BULK_MAX_ITEMS, parseBulkInput } from "@/lib/bulk";
 import { toCsv } from "@/lib/csv";
 
@@ -99,6 +100,11 @@ export default function BulkShortenPage() {
         ),
       );
       setQuota(body.quota ?? quota);
+      // One optional analytics event per batch that made new links (no URLs sent).
+      const created = (body.results ?? []).filter((result) => result.ok && !result.existing);
+      if (created.length > 0) {
+        track("url_shortened", { source: "bulk", has_alias: ready.some((row) => Boolean(row.alias)) });
+      }
     } catch {
       setError("Could not reach the server. Check your connection and try again.");
     } finally {

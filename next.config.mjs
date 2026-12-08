@@ -1,26 +1,17 @@
+import { buildContentSecurityPolicy } from "./lib/csp.mjs";
+
 // Security headers for every page and API answer (System Design: security).
-// The CSP is static (no nonces) so pages can still be prerendered with
-// cacheComponents; Next.js needs 'unsafe-inline' for its own boot scripts,
-// and 'unsafe-eval' only in development (React fast refresh).
+// The CSP itself is built in lib/csp.mjs (see the notes there).
+// This file runs before the app, so like the two lines below it reads
+// process.env directly; the GA id's format is still checked by getEnv()
+// (lib/env.js) when the pages build, which stops a build with a bad id.
 const isDev = process.env.NODE_ENV !== "production";
 // Only ask browsers to upgrade http to https when the site itself is on https.
 const isHttps = (process.env.NEXT_PUBLIC_BASE_URL ?? "").startsWith("https://");
+// Google Analytics hosts are allowed only when NEXT_PUBLIC_GA_ID is set at build time.
+const gaEnabled = Boolean(process.env.NEXT_PUBLIC_GA_ID);
 
-const contentSecurityPolicy = [
-  "default-src 'self'",
-  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}`,
-  "style-src 'self' 'unsafe-inline'",
-  // QR codes are data: URLs; favicons of destinations are not loaded.
-  "img-src 'self' data: blob:",
-  "font-src 'self' data:",
-  "connect-src 'self'",
-  "object-src 'none'",
-  "base-uri 'self'",
-  "form-action 'self'",
-  // Nobody may put our pages in a frame (clickjacking on the unlock page).
-  "frame-ancestors 'none'",
-  ...(isHttps ? ["upgrade-insecure-requests"] : []),
-].join("; ");
+const contentSecurityPolicy = buildContentSecurityPolicy({ isDev, isHttps, gaEnabled });
 
 const securityHeaders = [
   { key: "Content-Security-Policy", value: contentSecurityPolicy },
