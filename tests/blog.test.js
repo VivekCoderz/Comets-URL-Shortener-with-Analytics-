@@ -26,10 +26,6 @@ const BLOCK_TYPES = ["h2", "p", "ul", "ol", "tip", "table"];
 const COMPARISON_POSTS = ["best-free-url-shorteners", "best-bitly-alternatives", "tinyurl-vs-bitly"];
 // Official sites the comparison posts may link to (the host or a subdomain).
 const OFFICIAL_DOMAINS = ["bitly.com", "tinyurl.com", "rebrandly.com", "short.io"];
-// /compare/<competitor> pages are built on a parallel branch. Until that branch
-// is merged they are not in PUBLIC_PAGES yet, so allow exactly these four.
-// TODO after the merge: delete this list (PUBLIC_PAGES will have them).
-const COMPARE_PAGES = ["/compare/bitly", "/compare/tinyurl", "/compare/rebrandly", "/compare/short-io"];
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 
 // Every piece of text in a post, to check its links.
@@ -105,7 +101,6 @@ describe("blog posts", () => {
     const pages = new Set([
       ...PUBLIC_PAGES.map((page) => page.path),
       ...POSTS.map((p) => `/blog/${p.slug}`),
-      ...COMPARE_PAGES,
     ]);
     for (const text of allTexts(post)) {
       // Every [label](href) in the text must survive the parser as a link.
@@ -145,7 +140,9 @@ describe("comparison posts", () => {
     expect(post.body.some((block) => block.type === "h2" && block.id === "sources")).toBe(true);
     expect(post.body.at(-1).text).toMatch(/trademarks of their owners/);
     const hrefs = allTexts(post).flatMap((text) => parseInline(text)).map((part) => part.href);
-    expect(hrefs.some((href) => COMPARE_PAGES.includes(href))).toBe(true);
+    // At least one link to a real /compare/<competitor> page (listed in PUBLIC_PAGES).
+    const comparePages = PUBLIC_PAGES.map((page) => page.path).filter((path) => path.startsWith("/compare/"));
+    expect(hrefs.some((href) => comparePages.includes(href))).toBe(true);
   });
 
   it.each(posts)("%s states CometURL's limitations and never calls it the best", (_slug, post) => {
