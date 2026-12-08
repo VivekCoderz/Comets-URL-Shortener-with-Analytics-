@@ -17,13 +17,14 @@ import { RotatingWord } from "@/components/home/motion";
 //   hero      optional { badge, title, highlight, subtitle, guestNote } to change the headline
 //   children  optional content shown instead of the home page sections
 //   breadcrumbs optional <Breadcrumbs /> shown under the header (landing pages)
+//   source    "home" or "landing", only for the optional Google Analytics event
 //   Before Shorten → screen 01 (dark hero with the URL box).
 //   After Shorten  → screen 02 (your short link is ready + copy).
 //   The QR designer and share buttons (CMT-38, FR-10 + FR-10b) are on screen 02.
 // Logged in: the header shows Dashboard instead of Log in / Sign up, and
 // links made here are saved to the account (the login cookie is sent).
 
-export default function HomeClient({ hero = null, breadcrumbs = null, children = null }) {
+export default function HomeClient({ hero = null, breadcrumbs = null, children = null, source = "home" }) {
   // The link returned by POST /api/links, or null while the form is shown.
   const [link, setLink] = useState(null);
   const user = useCurrentUser();
@@ -32,7 +33,7 @@ export default function HomeClient({ hero = null, breadcrumbs = null, children =
   return link ? (
     <Result link={link} user={user} onReset={() => setLink(null)} />
   ) : (
-    <Hero user={user} hero={hero} breadcrumbs={breadcrumbs} onCreated={(created) => setLink(created)}>
+    <Hero user={user} hero={hero} breadcrumbs={breadcrumbs} source={source} onCreated={(created) => setLink(created)}>
       {children}
     </Hero>
   );
@@ -46,7 +47,7 @@ const features = [
 ];
 
 // Screen 01: animated hero, then the rest of the landing page.
-function Hero({ user, hero, breadcrumbs, onCreated, children }) {
+function Hero({ user, hero, breadcrumbs, source, onCreated, children }) {
   const firstName = user?.name ? user.name.split(" ")[0] : "";
 
   return (
@@ -129,7 +130,7 @@ function Hero({ user, hero, breadcrumbs, onCreated, children }) {
         <div className="animate-fade-up relative w-full max-w-3xl [animation-delay:300ms]">
           <div className="absolute -inset-1 rounded-3xl bg-linear-to-r from-orange-500/40 via-amber-300/30 to-orange-500/40 opacity-70 blur-xl" />
           <div className="relative">
-            <LinkForm variant="hero" onCreated={onCreated} />
+            <LinkForm variant="hero" analyticsSource={source} onCreated={onCreated} />
           </div>
         </div>
 

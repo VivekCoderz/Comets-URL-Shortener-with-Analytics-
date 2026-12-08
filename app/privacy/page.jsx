@@ -5,7 +5,8 @@ import { LEGAL_UPDATED, pageMetadata } from "@/lib/site";
 
 // /privacy: what we collect and why. Keep this in step with the code:
 // models/*.js, lib/enrich.js (visitor hash), lib/clicks.js, models/Click.js (180-day TTL),
-// models/AuditLog.js (90-day TTL), lib/safeBrowsing.js.
+// models/AuditLog.js (90-day TTL), lib/safeBrowsing.js, lib/analytics.js (optional
+// Google Analytics, only after consent).
 const title = "Privacy Policy · CometURL";
 const description = "What CometURL collects, why, how long we keep it, and your choices. We never store IP addresses.";
 
@@ -43,9 +44,36 @@ export default function PrivacyPage() {
 
         <h2>Cookies</h2>
         <p>
-          We use one cookie: the login cookie that keeps you signed in. It is HTTP-only, so page scripts can&apos;t read it.
-          We don&apos;t use advertising or third-party tracking cookies.
+          We always use one cookie: the login cookie that keeps you signed in. It is HTTP-only, so page scripts can&apos;t read it.
+          We don&apos;t use advertising cookies. Google Analytics cookies (below) are used only if you say yes.
         </p>
+
+        <h2>Optional Google Analytics cookies</h2>
+        {/* REQUIRED before NEXT_PUBLIC_GA_ID is set: turn OFF "Enhanced measurement"
+            in the GA4 data stream (see .env.example). With it on, gtag.js sends full
+            page addresses, outbound link clicks and site search by itself, and the
+            list of actions and the "?" promise below would no longer be true. */}
+        <ul>
+          <li>
+            When analytics is switched on, a bar at the bottom of the page asks first. <strong>Nothing from Google loads until you press Accept</strong>,
+            and nothing loads at all if you press Reject. Your answer is saved in your browser (local storage), not on our servers.
+          </li>
+          <li>
+            If you accept, Google Analytics sets its own cookies (named <code>_ga</code>) and we use it to count which pages are visited and a
+            few actions: shortening a link (whether from the home page, a tool page, the dashboard or bulk, and whether a custom alias was used),
+            signing up, logging in, copying a short link, downloading a QR code, opening the dashboard, and choosing a plan.
+          </li>
+          <li>
+            Google also sees the usual things any website sees, such as your browser, device type and rough location. We don&apos;t send
+            your name, email address, account id, your short links or the addresses they point to. Page addresses are sent without anything
+            after the &quot;?&quot;, and the addresses of short links and of single-link pages are replaced with a general name.
+          </li>
+          <li>Advertising features stay off: no ad cookies, no ad personalisation, no Google signals.</li>
+          <li>
+            You can change your mind at any time with <strong>Cookie settings</strong> at the bottom of our pages. If you reject later, we stop
+            sending anything and delete the <code>_ga</code> cookies we can reach.
+          </li>
+        </ul>
 
         <h2>Services we rely on</h2>
         <ul>
@@ -53,6 +81,7 @@ export default function PrivacyPage() {
           <li><strong>MongoDB Atlas</strong> stores accounts, links and analytics.</li>
           <li><strong>Upstash</strong> (Redis) holds short-lived caches, counters and the click queue.</li>
           <li><strong>Google Safe Browsing</strong>: we send the destination address of each link to Google to check it for malware and phishing.</li>
+          <li><strong>Google Analytics</strong>: only if you accept analytics cookies (see above).</li>
         </ul>
 
         <h2>Reports</h2>

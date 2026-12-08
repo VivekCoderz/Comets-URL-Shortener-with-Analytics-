@@ -44,7 +44,7 @@ export default function LandingPage({ path, name, description, hero, tool = null
   return (
     <>
       <JsonLd data={appJsonLd({ name, description, path })} />
-      <HomeClient hero={hero} breadcrumbs={<Breadcrumbs items={crumbs} />}>
+      <HomeClient hero={hero} source="landing" breadcrumbs={<Breadcrumbs items={crumbs} />}>
         <article lang={lang} className="relative mx-auto flex w-full max-w-4xl flex-col gap-14 px-4 pb-24 sm:px-8">
           {tool}
 

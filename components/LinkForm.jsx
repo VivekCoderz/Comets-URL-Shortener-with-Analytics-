@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { addUtm, UTM_PRESETS } from "@/lib/utm";
 import DuplicatePrompt from "@/components/DuplicatePrompt";
+import { track } from "@/lib/analytics";
 import { getEnv } from "@/lib/env";
 import {
   firstIssue,
@@ -47,7 +48,10 @@ async function fetchQuota() {
 //   • "37 of 50 left today", read from GET /api/auth/me and read again after
 //     each create. At 0 the Shorten button is disabled (the server also refuses).
 //   • 🔒 Password chip: protects the new link with a password (6–128 characters).
-export default function LinkForm({ variant = "hero", onCreated }) {
+//
+// analyticsSource: "home" | "landing" for the optional Google Analytics event
+// (default: "home" for the hero, "dashboard" for the card).
+export default function LinkForm({ variant = "hero", onCreated, analyticsSource }) {
   const formRef = useRef(null);
   const [error, setError] = useState(""); // shown under the URL box
   const [aliasError, setAliasError] = useState(""); // shown under the alias box
@@ -119,7 +123,12 @@ export default function LinkForm({ variant = "hero", onCreated }) {
         return;
       }
 
-      // 201 { link }: done.
+      // 201 { link }: done. Analytics gets only where and whether an alias
+      // was used, never the link itself (lib/analytics.js).
+      track("url_shortened", {
+        source: analyticsSource ?? (isCard ? "dashboard" : "home"),
+        has_alias: Boolean(request.alias),
+      });
       formRef.current?.reset();
       setShowPassword(false);
       setDuplicate(null);

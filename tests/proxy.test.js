@@ -29,8 +29,8 @@ async function createToken(subject = "user-123") {
 }
 
 describe("dashboard proxy", () => {
-  it("only matches dashboard pages", () => {
-    expect(config.matcher).toEqual(["/dashboard/:path*", "/api/:path*"]);
+  it("only matches dashboard pages, API routes and blog posts", () => {
+    expect(config.matcher).toEqual(["/dashboard/:path*", "/api/:path*", "/blog/:slug"]);
   });
 
   it.each([undefined, "token=invalid-token"])(
@@ -90,5 +90,20 @@ describe("proxy API origin check", () => {
     expect((await proxy(apiRequest({ method: "GET", origin: "https://evil.example" }))).status).toBe(200);
     expect((await proxy(apiRequest({ origin: "https://evil.example", auth: "Bearer k" }))).status).toBe(200);
     expect((await proxy(apiRequest({ origin: "https://evil.example", cookie: null }))).status).toBe(200);
+  });
+});
+
+describe("proxy blog posts", () => {
+  const open = (path) => proxy(new NextRequest(`https://comets.test${path}`));
+
+  it("lets known posts through", async () => {
+    const response = await open("/blog/how-to-shorten-a-url");
+    expect(response.headers.get("x-middleware-rewrite")).toBeNull();
+    expect(response.headers.get("x-middleware-next")).toBe("1");
+  });
+
+  it("sends unknown posts to a path no route matches, so the 404 page answers 404", async () => {
+    const response = await open("/blog/no-such-post");
+    expect(response.headers.get("x-middleware-rewrite")).toBe("https://comets.test/_missing/blog-post");
   });
 });

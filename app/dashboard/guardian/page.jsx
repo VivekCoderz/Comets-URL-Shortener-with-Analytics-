@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { healthLabel } from "@/components/LinkHealthCheck";
 import { RISK_STYLES, RiskBadge, RiskMeter } from "@/components/RiskBadge";
 
 // /dashboard/guardian: Link Guardian. How safe are my links' destinations,
@@ -132,6 +133,30 @@ function Overview({ data }) {
           </ul>
         )}
       </section>
+
+      {/* Last result of "Check destination" on the link page, only for links that failed it. */}
+      {data.broken?.length > 0 && (
+        <section className="rounded-2xl border border-zinc-200 bg-white shadow-sm">
+          <h2 className="border-b border-zinc-100 px-5 py-3 font-semibold">Destinations that failed their last check</h2>
+          <ul className="divide-y divide-zinc-100 text-sm">
+            {data.broken.map((link) => {
+              const label = healthLabel(link.health);
+              return (
+                <li key={link.id} className="flex flex-wrap items-center gap-3 px-5 py-3">
+                  <Link href={`/dashboard/links/${link.id}`} className="font-mono font-medium text-blue-700 hover:underline">
+                    /{link.code}
+                  </Link>
+                  <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${label.className}`}>{label.text}</span>
+                  <span className="min-w-0 flex-1 truncate text-zinc-500" title={link.longUrl}>→ {link.longUrl}</span>
+                  {link.health.checkedAt && (
+                    <span className="text-xs text-zinc-400">{dateFormat.format(new Date(link.health.checkedAt))}</span>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      )}
 
       <section className="rounded-2xl border border-zinc-200 bg-white shadow-sm">
         <h2 className="border-b border-zinc-100 px-5 py-3 font-semibold">Reports from visitors</h2>
