@@ -49,6 +49,10 @@ export default function PrivacyPage() {
         </p>
 
         <h2>Optional Google Analytics cookies</h2>
+        {/* REQUIRED before NEXT_PUBLIC_GA_ID is set: turn OFF "Enhanced measurement"
+            in the GA4 data stream (see .env.example). With it on, gtag.js sends full
+            page addresses, outbound link clicks and site search by itself, and the
+            list of actions and the "?" promise below would no longer be true. */}
         <ul>
           <li>
             When analytics is switched on, a bar at the bottom of the page asks first. <strong>Nothing from Google loads until you press Accept</strong>,

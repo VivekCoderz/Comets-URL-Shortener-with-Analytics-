@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { buildContentSecurityPolicy } from "@/lib/csp";
 import { getEnv } from "@/lib/env";
 
-// Optional Google Analytics with consent (lib/analytics.js, lib/csp.js,
+// Optional Google Analytics with consent (lib/analytics.js, lib/csp.mjs,
 // lib/env.js). These tests run in Node, so the browser parts (window,
 // localStorage, document.cookie) are small stand-ins made here.
 
@@ -115,6 +115,32 @@ describe("after Accept", () => {
     fakeBrowser({ stored: JSON.stringify(analytics.makeConsent(true)) });
     expect(analytics.track("dashboard_view")).toBe(true);
     expect(commands().at(-1)).toEqual(["event", "dashboard_view", {}]);
+  });
+
+  it("sets a cleaned page address before the first event on a full page load", () => {
+    process.env.NEXT_PUBLIC_GA_ID = GA_ID;
+    fakeBrowser({ stored: JSON.stringify(analytics.makeConsent(true)) });
+    const secret = `secret-${Date.now()}`;
+    Object.assign(globalThis.window.location, {
+      pathname: `/dashboard/links/${secret}`,
+      href: `https://example.test/dashboard/links/${secret}?q=${secret}`,
+    });
+    globalThis.document.referrer = `https://news.example.org/${secret}?q=${secret}`;
+
+    expect(analytics.track("dashboard_view")).toBe(true);
+    const sent = commands();
+    expect(JSON.stringify(sent)).not.toContain(secret);
+
+    const setIndex = sent.findIndex((command) => command[0] === "set");
+    const eventIndex = sent.findIndex((command) => command[0] === "event");
+    expect(setIndex).toBeGreaterThanOrEqual(0);
+    expect(setIndex).toBeLessThan(eventIndex);
+    expect(setIndex).toBeLessThan(sent.findIndex((command) => command[0] === "config"));
+    expect(sent[setIndex][1]).toEqual({
+      page_location: "https://example.test/dashboard/links/[id]",
+      page_title: "CometURL",
+      page_referrer: "https://news.example.org",
+    });
   });
 
   it("sends only allowed events and parameters", () => {
