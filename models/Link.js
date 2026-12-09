@@ -12,6 +12,12 @@ const linkSchema = new Schema(
 
     isCustomAlias: { type: Boolean, required: true, default: false },
 
+    // The owner's custom domain this link is shared on, e.g. "go.brand.com"
+    // (models/Domain.js). null = the main site. Codes stay unique across ALL
+    // domains, so /fest is one link whichever host it is opened on; on a
+    // custom host only links of that domain's owner open (app/[code]/route.js).
+    domain: { type: String, lowercase: true, trim: true, default: null },
+
     // The API routes validate the URL with Zod first; this is a second safety net.
     longUrl: {
       type: String,

@@ -7,7 +7,7 @@ const { secret } = vi.hoisted(() => ({
 }));
 
 vi.mock("@/lib/env", () => ({
-  getEnv: () => ({ JWT_SECRET: secret }),
+  getEnv: () => ({ JWT_SECRET: secret, NEXT_PUBLIC_BASE_URL: "http://localhost:3000" }),
 }));
 
 const { config, proxy } = await import("../proxy.js");
@@ -29,8 +29,8 @@ async function createToken(subject = "user-123") {
 }
 
 describe("dashboard proxy", () => {
-  it("only matches dashboard pages, API routes and blog posts", () => {
-    expect(config.matcher).toEqual(["/dashboard/:path*", "/api/:path*", "/blog/:slug"]);
+  it("only matches the home page, dashboard pages, API routes and blog posts", () => {
+    expect(config.matcher).toEqual(["/", "/dashboard/:path*", "/api/:path*", "/blog/:slug"]);
   });
 
   it.each([undefined, "token=invalid-token"])(
@@ -105,5 +105,29 @@ describe("proxy blog posts", () => {
   it("sends unknown posts to a path no route matches, so the 404 page answers 404", async () => {
     const response = await open("/blog/no-such-post");
     expect(response.headers.get("x-middleware-rewrite")).toBe("https://comets.test/_missing/blog-post");
+  });
+});
+
+describe("proxy on a custom domain", () => {
+  const onHost = (hostname, path) =>
+    proxy(new NextRequest(`https://${hostname}${path}`, { headers: { host: hostname } }));
+
+  it("sends the home page of a custom domain to the main site", async () => {
+    const response = await onHost("go.brand.test", "/");
+    expect(response.status).toBe(307);
+    expect(new URL(response.headers.get("location")).host).not.toBe("go.brand.test");
+  });
+
+  it("keeps the dashboard on the main site", async () => {
+    const response = await onHost("go.brand.test", "/dashboard/links?page=2");
+    expect(response.status).toBe(307);
+    const location = new URL(response.headers.get("location"));
+    expect(location.host).not.toBe("go.brand.test");
+    expect(`${location.pathname}${location.search}`).toBe("/dashboard/links?page=2");
+  });
+
+  it("leaves the main site's home page alone", async () => {
+    const response = await onHost("localhost:3000", "/");
+    expect(response.headers.get("x-middleware-next")).toBe("1");
   });
 });

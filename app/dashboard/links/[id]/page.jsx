@@ -38,7 +38,7 @@ async function LinkDetails({ params }) {
       : null;
   if (!link) notFound();
 
-  const shortUrl = shortUrlFor(link.code);
+  const shortUrl = shortUrlFor(link.code, link.domain);
 
   // Same status rules as the links list (lib/linkStatus.js). The click counter
   // lives in Redis, so read it first; links without a click limit get no

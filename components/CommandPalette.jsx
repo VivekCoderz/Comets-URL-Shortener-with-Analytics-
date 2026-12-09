@@ -12,6 +12,7 @@ const PAGES = [
   { label: "My links", hint: "Create and manage links", href: "/dashboard/links", icon: "🔗" },
   { label: "Bulk shorten", hint: "Up to 100 links at once", href: "/dashboard/links/bulk", icon: "📦" },
   { label: "Link Guardian", hint: "Risk scores and reports", href: "/dashboard/guardian", icon: "🛡️" },
+  { label: "Domains", hint: "Your own short domain", href: "/dashboard/domains", icon: "🌐" },
   { label: "API keys", hint: "Keys for /api/v1", href: "/dashboard/api-keys", icon: "🔑" },
   { label: "Plan & billing", hint: "Free or Pro", href: "/dashboard/billing", icon: "⭐" },
   { label: "Activity", hint: "Logins and changes", href: "/dashboard/activity", icon: "🕘" },

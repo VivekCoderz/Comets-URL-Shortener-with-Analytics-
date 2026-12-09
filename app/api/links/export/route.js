@@ -18,7 +18,7 @@ export async function GET() {
   // Always filter by userId: only the user's own links. lean() = plain
   // objects, enough for reading and lighter than full documents.
   const links = await LinkModel.find({ userId: user._id, isDeleted: false })
-    .select("code longUrl title createdAt totalClicks isActive expiresAt maxClicks")
+    .select("code domain longUrl title createdAt totalClicks isActive expiresAt maxClicks")
     .sort({ createdAt: -1, _id: -1 })
     .lean();
 
@@ -29,7 +29,7 @@ export async function GET() {
   const rows = [["short_url", "destination", "title", "created", "total_clicks", "status"]];
   for (const link of links) {
     rows.push([
-      shortUrlFor(link.code),
+      shortUrlFor(link.code, link.domain),
       link.longUrl,
       link.title ?? "",
       new Date(link.createdAt).toISOString(),
