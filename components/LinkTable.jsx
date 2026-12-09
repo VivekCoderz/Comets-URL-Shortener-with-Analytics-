@@ -232,6 +232,8 @@ export default function LinkTable({ refreshKey = 0 }) {
             {state.links.map((link) => (
               <tr key={link.id}>
                 <td className="px-5 py-4 font-mono font-semibold whitespace-nowrap text-orange-600">
+                  {/* Custom domain links show their domain (go.brand.com/fest). */}
+                  {link.domain && <span className="font-normal text-zinc-500">{link.domain}</span>}
                   /{link.code}
                   {/* 🔒 = password-protected (screen 06, CMT-44). */}
                   {link.hasPassword && (

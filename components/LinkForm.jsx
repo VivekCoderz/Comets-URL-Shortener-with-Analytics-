@@ -34,6 +34,19 @@ async function fetchQuota() {
   }
 }
 
+// The user's active custom domains (GET /api/domains), e.g. ["go.brand.com"].
+// [] when they have none or the list can't be read.
+async function fetchActiveDomains() {
+  try {
+    const res = await fetch("/api/domains");
+    if (!res.ok) return [];
+    const body = await res.json();
+    return (body.domains ?? []).filter((d) => d.status === "active").map((d) => d.hostname);
+  } catch {
+    return [];
+  }
+}
+
 // The "paste a long URL → Shorten" form, used on two pages:
 //   variant="hero" → home page, dark background (screens 01 and 03)
 //   variant="card" → /dashboard/links, white card (screen 06)
@@ -69,6 +82,8 @@ export default function LinkForm({ variant = "hero", onCreated, analyticsSource 
   // UTM builder (card only): tags added to the long URL before shortening.
   const [showUtm, setShowUtm] = useState(false);
   const [utm, setUtm] = useState({ source: "", medium: "", campaign: "" });
+  // Card only: the user's working custom domains, for the "Domain" picker.
+  const [domains, setDomains] = useState([]);
 
   const isCard = variant === "card";
 
@@ -79,6 +94,9 @@ export default function LinkForm({ variant = "hero", onCreated, analyticsSource 
     let ignore = false;
     fetchQuota().then((latest) => {
       if (!ignore && latest) setQuota(latest);
+    });
+    fetchActiveDomains().then((list) => {
+      if (!ignore) setDomains(list);
     });
     return () => {
       ignore = true;
@@ -174,6 +192,9 @@ export default function LinkForm({ variant = "hero", onCreated, analyticsSource 
     }
     const alias = String(form.get("alias") ?? "").trim();
     if (alias) request.alias = alias;
+    // Custom domain picker (card only, shown when the user has one).
+    const domain = String(form.get("domain") ?? "");
+    if (isCard && domain) request.domain = domain;
 
     // Password chip (card only). An empty box means "no password".
     const password = String(form.get("password") ?? "");
@@ -362,6 +383,21 @@ export default function LinkForm({ variant = "hero", onCreated, analyticsSource 
           {urlInput}
           {errorText(error, "url-error")}
         </div>
+        {domains.length > 0 && (
+          <select
+            name="domain"
+            aria-label="Domain"
+            defaultValue=""
+            className="rounded-xl border border-zinc-300 bg-white px-3 py-3 text-zinc-900 outline-none focus:border-orange-500 focus:ring-4 focus:ring-orange-100 sm:w-52"
+          >
+            <option value="">{shortHost.slice(0, -1)}</option>
+            {domains.map((hostname) => (
+              <option key={hostname} value={hostname}>
+                {hostname}
+              </option>
+            ))}
+          </select>
+        )}
         <div className="flex flex-col sm:w-56">
           <input
             name="alias"

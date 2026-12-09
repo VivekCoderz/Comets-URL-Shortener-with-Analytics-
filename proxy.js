@@ -3,14 +3,17 @@ import { NextResponse } from "next/server";
 import { getEnv } from "@/lib/env";
 import { POSTS } from "@/lib/blog";
 import { apiError } from "@/lib/errors";
+import { isMainHost } from "@/lib/hosts";
 
 // Runs before /dashboard pages, /api routes and blog posts.
 //  - /dashboard: needs a valid login cookie, else go to /login.
 //  - /api writes (POST, PATCH, DELETE…) sent with the login cookie must come
 //    from our own site (CSRF protection on top of the SameSite=Lax cookie).
 //  - /blog/<slug>: an unknown post must answer a real 404 (see checkBlogPost).
+//  - /: on a custom domain (go.brand.com) the home page goes to the main site.
 export async function proxy(request) {
   const { pathname } = request.nextUrl;
+  if (pathname === "/") return checkCustomDomainHome(request);
   if (pathname.startsWith("/api/")) return checkApiOrigin(request);
   if (pathname.startsWith("/blog/")) return checkBlogPost(request);
   return checkDashboardLogin(request);
@@ -57,7 +60,21 @@ function checkBlogPost(request) {
   return NextResponse.rewrite(new URL("/_missing/blog-post", request.url));
 }
 
+// go.brand.com/ has no link: send visitors to CometURL's home page instead of
+// showing it under the owner's brand. go.brand.com/<code> is the redirect.
+function checkCustomDomainHome(request) {
+  if (isMainHost(request.headers.get("host"))) return NextResponse.next();
+  return NextResponse.redirect(new URL("/", process.env.NEXT_PUBLIC_BASE_URL || request.url), 307);
+}
+
 async function checkDashboardLogin(request) {
+  // The dashboard lives only on the main site: never log in on someone's
+  // custom domain (the login cookie would be set for their domain).
+  if (!isMainHost(request.headers.get("host")) && process.env.NEXT_PUBLIC_BASE_URL) {
+    const { pathname, search } = request.nextUrl;
+    return NextResponse.redirect(new URL(`${pathname}${search}`, process.env.NEXT_PUBLIC_BASE_URL), 307);
+  }
+
   const token = request.cookies.get("token")?.value;
   const redirectToLogin = () =>
     NextResponse.redirect(new URL("/login", request.url));
@@ -79,5 +96,5 @@ async function checkDashboardLogin(request) {
 }
 
 export const config = {
-  matcher: ["/dashboard/:path*", "/api/:path*", "/blog/:slug"],
+  matcher: ["/", "/dashboard/:path*", "/api/:path*", "/blog/:slug"],
 };

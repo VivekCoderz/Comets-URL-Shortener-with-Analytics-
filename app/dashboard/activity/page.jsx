@@ -21,6 +21,8 @@ const LABELS = {
   "link.routing_updated": ["🧭", "Changed smart routing"],
   "api_key.created": ["🔑", "Created an API key"],
   "api_key.revoked": ["⛔", "Revoked an API key"],
+  "domain.added": ["🌐", "Added a custom domain"],
+  "domain.removed": ["🌐", "Removed a custom domain"],
   "plan.changed": ["⭐", "Changed plan"],
 };
 
@@ -42,6 +44,7 @@ function describe(entry) {
   if (d.prefix) return `${d.name} (${d.prefix}…)`;
   if (d.reason === "google_linked") return `${d.count} key${d.count === 1 ? "" : "s"}, revoked when Google was linked`;
   if (d.to) return `${d.from} → ${d.to}`;
+  if (d.hostname) return d.hostname;
   return "";
 }
 
