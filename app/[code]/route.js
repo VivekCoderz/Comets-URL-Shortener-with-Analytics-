@@ -3,6 +3,7 @@ import { buildClickEvent } from "@/lib/clickEvent";
 import { clickLimitReached, expiredResponse as expiredPage, takeClick } from "@/lib/clickLimit";
 import { pushClickEvent } from "@/lib/clicks";
 import { connectDB } from "@/lib/db";
+import { customDomainOwner, isMainHost } from "@/lib/domains";
 import { isBotUserAgent } from "@/lib/enrich";
 import { cacheMissingLink, cacheRedirectLink, getCachedLink, MISSING_LINK } from "@/lib/linkCache";
 import { compactRouting, notLiveYet, pickDestination, visitorFrom } from "@/lib/routing";
@@ -111,6 +112,16 @@ async function redirect(request, params, result) {
       routing: compactRouting(document.routing),
     };
     await cacheRedirectLink(code, link);
+  }
+
+  // On someone's custom domain (go.brand.com/x) only that owner's links open,
+  // so nobody can use another account's domain for their own links.
+  // On the main site every link opens, custom domain or not.
+  const host = request.headers.get("host");
+  if (!isMainHost(host)) {
+    await connectDB();
+    const owner = await customDomainOwner(host);
+    if (!owner || owner !== link.userId) return linkNotFound(request);
   }
 
   // Flagged by Safe Browsing after it was made (PRD FR-13): warn, never redirect.

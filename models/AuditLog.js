@@ -18,6 +18,8 @@ export const AUDIT_ACTIONS = [
   "link.routing_updated",
   "api_key.created",
   "api_key.revoked",
+  "domain.added",
+  "domain.removed",
   "plan.changed",
 ];
 

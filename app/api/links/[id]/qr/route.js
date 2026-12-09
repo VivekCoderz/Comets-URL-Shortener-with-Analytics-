@@ -59,7 +59,7 @@ export async function GET(request, { params }) {
   const logo = link.qrStyle?.logoUrl ? await QrLogoModel.findOne({ linkId: link._id }).lean() : null;
 
   const png = await renderQrPng({
-    text: qrUrlFor(shortUrlFor(link.code)),
+    text: qrUrlFor(shortUrlFor(link.code, link.domain)),
     size: size.data,
     fgColor,
     bgColor,
