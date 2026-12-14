@@ -8,6 +8,7 @@ import { getHitsForLinks, getStatus } from "@/lib/linkStatus";
 import { riskFields } from "@/lib/riskScore";
 import { checkUrlSafety, UNSAFE_URL_MESSAGE } from "@/lib/safeBrowsing";
 import { editLinkSchema, firstIssue } from "@/lib/validators";
+import { DomainModel } from "@/models/Domain";
 import { LinkModel } from "@/models/Link";
 
 // Board task CMT-15: edit and delete a link, but only your own.
@@ -51,6 +52,8 @@ export async function GET(_request, { params }) {
 // password (CMT-44): a new password (6–128 characters) sets or replaces it,
 // null removes it, so the link opens directly again.
 // longUrl (CMT-52): a new destination is checked with Safe Browsing → 422 if flagged.
+// domain: one of your active custom domains, or null for the main site
+// → 400 DOMAIN_NOT_READY otherwise. The code stays the same on every domain.
 export async function PATCH(request, { params }) {
   const user = await getCurrentUser(); // also connects to MongoDB
   if (!user) return apiError("UNAUTHORIZED", "Please log in", 401);
@@ -65,6 +68,14 @@ export async function PATCH(request, { params }) {
   // Only change the fields that were sent. Zod already removed any other
   // fields (like `code` or `userId`), so nobody can change those.
   const { password, ...fields } = parsed.data;
+
+  // Same rule as a new link (lib/linkService.js): only your own working domain.
+  if (fields.domain) {
+    const owned = await DomainModel.exists({ userId: user._id, hostname: fields.domain, status: "active" });
+    if (!owned) {
+      return apiError("DOMAIN_NOT_READY", "Pick one of your custom domains that is set up (Domains page).", 400);
+    }
+  }
 
   // A new destination gets the same Safe Browsing check as a new link
   // (CMT-52, PRD FR-13). Checked before anything changes, so a flagged

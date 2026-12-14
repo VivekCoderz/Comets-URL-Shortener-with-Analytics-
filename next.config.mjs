@@ -1,4 +1,5 @@
 import { buildContentSecurityPolicy } from "./lib/csp.mjs";
+import { customHostRedirects } from "./lib/customHostRedirects.mjs";
 
 // Security headers for every page and API answer (System Design: security).
 // The CSP itself is built in lib/csp.mjs (see the notes there).
@@ -44,8 +45,14 @@ const nextConfig = {
   // /qr-code-generator (a duplicate page for Google), so people searching that
   // name are sent to the one QR page instead. Redirects run before pages and
   // short links, so the word is also reserved in lib/reserved.js.
+  //
+  // On a custom domain (go.brand.com) our own pages go to the main site
+  // (lib/customHostRedirects.mjs); short links keep opening there.
   async redirects() {
-    return [{ source: "/free-qr-code-generator", destination: "/qr-code-generator", permanent: true }];
+    return [
+      { source: "/free-qr-code-generator", destination: "/qr-code-generator", permanent: true },
+      ...customHostRedirects(process.env.NEXT_PUBLIC_BASE_URL),
+    ];
   },
 };
 
