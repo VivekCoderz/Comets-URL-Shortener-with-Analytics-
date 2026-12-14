@@ -14,6 +14,10 @@ import {
   UNSAFE_URL_MESSAGE,
   UNSAFE_URL_STATUS,
 } from "@/lib/validators";
+import { getEnv } from "@/lib/env";
+
+// "cometurl.vercel.app": the main-site choice in the edit popup's Domain picker.
+const MAIN_HOST = new URL(getEnv({ publicOnly: true }).NEXT_PUBLIC_BASE_URL).host;
 
 // Badge next to the short code when a visitor would NOT reach the destination
 // (status from lib/linkStatus.js). Active links get no badge.
@@ -513,6 +517,26 @@ async function sendChange(id, method, data) {
 function EditLinkPopup({ link, onClose, onSaved }) {
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
+  // The user's active custom domains (GET /api/domains), for the Domain picker.
+  const [domains, setDomains] = useState([]);
+
+  useEffect(() => {
+    if (!link) return;
+    let ignore = false;
+    (async () => {
+      try {
+        const res = await fetch("/api/domains");
+        const body = res.ok ? await res.json() : null;
+        const list = (body?.domains ?? []).filter((d) => d.status === "active").map((d) => d.hostname);
+        if (!ignore) setDomains(list);
+      } catch {
+        if (!ignore) setDomains([]);
+      }
+    })();
+    return () => {
+      ignore = true;
+    };
+  }, [link]);
 
   async function removePassword() {
     setError("");
@@ -549,6 +573,12 @@ function EditLinkPopup({ link, onClose, onSaved }) {
       return;
     }
     if (tags.data.join(",") !== (link.tags ?? []).join(",")) change.tags = tags.data;
+
+    // Domain picker: "" = the main site (null). Sent only when it changed.
+    if (form.has("domain")) {
+      const domain = String(form.get("domain")) || null;
+      if (domain !== (link.domain ?? null)) change.domain = domain;
+    }
 
     const password = String(form.get("password") ?? "");
     if (password.trim()) {
@@ -596,6 +626,26 @@ function EditLinkPopup({ link, onClose, onSaved }) {
               className={inputClass}
             />
           </label>
+
+          {(domains.length > 0 || link.domain) && (
+            <label className="flex flex-col gap-1.5 text-sm font-medium">
+              Domain
+              <select name="domain" defaultValue={link.domain ?? ""} className={inputClass}>
+                <option value="">{MAIN_HOST}</option>
+                {[...new Set([...(link.domain ? [link.domain] : []), ...domains])].map((hostname) => (
+                  <option key={hostname} value={hostname}>
+                    {hostname}
+                  </option>
+                ))}
+              </select>
+              {link.domain && (
+                <span className="text-xs font-normal text-zinc-500">
+                  If you move it, links shared as {link.domain}/{link.code} stop opening. The main-site address
+                  always works.
+                </span>
+              )}
+            </label>
+          )}
 
           <label className="flex flex-col gap-1.5 text-sm font-medium">
             Title

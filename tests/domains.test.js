@@ -50,6 +50,7 @@ const { GET: LIST, POST: ADD } = await import("@/app/api/domains/route");
 const { DELETE: REMOVE } = await import("@/app/api/domains/[id]/route");
 const { POST: CHECK } = await import("@/app/api/domains/[id]/check/route");
 const { POST: CREATE_LINK } = await import("@/app/api/links/route");
+const { PATCH: EDIT_LINK } = await import("@/app/api/links/[id]/route");
 const { GET: REDIRECT } = await import("@/app/[code]/route");
 
 const tag = randomUUID().slice(0, 8);
@@ -303,6 +304,36 @@ describe("links on a custom domain", () => {
   it("does not open links on a domain that is not active", async () => {
     const link = await makeLink(pro);
     expect((await openOn(host("two"), link.code, "curl/8.0")).status).toBe(404);
+  });
+
+  it("moves a link to your domain and back to the main site", async () => {
+    await loginAs(pro);
+    const link = await makeLink(pro);
+    const patch = async (domain) => {
+      const res = await EDIT_LINK(
+        new Request("http://localhost:3000/x", { ...json({ domain }), method: "PATCH" }),
+        idParams(link._id),
+      );
+      return { res, body: await res.json() };
+    };
+    const moved = await patch(host("go").toUpperCase());
+    expect(moved.res.status).toBe(200);
+    expect(moved.body.link.shortUrl).toBe(`https://${host("go")}/${link.code}`);
+    const back = await patch(null);
+    expect(back.body.link.domain).toBeNull();
+    expect((await LinkModel.findById(link._id)).domain).toBeNull();
+  });
+
+  it("refuses to move a link to a domain that is not set up or not yours", async () => {
+    await loginAs(pro);
+    const link = await makeLink(pro);
+    const res = await EDIT_LINK(
+      new Request("http://localhost:3000/x", { ...json({ domain: host("two") }), method: "PATCH" }),
+      idParams(link._id),
+    );
+    expect(res.status).toBe(400);
+    expect((await res.json()).error.code).toBe("DOMAIN_NOT_READY");
+    expect((await LinkModel.findById(link._id)).domain).toBeNull();
   });
 
   it("still opens every link on the main site", async () => {

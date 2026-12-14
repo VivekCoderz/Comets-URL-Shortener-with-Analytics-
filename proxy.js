@@ -10,12 +10,14 @@ import { isMainHost } from "@/lib/hosts";
 //  - /api writes (POST, PATCH, DELETE…) sent with the login cookie must come
 //    from our own site (CSRF protection on top of the SameSite=Lax cookie).
 //  - /blog/<slug>: an unknown post must answer a real 404 (see checkBlogPost).
+//  - /preview/<code>: an unknown code must answer a real 404 (see checkPreview).
 //  - /: on a custom domain (go.brand.com) the home page goes to the main site.
 export async function proxy(request) {
   const { pathname } = request.nextUrl;
   if (pathname === "/") return checkCustomDomainHome(request);
   if (pathname.startsWith("/api/")) return checkApiOrigin(request);
   if (pathname.startsWith("/blog/")) return checkBlogPost(request);
+  if (pathname.startsWith("/preview/")) return checkPreview(request);
   return checkDashboardLogin(request);
 }
 
@@ -60,6 +62,26 @@ function checkBlogPost(request) {
   return NextResponse.rewrite(new URL("/_missing/blog-post", request.url));
 }
 
+// Same soft-404 problem as the blog, but the codes are in MongoDB. The lookup
+// is imported only here, so the database code isn't loaded for other paths.
+// If the database can't be asked, the page itself decides (as before).
+async function checkPreview(request) {
+  let code;
+  try {
+    code = decodeURIComponent(request.nextUrl.pathname.slice("/preview/".length).replace(/\/$/, ""));
+  } catch {
+    code = ""; // broken %-escape: no link can have this code
+  }
+  try {
+    const { previewExists } = await import("@/lib/preview");
+    if (await previewExists(code)) return NextResponse.next();
+  } catch (error) {
+    console.warn(`[proxy] preview check failed: ${error?.message ?? error}`);
+    return NextResponse.next();
+  }
+  return NextResponse.rewrite(new URL("/_missing/preview", request.url));
+}
+
 // go.brand.com/ has no link: send visitors to CometURL's home page instead of
 // showing it under the owner's brand. go.brand.com/<code> is the redirect.
 function checkCustomDomainHome(request) {
@@ -96,5 +118,5 @@ async function checkDashboardLogin(request) {
 }
 
 export const config = {
-  matcher: ["/", "/dashboard/:path*", "/api/:path*", "/blog/:slug"],
+  matcher: ["/", "/dashboard/:path*", "/api/:path*", "/blog/:slug", "/preview/:code"],
 };

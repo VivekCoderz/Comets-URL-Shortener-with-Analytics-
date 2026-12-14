@@ -10,6 +10,9 @@ vi.mock("@/lib/env", () => ({
   getEnv: () => ({ JWT_SECRET: secret, NEXT_PUBLIC_BASE_URL: "http://localhost:3000" }),
 }));
 
+// /preview/<code>: the database lookup is faked; only "known" exists.
+vi.mock("@/lib/preview", () => ({ previewExists: async (code) => code === "known" }));
+
 const { config, proxy } = await import("../proxy.js");
 const key = new TextEncoder().encode(secret);
 
@@ -30,7 +33,7 @@ async function createToken(subject = "user-123") {
 
 describe("dashboard proxy", () => {
   it("only matches the home page, dashboard pages, API routes and blog posts", () => {
-    expect(config.matcher).toEqual(["/", "/dashboard/:path*", "/api/:path*", "/blog/:slug"]);
+    expect(config.matcher).toEqual(["/", "/dashboard/:path*", "/api/:path*", "/blog/:slug", "/preview/:code"]);
   });
 
   it.each([undefined, "token=invalid-token"])(
@@ -129,5 +132,21 @@ describe("proxy on a custom domain", () => {
   it("leaves the main site's home page alone", async () => {
     const response = await onHost("localhost:3000", "/");
     expect(response.headers.get("x-middleware-next")).toBe("1");
+  });
+});
+
+describe("proxy preview pages", () => {
+  const open = (path) => proxy(new NextRequest(`https://comets.test${path}`));
+
+  it("lets a known code through", async () => {
+    const response = await open("/preview/known");
+    expect(response.headers.get("x-middleware-next")).toBe("1");
+  });
+
+  it("answers a real 404 for an unknown or broken code", async () => {
+    for (const path of ["/preview/nope", "/preview/%E0%A4%A"]) {
+      const response = await open(path);
+      expect(response.headers.get("x-middleware-rewrite")).toBe("https://comets.test/_missing/preview");
+    }
   });
 });
