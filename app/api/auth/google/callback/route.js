@@ -63,13 +63,16 @@ export async function GET(request) {
       }
     }
   }
+  let isNewAccount = false;
   if (!user) {
     try {
+      isNewAccount = true;
       user = await UserModel.create({ email: profile.email, name: profile.name ?? undefined, googleId: profile.googleId });
     } catch (error) {
       // Two sign-ins at once created it already: use that one, but only if it
       // belongs to this same Google account.
       if (error?.code !== 11000) throw error;
+      isNewAccount = false;
       user = await UserModel.findOne({ googleId: profile.googleId });
     }
   }
@@ -80,7 +83,11 @@ export async function GET(request) {
   await setAuthCookie(await createToken(user._id, user.sessionVersion));
   await audit(user._id, "login", { method: "google" }, request);
 
-  const response = NextResponse.redirect(new URL("/dashboard", request.url), 302);
+  // ?signin= tells the dashboard which optional analytics event to send
+  // (sign_up or login, method "google"; components/DashboardViewTracker.jsx).
+  // It holds nothing private, and the tracker removes it from the address.
+  const signin = isNewAccount ? "google_new" : "google";
+  const response = NextResponse.redirect(new URL(`/dashboard?signin=${signin}`, request.url), 302);
   response.cookies.delete({ name: GOOGLE_STATE_COOKIE, path: "/api/auth/google" });
   return response;
 }
