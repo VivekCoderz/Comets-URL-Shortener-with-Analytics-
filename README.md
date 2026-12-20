@@ -60,7 +60,7 @@ Why this shape: the redirect is the hot path, so it only touches Redis; MongoDB 
 | QR codes / images | qrcode, sharp |
 | Tests | Vitest (330+ tests against real MongoDB + Redis) |
 | CI | GitHub Actions: lint, tests, seed + stats check, production build |
-| Hosting | Vercel; a scheduler (cron-job.org or Upstash QStash) calls the click flush every minute |
+| Hosting | Vercel, functions in Mumbai (`bom1`, set in `vercel.json`) next to MongoDB and Redis; a scheduler (cron-job.org or Upstash QStash) calls the click flush every minute |
 
 ## Security
 
@@ -142,7 +142,7 @@ Open `.env.local` and replace each placeholder with your real value:
 | `JWT_SECRET` | Any random string, at least 32 characters (signs the login cookie) |
 | `VISITOR_HASH_SALT` | Any random string, at least 32 characters (click analytics visitor hash) |
 | `CRON_SECRET` | Optional locally; at least 16 characters. The scheduler sends it to `POST /api/cron/flush-clicks` |
-| `GOOGLE_SAFE_BROWSING_API_KEY` | Optional. Without it links are saved as `unchecked` |
+| `GOOGLE_SAFE_BROWSING_API_KEY` | Optional on a laptop. **Required on the live site**: without it links are saved as `unchecked` and unsafe links are not blocked (`/api/health` then shows `"safeBrowsing": { "ok": false }`) |
 
 > **`.env.example` vs `.env.local`:** `.env.example` is committed to Git and only shows *which* variables are needed, with fake values. `.env.local` holds your *real* secrets, is read by Next.js when the app starts, and is ignored by Git so it is never pushed to GitHub.
 
@@ -155,8 +155,10 @@ npm run dev
 Open http://localhost:3000, then http://localhost:3000/api/health. You should see:
 
 ```json
-{ "status": "ok", "mongodb": { "ok": true, ... }, "redis": { "ok": true, ... } }
+{ "status": "ok", "mongodb": { "ok": true, ... }, "redis": { "ok": true, ... }, "safeBrowsing": { "ok": false } }
 ```
+
+`safeBrowsing` is `false` on a laptop without a key, which is fine; on the live site it must be `true`.
 
 Want data in the charts straight away? `npm run seed` creates a demo account (`demo@comets.local` / `demo-password-123`) with 5 links and 30 days of clicks. It only runs against a local database.
 
@@ -211,7 +213,7 @@ This is the contract every member builds against (PRD v1.6, section 9). Change i
 
 | Method | Path | Auth | What it does | Day |
 |---|---|---|---|---|
-| GET | `/api/health` | — | MongoDB and Redis status | 1 |
+| GET | `/api/health` | — | MongoDB and Redis status, and whether the Safe Browsing key is set | 1 |
 | POST | `/api/auth/signup` | — | `{ email, password, name }` → `{ user }` (JWT set in cookie) | 2 |
 | POST | `/api/auth/login` | — | `{ email, password }` → `{ user }` (JWT set in cookie) | 2 |
 | POST | `/api/auth/logout` | JWT | Clears the cookie | 2 |
