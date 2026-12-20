@@ -55,22 +55,22 @@ const CHECKLIST = [
   [
     "Is there an API?",
     "If links are made by your app, website or scripts, you need keys and clear documentation.",
-    `Yes: a REST API with scoped keys, an OpenAPI spec and live docs. ${PLANS.free.apiPerMinute} requests a minute on Free, ${PLANS.pro.apiPerMinute} on Pro.`,
+    `Yes: a REST API with scoped keys, an OpenAPI spec and live docs. ${PLANS.free.apiPerMinute} requests a minute on Free, ${PLANS.pro.apiPerMinute} on Pro, ${PLANS.business.apiPerMinute.toLocaleString("en-IN")} on Business.`,
   ],
   [
     "What does it really cost?",
     "Look at the daily or monthly link limits and which features are only on paid plans.",
-    `Free: ${PLANS.free.dailyLinks} links a day. Pro: ${PLANS.pro.dailyLinks} a day plus CSV export, free during our launch offer.`,
+    `Free: ${PLANS.free.dailyLinks} links a day. Pro (₹${PLANS.pro.priceInr} a month): ${PLANS.pro.dailyLinks} a day, ${PLANS.pro.customDomains} custom domains and CSV export. Business (₹${PLANS.business.priceInr} a month): ${PLANS.business.dailyLinks.toLocaleString("en-IN")} a day. Both are free during our launch offer.`,
   ],
   [
     "Can you use your own domain or work as a team?",
     "Brands often want links on their own domain, and teams want shared workspaces.",
-    "Not yet. Links use CometURL's domain (you choose the name after the slash), and each account is for one person.",
+    `Own domain: yes, on Pro (${PLANS.pro.customDomains} domains) and Business (${PLANS.business.customDomains}). Teams: not yet, each account is for one person.`,
   ],
 ];
 
 const FAQ = [
-  ["Is CometURL the best URL shortener?", "That depends on what you need. Use the checklist above with any service you are considering, including ours. Where CometURL falls short (custom domains, teams), we say so."],
+  ["Is CometURL the best URL shortener?", "That depends on what you need. Use the checklist above with any service you are considering, including ours. Where CometURL falls short (no team accounts yet), we say so."],
   ["Does a URL shortener hurt SEO?", "Search engines follow redirects. Short links are mostly used where people share by hand (social posts, chats, print), not for your own site's internal links."],
   ["Why does CometURL use 302 redirects?", "So you can change where a link goes after you shared it, and so every visit is counted. Browsers cache 301 redirects, which would hide both."],
   ["How do I test a shortener's analytics?", "Make a link, open it yourself a few times, paste it in a chat app that shows a preview, and compare what the dashboard counts."],

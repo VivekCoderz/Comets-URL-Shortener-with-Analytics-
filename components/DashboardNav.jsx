@@ -113,12 +113,12 @@ function Account({ me }) {
       <p className="mt-0.5 flex items-center gap-1.5 text-xs text-zinc-500">
         <span
           className={`rounded-full px-1.5 py-0.5 font-semibold ${
-            me.plan === "pro"
+            me.plan !== "free"
               ? "bg-linear-to-r from-orange-500 to-orange-600 text-white"
               : "bg-zinc-100 text-zinc-600"
           }`}
         >
-          {me.plan === "pro" ? "PRO" : "FREE"}
+          {me.plan.toUpperCase()}
         </span>
         {me.dailyLinkLimit} links / day
       </p>

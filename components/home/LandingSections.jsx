@@ -319,7 +319,10 @@ function FeatureBento() {
         text="Built for college fests, creators and developers. Fast redirects, honest numbers, strong safety."
       />
 
-      <div className="mt-12 grid gap-4 md:grid-cols-6">
+      {/* grid-cols-1 on phones: a plain "grid" column grows to fit its widest
+          content (the sharing marquee below is ~1,700px wide), which made every
+          card here wider than the screen. */}
+      <div className="mt-12 grid grid-cols-1 gap-4 md:grid-cols-6">
         <Reveal className="md:col-span-4">
           <SpotlightCard className="p-6 sm:p-8">
             <p className="text-sm font-semibold text-sky-300">Real analytics</p>
@@ -329,7 +332,7 @@ function FeatureBento() {
             <p className="mt-2 max-w-md text-sm text-zinc-400">
               Bots, link previews and refreshes are filtered out. Unique
               visitors, QR scans, countries, devices and referrers, day
-              by day in Indian time. Export to CSV on Pro.
+              by day in Indian time. Export to CSV on Pro and Business.
             </p>
             <ChartVisual />
           </SpotlightCard>
@@ -545,7 +548,7 @@ function PricingTeaser() {
         eyebrow="Pricing"
         title="Start free. Upgrade when you take off."
       />
-      <div className="mt-12 grid gap-4 md:grid-cols-2">
+      <div className="mt-12 grid gap-4 md:grid-cols-3">
         {Object.values(PLANS).map((plan, i) => (
           <Reveal key={plan.id} delay={i * 120}>
             <SpotlightCard
@@ -760,7 +763,7 @@ export function Footer() {
         ))}
       </div>
       <p className="border-t border-white/5 py-6 text-center text-xs text-zinc-500">
-        Built by Team Comets · Vivek, Imran Nazir, Aayush Jha, Tripti Mittal
+        Built by Team Comets · Vivek Garg, Tripti Mittal
       </p>
     </footer>
   );

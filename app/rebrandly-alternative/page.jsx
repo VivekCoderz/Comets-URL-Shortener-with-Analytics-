@@ -1,14 +1,16 @@
 import Link from "next/link";
 import LandingPage, { Bullets } from "@/components/LandingPage";
+import { PLANS } from "@/lib/plans";
 
 // /rebrandly-alternative: for "rebrandly alternative". People searching this
-// care about branded links. CometURL does NOT have custom domains yet, so the
-// page says that first and explains what branding it does offer (custom
-// names, QR codes with your logo). No claims about Rebrandly itself.
+// care about branded links. Custom domains are on Pro and Business (not Free),
+// so the page says which plan has them and explains the branding every plan
+// has (custom names, QR codes with your logo). No claims about Rebrandly itself.
+const { free, pro, business } = PLANS;
 const path = "/rebrandly-alternative";
 const title = "Rebrandly Alternative for Branded Names & QR · CometURL";
 const description =
-  "Looking at Rebrandly alternatives? CometURL offers custom short names, QR codes with your logo, analytics and an API. Custom domains are not available yet.";
+  `Looking at Rebrandly alternatives? CometURL offers your own short domain (${pro.customDomains} on ${pro.name}), custom short names, QR codes with your logo, analytics and an API.`;
 
 export const metadata = {
   title,
@@ -27,7 +29,7 @@ const STEPS = [
 
 // What "branding" means on CometURL today, and what it does not mean.
 const BRANDING = [
-  ["Your own domain (links.yourbrand.com)", "Not available yet", false],
+  ["Your own domain (links.yourbrand.com)", `${pro.name}: ${pro.customDomains} domains, ${business.name}: ${business.customDomains}. Not on ${free.name}.`, true],
   ["Custom name after the slash (/your-name)", "Yes, 3 to 30 characters", true],
   ["QR codes in your colours with your logo", "Yes, PNG up to 1024 px, no watermark", true],
   ["Link titles to keep your list organised", "Yes", true],
@@ -36,11 +38,11 @@ const BRANDING = [
 ];
 
 const FAQ = [
-  ["Can I use my own domain on CometURL?", "Not yet. Short links use CometURL's domain. If links on your own domain are a must, CometURL is not the right fit today."],
+  ["Can I use my own domain on CometURL?", `Yes, on ${pro.name} (up to ${pro.customDomains} domains) and ${business.name} (up to ${business.customDomains}). Add a subdomain like go.yourbrand.com on the Domains page and point it to us with one DNS record. On ${free.name}, links use CometURL's domain.`],
   ["Then how can my links look branded?", "Choose the name after the slash (for example /yourbrand-sale) and give QR codes your colours and logo."],
   ["Can I move my Rebrandly links?", "A short link stays with the domain it was made on, so your existing links keep working where they are. Create new CometURL links for new campaigns."],
   ["Do you have an API for creating links?", "Yes. A REST API with scoped API keys, an OpenAPI spec and live docs at /docs."],
-  ["Is CometURL free?", "Yes, the free plan includes custom names, branded QR codes, analytics and the API. Pro, with higher limits and CSV export, is free during our launch offer."],
+  ["Is CometURL free?", `Yes, the free plan includes custom names, branded QR codes, analytics and the API. ${pro.name} (₹${pro.priceInr}/month) and ${business.name} (₹${business.priceInr}/month) add custom domains, higher limits and CSV export, and are free during our launch offer.`],
 ];
 
 export default function RebrandlyAlternativePage() {

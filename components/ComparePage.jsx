@@ -10,6 +10,7 @@ import {
   sourcesFor,
   UNVERIFIED_LABEL,
 } from "@/lib/compare";
+import { PLANS } from "@/lib/plans";
 import { pageMetadata } from "@/lib/site";
 
 // One layout for every /compare/<slug> page. All facts come from lib/compare.js
@@ -73,7 +74,7 @@ export default function ComparePage({ competitor }) {
     ...competitor.faq,
     [
       "Can I use my own domain on CometURL?",
-      "No. CometURL has no custom domains; every short link uses the CometURL domain.",
+      `Yes, on ${PLANS.pro.name} (up to ${PLANS.pro.customDomains} domains) and ${PLANS.business.name} (up to ${PLANS.business.customDomains}), e.g. go.yourbrand.com. On ${PLANS.free.name}, every short link uses the CometURL domain.`,
     ],
   ];
 

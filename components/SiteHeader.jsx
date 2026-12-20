@@ -4,6 +4,7 @@ import Link from "next/link";
 import BrandLogo from "@/components/BrandLogo";
 import { useEffect, useState } from "react";
 import useCurrentUser from "@/components/useCurrentUser";
+import { PLANS } from "@/lib/plans";
 
 // Top bar of the public pages (home, pricing).
 // Logged in  → "Dashboard" button + avatar with the user's initial.
@@ -108,15 +109,16 @@ export default function SiteHeader({
               </Link>
               <Link
                 href="/dashboard/billing"
-                title={`${user.name || user.email} · ${user.plan === "pro" ? "Pro" : "Free"} plan`}
+                title={`${user.name || user.email} · ${PLANS[user.plan]?.name ?? "Free"} plan`}
                 className="relative grid h-9 w-9 place-items-center rounded-full bg-white/10 font-semibold text-white ring-1 ring-white/20"
               >
                 <span className={dark ? "" : "text-zinc-900"}>
                   {(user.name || user.email).charAt(0).toUpperCase()}
                 </span>
-                {user.plan === "pro" && (
+                {user.plan !== "free" && (
                   <span className="absolute -right-1 -bottom-1 rounded-full bg-linear-to-r from-orange-500 to-orange-600 px-1 text-[9px] leading-4 font-bold text-white">
-                    PRO
+                    {/* Short so it fits on the avatar: BIZ for Business. */}
+                    {user.plan === "business" ? "BIZ" : "PRO"}
                   </span>
                 )}
               </Link>

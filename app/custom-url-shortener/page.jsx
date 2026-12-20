@@ -38,7 +38,7 @@ const FAQ = [
   ["Can I change the short name later?", "No. The name is fixed once the link is made, because people may already have it. What you can change (with an account) is where it points."],
   ["Can I change where my custom link goes?", "Yes, if you made it while logged in. Edit the destination in the dashboard; the short link and its QR code stay the same."],
   ["Why was my name refused?", "It is either taken, reserved for a page of the site, or breaks a rule above (length, characters or dashes). The error message tells you which."],
-  ["Can I use my own domain too?", "Not yet. Custom names work on CometURL's domain. Your own domain is not available."],
+  ["Can I use my own domain too?", "Yes, on Pro and Business: add a domain like go.yourbrand.com on the Domains page. On the free plan, custom names work on CometURL's domain."],
   ["Can I create custom links from code?", "Yes. The REST API accepts an alias field when you create a link. See the docs at /docs."],
 ];
 
@@ -82,7 +82,7 @@ export default function CustomUrlShortenerPage() {
               items={[
                 "A QR code for the same link, with your colours and logo.",
                 "With a free account: clicks by day, unique visitors, country, device and referrer.",
-                "A password and a scheduled start time, if you want them; an expiry date or click limit through the API.",
+                "A password, a scheduled start time, an expiry date or a click limit, if you want them.",
               ]}
             />
           ),

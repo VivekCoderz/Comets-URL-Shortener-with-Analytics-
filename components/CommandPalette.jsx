@@ -14,7 +14,7 @@ const PAGES = [
   { label: "Link Guardian", hint: "Risk scores and reports", href: "/dashboard/guardian", icon: "🛡️" },
   { label: "Domains", hint: "Your own short domain", href: "/dashboard/domains", icon: "🌐" },
   { label: "API keys", hint: "Keys for /api/v1", href: "/dashboard/api-keys", icon: "🔑" },
-  { label: "Plan & billing", hint: "Free or Pro", href: "/dashboard/billing", icon: "⭐" },
+  { label: "Plan & billing", hint: "Free, Pro or Business", href: "/dashboard/billing", icon: "⭐" },
   { label: "Activity", hint: "Logins and changes", href: "/dashboard/activity", icon: "🕘" },
   { label: "API docs", hint: "OpenAPI reference", href: "/docs", icon: "📘" },
   { label: "Report a link", hint: "Phishing, malware, spam", href: "/report", icon: "🚩" },

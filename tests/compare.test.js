@@ -55,7 +55,8 @@ describe("comparison data", () => {
   });
 
   it("states CometURL's limitations plainly", () => {
-    expect(COMETURL_ROWS.customDomains.join(" ")).toMatch(/not available/i);
+    // Custom domains are on Pro and Business only (lib/plans.js customDomains).
+    expect(COMETURL_ROWS.customDomains.join(" ")).toMatch(/not on free/i);
     expect(COMETURL_ROWS.team.join(" ")).toMatch(/not available/i);
     expect(COMETURL_ROWS.analytics.join(" ")).toMatch(/city is not shown/i);
   });
