@@ -44,13 +44,14 @@ function Logo() {
 }
 
 // Who is logged in and on which plan, from GET /api/auth/me.
+// me.monthlyClicks = { used, limit } or null (lib/clicks.js getMonthlyClicks).
 function useMe() {
   const [me, setMe] = useState(null);
   useEffect(() => {
     let ignore = false;
     fetch("/api/auth/me")
       .then((response) => (response.ok ? response.json() : null))
-      .then((body) => !ignore && setMe(body?.user ?? null))
+      .then((body) => !ignore && setMe(body?.user ? { ...body.user, monthlyClicks: body.clicks ?? null } : null))
       .catch(() => {});
     return () => {
       ignore = true;
@@ -122,6 +123,39 @@ function Account({ me }) {
         </span>
         {me.dailyLinkLimit} links / day
       </p>
+      {me.monthlyClicks && <MonthlyClicks {...me.monthlyClicks} />}
+    </div>
+  );
+}
+
+// "1,234 of 2,00,000 clicks this month", with a thin bar. At the plan's limit
+// the links still open, but new clicks are not counted until next month
+// (India time), so we say that instead of the numbers.
+function MonthlyClicks({ used, limit }) {
+  const full = used >= limit;
+  const percent = Math.min(100, Math.round((used / limit) * 100));
+  const format = (n) => n.toLocaleString("en-IN");
+  return (
+    <div
+      className="mt-2"
+      title="Clicks counted in your analytics this month (India time). After the limit, links still open but new clicks are not counted until next month."
+    >
+      <p className={`text-xs ${full ? "font-medium text-red-600" : "text-zinc-500"}`}>
+        {full ? "Monthly clicks used up · counting resumes next month" : `${format(used)} of ${format(limit)} clicks this month`}
+      </p>
+      <div
+        className="mt-1 h-1 overflow-hidden rounded-full bg-zinc-100"
+        role="progressbar"
+        aria-label="Clicks counted this month"
+        aria-valuemin={0}
+        aria-valuemax={limit}
+        aria-valuenow={used}
+      >
+        <div
+          className={`h-full rounded-full ${full ? "bg-red-500" : percent >= 80 ? "bg-amber-500" : "bg-orange-500"}`}
+          style={{ width: `${percent}%` }}
+        />
+      </div>
     </div>
   );
 }

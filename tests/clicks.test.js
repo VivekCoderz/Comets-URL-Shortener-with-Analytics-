@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import mongoose from "mongoose";
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
 import { connectDB } from "@/lib/db";
-import { flushClicks, pushClickEvent } from "@/lib/clicks";
+import { flushClicks, getMonthlyClicks, pushClickEvent } from "@/lib/clicks";
 import { PLANS } from "@/lib/plans";
 import { getRedis } from "@/lib/redis";
 import { istDay } from "@/lib/time";
@@ -216,6 +216,8 @@ describe("pushClickEvent + flushClicks", () => {
     expect((await LinkModel.findById(link._id).lean()).totalClicks).toBe(1);
     // The capped events are not left behind for a retry.
     expect(await redis.llen(k.processing)).toBe(0);
+    // The dashboard sidebar reads the same counter.
+    expect(await getMonthlyClicks(owner, { prefix })).toEqual({ used: cap, limit: cap });
   });
 
   it("does nothing when the queue is empty", async () => {
