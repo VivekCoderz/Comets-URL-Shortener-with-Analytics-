@@ -34,6 +34,7 @@ const PLAN_ROWS = [
   ["Click analytics", "No", "Yes", "Yes"],
   ["Edit or delete a link later", "No", "Yes", "Yes"],
   ["Expiry date and click limit", "No", "Yes", "Yes"],
+  ["Tracked clicks a month", "No", PLANS.free.monthlyTrackedClicks.toLocaleString("en-IN"), PLANS.pro.monthlyTrackedClicks.toLocaleString("en-IN")],
   ["API keys", "No", `${PLANS.free.apiKeys}`, `${PLANS.pro.apiKeys}`],
   ["Your own domain (go.yourbrand.com)", "No", "No", `${PLANS.pro.customDomains}`],
   ["CSV export of analytics", "No", "No", "Yes"],

@@ -456,4 +456,4 @@ now send `X-RateLimit-*` and `Retry-After` (`dailyLimitResponse` in
 - Deleting a link is a **soft delete** (`isDeleted`), so analytics history is kept and the code (unique index) is never reused.
 - The raw IP is never stored; unique visitors use a salted daily hash.
 - `/api/v1` creates skip the duplicate-URL prompt (an app wants a link, not a question); dashboard creates keep it.
-- Plans: Free = 50 links/day, 5 keys, 60 API calls/min; Pro (₹199/month, test mode) = 500 links/day, 25 keys, 300 calls/min, CSV export.
+- Plans (`lib/plans.js`): Free = 50 links/day, 5 keys, 60 API calls/min, 10,000 tracked clicks/month; Pro (₹299/month, free during the launch offer) = 100 links/day, 25 keys, 600 calls/min, 10 custom domains, 2 lakh tracked clicks/month, CSV export; Business (₹999/month, free during the launch offer) = 500 links/day, 100 keys, 2,000 calls/min, 25 custom domains, 10 lakh tracked clicks/month, CSV export. After the monthly tracked clicks, links still redirect but their clicks are not saved until next month (`lib/clicks.js`).
