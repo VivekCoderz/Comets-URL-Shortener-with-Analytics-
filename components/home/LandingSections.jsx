@@ -32,6 +32,11 @@ function SectionTitle({ eyebrow, title, text }) {
 }
 
 // ---- Live numbers ---------------------------------------------------------
+// "Links shortened" and "Clicks tracked" only show once there are at least
+// this many links: small numbers make a new product look unused (team
+// decision, Dec 2026). The two fixed tiles always show.
+const SHOW_LIVE_COUNTS_FROM = 1000;
+
 function StatsBand() {
   const [stats, setStats] = useState(null);
 
@@ -46,16 +51,25 @@ function StatsBand() {
     };
   }, []);
 
+  // Hidden until the numbers arrive AND are big enough, so a tile never
+  // shows a loading box and then disappears.
+  const showLive = (stats?.links ?? 0) >= SHOW_LIVE_COUNTS_FROM;
   const items = [
-    { label: "Links shortened", value: stats?.links, live: true },
-    { label: "Clicks tracked", value: stats?.clicks, live: true },
+    ...(showLive
+      ? [
+          { label: "Links shortened", value: stats.links, live: true },
+          { label: "Clicks tracked", value: stats.clicks, live: true },
+        ]
+      : []),
     { label: "Raw IPs stored", value: 0, note: "privacy by design" },
     { label: "API endpoints", value: 4, note: "OpenAPI 3.1" },
   ];
 
   return (
     <section className="relative mx-auto w-full max-w-6xl px-4 sm:px-8">
-      <Reveal className="grid grid-cols-2 gap-px overflow-hidden rounded-3xl border border-white/10 bg-white/10 lg:grid-cols-4">
+      <Reveal
+        className={`grid grid-cols-2 gap-px overflow-hidden rounded-3xl border border-white/10 bg-white/10 ${showLive ? "lg:grid-cols-4" : ""}`}
+      >
         {items.map((item) => (
           <div key={item.label} className="bg-[#0a1238] px-6 py-7">
             <p className="text-3xl font-bold sm:text-4xl">
