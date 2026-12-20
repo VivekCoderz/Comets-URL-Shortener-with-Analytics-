@@ -9,6 +9,8 @@ import useCurrentUser from "@/components/useCurrentUser";
 // Logged in  → "Dashboard" button + avatar with the user's initial.
 // Guest      → "Log in" + "Sign up free".
 // While we don't know yet, a placeholder of the same size keeps the bar still.
+// Phones (below md) get a ☰ button that opens the NAV links in a dropdown,
+// plus "Sign up free" for guests (that button is hidden in the bar on phones).
 
 export function Logo({ dark = true }) {
   // Full logo on tablets/desktop, icon only on small phones.
@@ -35,6 +37,8 @@ export default function SiteHeader({
   const user = controlled ? givenUser : fetchedUser;
   // Glass background once the page is scrolled.
   const [scrolled, setScrolled] = useState(false);
+  // Phone menu (☰) open or closed.
+  const [menuOpen, setMenuOpen] = useState(false);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 8);
@@ -43,10 +47,19 @@ export default function SiteHeader({
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
+  // Escape closes the phone menu.
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onKey = (event) => event.key === "Escape" && setMenuOpen(false);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [menuOpen]);
+
   const muted = dark
     ? "text-zinc-300 hover:text-white"
     : "text-zinc-600 hover:text-zinc-900";
-  const bar = scrolled
+  // The open menu needs the glass background too, even at the top of the page.
+  const bar = scrolled || menuOpen
     ? dark
       ? "border-white/10 bg-[#050B2B]/75 backdrop-blur-xl"
       : "border-zinc-200 bg-white/80 backdrop-blur-xl"
@@ -128,8 +141,64 @@ export default function SiteHeader({
               </Link>
             </>
           )}
+
+          <button
+            type="button"
+            onClick={() => setMenuOpen((open) => !open)}
+            aria-expanded={menuOpen}
+            aria-controls="site-menu"
+            aria-label={menuOpen ? "Close menu" : "Open menu"}
+            className={`grid h-9 w-9 place-items-center rounded-lg border transition md:hidden ${
+              dark
+                ? "border-white/25 text-white hover:bg-white/10"
+                : "border-zinc-200 bg-white text-zinc-900 hover:bg-zinc-50"
+            }`}
+          >
+            <svg aria-hidden="true" viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+              {menuOpen ? (
+                <path d="M6 6l12 12M18 6L6 18" />
+              ) : (
+                <path d="M4 7h16M4 12h16M4 17h16" />
+              )}
+            </svg>
+          </button>
         </div>
       </div>
+
+      {menuOpen && (
+        <nav
+          id="site-menu"
+          aria-label="Menu"
+          className={`absolute inset-x-0 top-full border-b px-4 pb-4 shadow-2xl md:hidden ${
+            dark
+              ? "border-white/10 bg-[#050B2B]"
+              : "border-zinc-200 bg-white"
+          }`}
+        >
+          <ul className="flex flex-col gap-1 pt-2 text-base font-medium">
+            {NAV.map((item) => (
+              <li key={item.href}>
+                <Link
+                  href={item.href}
+                  onClick={() => setMenuOpen(false)}
+                  className={`block rounded-lg px-3 py-3 transition-colors ${muted} ${dark ? "hover:bg-white/5" : "hover:bg-zinc-50"}`}
+                >
+                  {item.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+          {user === null && (
+            <Link
+              href="/signup"
+              onClick={() => setMenuOpen(false)}
+              className="mt-3 block rounded-lg bg-linear-to-r from-orange-500 to-orange-600 px-4 py-3 text-center text-base font-semibold text-white shadow-lg shadow-orange-500/25"
+            >
+              Sign up free
+            </Link>
+          )}
+        </nav>
+      )}
     </header>
   );
 }
