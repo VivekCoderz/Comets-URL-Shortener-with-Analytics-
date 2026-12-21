@@ -5,7 +5,7 @@ import { appJsonLd, pageMetadata } from "@/lib/site";
 
 // /features: everything CometURL does, written for people comparing URL
 // shorteners (and for search engines). Every item here exists in the app.
-const title = "Features: Short Links, QR Codes, Analytics & Link Safety · CometURL";
+const title = "Features: Short Links, QR Codes & Analytics · CometURL";
 const description =
   "Custom short links, branded QR codes, bot-free click analytics, smart routing, A/B tests, link safety checks and a REST API. Free to start.";
 

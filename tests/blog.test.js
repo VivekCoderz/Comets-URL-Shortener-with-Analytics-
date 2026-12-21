@@ -276,7 +276,7 @@ describe("blog SEO", () => {
     const post = getPost("how-to-use-utm-parameters");
     const metadata = await generateMetadata({ params: Promise.resolve({ slug: post.slug }) });
     expect(metadata).toEqual(postMetadata(post));
-    expect(metadata.title).toBe(`${post.title} · CometURL`);
+    expect(metadata.title).toBe(`${post.seoTitle ?? post.title} · CometURL`);
     expect(metadata.description).toBe(post.description);
     expect(metadata.alternates.canonical).toBe("/blog/how-to-use-utm-parameters");
     expect(metadata.openGraph.type).toBe("article");
@@ -285,6 +285,8 @@ describe("blog SEO", () => {
 
     const titles = POSTS.map((p) => postMetadata(p).title);
     expect(new Set(titles).size).toBe(titles.length);
+    // Google cuts titles after about 60 characters (use seoTitle for long posts).
+    for (const title of titles) expect(title.length, title).toBeLessThanOrEqual(60);
   });
 
   it("shows the 404 page for an unknown slug", async () => {
