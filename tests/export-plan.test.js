@@ -47,14 +47,24 @@ const exportReq = (id) =>
       params: Promise.resolve({ id: String(id) }),
     },
   );
-const setPlan = (plan) =>
-  SET_PLAN(
-    new Request("http://localhost:3000/api/billing/plan", {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ plan }),
-    }),
-  );
+// The route reads the clock (the free launch offer ends on 31 Dec 2026,
+// lib/plans.js), so the switch happens on a date inside the offer.
+async function setPlan(plan) {
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(new Date("2026-12-25T12:00:00+05:30"));
+  try {
+    cookieJar.set(AUTH_COOKIE, await createToken(user._id)); // signed at the same date
+    return await SET_PLAN(
+      new Request("http://localhost:3000/api/billing/plan", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ plan }),
+      }),
+    );
+  } finally {
+    vi.useRealTimers();
+  }
+}
 
 beforeAll(async () => {
   await connectDB();
@@ -122,7 +132,6 @@ describe("plans and CSV export", () => {
   });
 
   it("switching to Pro (free launch offer) raises the limits at once", async () => {
-    expect(PLANS.pro.launchOffer).toBe(true);
     const res = await setPlan("pro");
     expect(res.status).toBe(200);
     const fresh = await UserModel.findById(user._id).lean();
@@ -152,7 +161,6 @@ describe("plans and CSV export", () => {
   });
 
   it("Business has its own limits and can export too", async () => {
-    expect(PLANS.business.launchOffer).toBe(true);
     expect(PLANS.business.csvExport).toBe(true);
     const res = await setPlan("business");
     expect(res.status).toBe(200);

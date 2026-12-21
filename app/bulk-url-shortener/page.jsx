@@ -1,7 +1,7 @@
 import Link from "next/link";
 import LandingPage, { Bullets } from "@/components/LandingPage";
 import { BULK_MAX_ITEMS } from "@/lib/bulk";
-import { PLANS } from "@/lib/plans";
+import { offerSummary, PLANS } from "@/lib/plans";
 
 // /bulk-url-shortener: for "bulk url shortener", "shorten multiple links".
 // Only facts about how bulk works on CometURL (app/api/links/bulk/route.js,
@@ -35,7 +35,7 @@ https://example.com/blog/how-to-start
 "https://example.com/search?tags=a,b",tagged`;
 
 const FAQ = [
-  ["Is bulk shortening free?", `Yes. It needs a free account. Every link you create in bulk counts towards your plan's daily links: ${free.dailyLinks} a day on ${free.name}, ${pro.dailyLinks} on ${pro.name}, ${business.dailyLinks.toLocaleString("en-IN")} on ${business.name}${pro.launchOffer ? " (Pro and Business are free during our launch offer)" : ""}.`],
+  ["Is bulk shortening free?", `Yes. It needs a free account. Every link you create in bulk counts towards your plan's daily links: ${free.dailyLinks} a day on ${free.name}, ${pro.dailyLinks} on ${pro.name}, ${business.dailyLinks.toLocaleString("en-IN")} on ${business.name}. ${offerSummary()}`],
   ["How many links can I shorten at once?", `Up to ${BULK_MAX_ITEMS} per batch, and up to 5 batches a minute. If your daily links run out part-way, the links before that are created and the rest are marked "daily limit reached", so nothing is half-done.`],
   ["What should my CSV file look like?", "One link per row: the URL in the first column and an optional custom alias in the second. A header row like url,alias is fine. Put a URL in double quotes if it contains a comma."],
   ["What if I already shortened one of the URLs?", "You get your existing short link back for that row instead of a second copy, and it does not use up a daily link."],
