@@ -13,9 +13,9 @@ Built by **Team Comets** (Elite Batch, Project 1): Vivek Garg and Tripti Mittal.
 - **Analytics**: total, unique (salted visitor hash, the raw IP is never stored) and QR clicks; bots and refreshes filtered out; daily chart in Indian time; country, city, device, browser, OS and referrer breakdowns; account-wide overview dashboard; CSV export (Pro).
 - **Custom QR codes**: colours, dot style and an uploaded logo, PNG download.
 - **Public REST API** (`/api/v1`): scoped API keys (stored as SHA-256 hashes), per-key rate limits with `X-RateLimit-*` headers, **OpenAPI 3.1 spec** at `/api/v1/openapi.json` and **interactive docs with a live "Try it" console** at `/docs`.
-- **Safety**: Google Safe Browsing check on create and a weekly re-check by the cron job, other shorteners blocked, SSRF guard (no private/local/IP-literal or credential URLs), login rate limit, strict security headers + CSP.
+- **Safety**: Google Web Risk check on create, and a weekly re-check by the cron job for links clicked in the last 30 days, other shorteners blocked, SSRF guard (no private/local/IP-literal or credential URLs), login rate limit, strict security headers + CSP.
 - **Plans**: Free and Pro (`/pricing`, test-mode switch) with plan-based link quota, key count and API rate limits.
-- **Link Guardian**: every destination gets a 0–100 risk score with readable reasons (look-alike brands such as `paypal-login.xyz`, raw IPs, punycode, program downloads, hidden redirects…), worked out from the URL text only: the server never opens a possibly harmful page. A warning, never a block (only Google Safe Browsing blocks). Visitors can report a link at `/report` (rate-limited, one report per person per link); the owner sees scores and reports on `/dashboard/guardian`.
+- **Link Guardian**: every destination gets a 0–100 risk score with readable reasons (look-alike brands such as `paypal-login.xyz`, raw IPs, punycode, program downloads, hidden redirects…), worked out from the URL text only: the server never opens a possibly harmful page. A warning, never a block (only Google Web Risk blocks). Visitors can report a link at `/report` (rate-limited, one report per person per link); the owner sees scores and reports on `/dashboard/guardian`.
 - **Smart routing**: per-link rules by device, OS or country ("iPhone → App Store"), an A/B split over 2–4 URLs by weight with real per-variant results, a scheduled start time and a fallback URL that replaces the "expired" page.
 - **Smart insights**: week-over-week trend, a 7-day forecast (least-squares trend with a likely range, labelled as an estimate), spikes (z-score), the best hour to share (IST) and rising links, all computed from real clicks in `lib/insights.js`. Cards only appear when the data supports them.
 - **Activity log**: logins, failed logins, API key, plan and link changes on `/dashboard/activity` (90 days, salted IP hash only).
@@ -37,7 +37,7 @@ flowchart LR
   C[Scheduler<br/>cron-job.org / QStash] -->|POST /api/cron/flush-clicks| F[Flush]
   F -->|pop batch| Q
   F -->|insert clicks + $inc DailyStat| M
-  F -->|weekly Safe Browsing re-check| G[Google Safe Browsing]
+  F -->|weekly Web Risk re-check| G[Google Web Risk]
   U[Dashboard user] -->|JWT cookie| API[Route handlers /api]
   A[Other apps] -->|Bearer sk_ key| V1[/api/v1/]
   API --> M
@@ -74,7 +74,7 @@ Why this shape: the redirect is the hot path, so it only touches Redis; MongoDB 
 | Session theft | JWT in an `httpOnly`, `SameSite=Lax`, `Secure` (in production) cookie |
 | Probing other users' links | Someone else's link always answers **404**, never 403 |
 | Password-protected links | Password only in the POST body; 5 wrong tries lock the IP for 10 minutes |
-| Phishing/malware links | Google Safe Browsing on create + weekly re-check; unsafe links go to a warning page |
+| Phishing/malware links | Google Web Risk on create + weekly re-check of links clicked in the last 30 days (paused for the month after 80,000 Google calls); unsafe links go to a warning page |
 | SSRF / abuse via destinations | `localhost`, private and link-local IPs, single-label hosts, `user:pass@` URLs, our own domain and other shorteners are refused |
 | API key leaks | Keys shown once, stored only as SHA-256; scopes; per-key rate limit; revocable |
 | Clickjacking, XSS, sniffing | CSP, `X-Frame-Options: DENY`, `nosniff`, HSTS, strict `Referrer-Policy`, `Permissions-Policy` |
@@ -142,7 +142,7 @@ Open `.env.local` and replace each placeholder with your real value:
 | `JWT_SECRET` | Any random string, at least 32 characters (signs the login cookie) |
 | `VISITOR_HASH_SALT` | Any random string, at least 32 characters (click analytics visitor hash) |
 | `CRON_SECRET` | Optional locally; at least 16 characters. The scheduler sends it to `POST /api/cron/flush-clicks` |
-| `GOOGLE_SAFE_BROWSING_API_KEY` | Optional on a laptop. **Required on the live site**: without it links are saved as `unchecked` and unsafe links are not blocked (`/api/health` then shows `"safeBrowsing": { "ok": false }`) |
+| `GOOGLE_WEB_RISK_API_KEY` | Optional on a laptop. **Required on the live site**: without it links are saved as `unchecked` and unsafe links are not blocked (`/api/health` then shows `"safeBrowsing": { "ok": false }`). Google Cloud project with billing on → enable "Web Risk API" → API key restricted to it. First 100,000 checks a month are free |
 
 > **`.env.example` vs `.env.local`:** `.env.example` is committed to Git and only shows *which* variables are needed, with fake values. `.env.local` holds your *real* secrets, is read by Next.js when the app starts, and is ignored by Git so it is never pushed to GitHub.
 
@@ -158,7 +158,7 @@ Open http://localhost:3000, then http://localhost:3000/api/health. You should se
 { "status": "ok", "mongodb": { "ok": true, ... }, "redis": { "ok": true, ... }, "safeBrowsing": { "ok": false } }
 ```
 
-`safeBrowsing` is `false` on a laptop without a key, which is fine; on the live site it must be `true`.
+`safeBrowsing` is `false` on a laptop without a key, which is fine; on the live site it must be `true`. It is also `false` when the last call to Google failed (wrong key, billing off, Google down).
 
 Want data in the charts straight away? `npm run seed` creates a demo account (`demo@comets.local` / `demo-password-123`) with 5 links and 30 days of clicks. It only runs against a local database.
 
@@ -213,7 +213,7 @@ This is the contract every member builds against (PRD v1.6, section 9). Change i
 
 | Method | Path | Auth | What it does | Day |
 |---|---|---|---|---|
-| GET | `/api/health` | — | MongoDB and Redis status, and whether the Safe Browsing key is set | 1 |
+| GET | `/api/health` | — | MongoDB and Redis status, and whether the Web Risk safety check works (key set, last call ok) | 1 |
 | POST | `/api/auth/signup` | — | `{ email, password, name }` → `{ user }` (JWT set in cookie) | 2 |
 | POST | `/api/auth/login` | — | `{ email, password }` → `{ user }` (JWT set in cookie) | 2 |
 | POST | `/api/auth/logout` | JWT | Clears the cookie | 2 |
@@ -243,7 +243,7 @@ This is the contract every member builds against (PRD v1.6, section 9). Change i
 | POST | `/api/guardian/scan` | JWT | Score all own links again (once a minute) | added |
 | POST | `/api/report` | — | `{ link, reason, details? }` abuse report; 5 per hour per person | added |
 | GET | `/api/links/:id/routing` | JWT | Smart routing setup + clicks per A/B variant | added |
-| PUT | `/api/links/:id/routing` | JWT | `{ rules?, variants?, fallbackUrl?, activatesAt? }`; every URL validated and Safe Browsing checked | added |
+| PUT | `/api/links/:id/routing` | JWT | `{ rules?, variants?, fallbackUrl?, activatesAt? }`; every URL validated and Web Risk checked | added |
 | GET | `/api/analytics/insights` | JWT | Trend, forecast, spikes, peak hour, insight cards | added |
 | GET | `/api/audit` | JWT | Own activity log, `?before=` for older entries | added |
 
