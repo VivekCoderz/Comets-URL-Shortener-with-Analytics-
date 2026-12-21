@@ -40,7 +40,7 @@ export async function POST(request) {
 
   const limit = planFor(user).customDomains ?? 0;
   if (limit <= 0) {
-    return apiError("PLAN_REQUIRED", "Custom domains are part of the Pro plan. Upgrade in Plan & billing.", 403);
+    return apiError("PLAN_REQUIRED", "Custom domains are part of the Pro and Business plans. Upgrade in Plan & billing.", 403);
   }
 
   const parsed = addDomainSchema.safeParse(await readJson(request));

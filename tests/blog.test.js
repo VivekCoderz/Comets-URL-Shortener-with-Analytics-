@@ -293,7 +293,9 @@ describe("blog SEO", () => {
   });
 
   it("builds Article structured data, with dateModified only when set", () => {
-    const post = POSTS[0];
+    // A copy without dateModified, whatever the real post has.
+    const post = { ...POSTS[0] };
+    delete post.dateModified;
     const data = articleJsonLd(post);
     expect(data["@type"]).toBe("Article");
     expect(data.headline).toBe(post.title);

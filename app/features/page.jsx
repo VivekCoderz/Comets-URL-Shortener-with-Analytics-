@@ -21,6 +21,7 @@ const GROUPS = [
       ["Expiry and click limits", "Stop a link after a date or after a number of clicks, with an exact count even when many people click at once."],
       ["Password protection", "Only people with the password can open the link. Repeated wrong guesses are locked out."],
       ["Edit any time", "Change where a link goes, turn it off or on, without changing the short link or the QR code."],
+      ["Your own domain (Pro and Business)", "Share links like go.yourbrand.com/sale: up to 10 domains on Pro, 25 on Business."],
     ],
   },
   {
@@ -40,7 +41,7 @@ const GROUPS = [
       ["Who, where, how", "Clicks per day, unique visitors, countries, devices, browsers and referrers, in Indian time."],
       ["Smart insights", "Week-over-week trend, a 7-day forecast, spikes and the best hour to share, worked out from your real clicks."],
       ["Privacy first", "IP addresses are never stored; raw click data is deleted after 180 days."],
-      ["CSV export (Pro)", "Download a link's analytics for your own reports."],
+      ["CSV export (Pro and Business)", "Download a link's analytics for your own reports."],
     ],
   },
   {
@@ -73,7 +74,7 @@ const GROUPS = [
     items: [
       ["REST API", "Create links and read analytics from your own app with scoped API keys."],
       ["OpenAPI spec and live docs", "Try every endpoint in the browser at /docs."],
-      ["Rate-limit headers", "60 requests a minute on Free, 300 on Pro, with X-RateLimit headers on every answer."],
+      ["Rate-limit headers", "60 requests a minute on Free, 600 on Pro, 2,000 on Business, with X-RateLimit headers on every answer."],
     ],
   },
 ];

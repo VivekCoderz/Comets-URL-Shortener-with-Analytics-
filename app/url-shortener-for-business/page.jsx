@@ -4,7 +4,7 @@ import { PLANS } from "@/lib/plans";
 
 // /url-shortener-for-business: for "url shortener for business".
 // Honest about what fits a business today and what is not built yet
-// (custom domains, teams), so nobody signs up expecting something missing.
+// (teams), so nobody signs up expecting something missing.
 const path = "/url-shortener-for-business";
 const title = "URL Shortener for Business: What Fits Today · CometURL";
 const description =
@@ -22,28 +22,28 @@ const STEPS = [
   ["Start on the free plan", `Sign up and try it with real campaigns: ${PLANS.free.dailyLinks} links a day and ${PLANS.free.apiKeys} API keys.`],
   ["Connect your systems", "Create an API key with only the scopes you need and create links from your website, app or scripts."],
   ["Print and share", "Use QR codes in your brand colours with your logo on packaging, menus, flyers and shop counters."],
-  ["Report on results", "Compare channels in the analytics, and on Pro download a link's numbers as CSV for your own reports."],
+  ["Report on results", "Compare channels in the analytics, and on Pro or Business download a link's numbers as CSV for your own reports."],
 ];
 
 // What a business can use today vs what is not built yet.
 const AVAILABLE = [
-  ["REST API", `Scoped API keys, OpenAPI spec, live docs, rate-limit headers. ${PLANS.free.apiPerMinute} requests a minute on Free, ${PLANS.pro.apiPerMinute} on Pro.`],
+  ["REST API", `Scoped API keys, OpenAPI spec, live docs, rate-limit headers. ${PLANS.free.apiPerMinute} requests a minute on Free, ${PLANS.pro.apiPerMinute} on Pro, ${PLANS.business.apiPerMinute.toLocaleString("en-IN")} on Business.`],
+  ["Your own domain", `Links on go.yourbrand.com: ${PLANS.pro.customDomains} domains on Pro, ${PLANS.business.customDomains} on Business.`],
   ["Honest analytics", "Bots and link previews filtered out; unique visitors, QR scans, countries, devices, browsers, referrers."],
   ["Branded QR codes", "Your colours and logo, contrast check, PNG up to 1024 px, no watermark."],
   ["Smart routing", "Device, OS and country rules, A/B split between up to 4 pages, scheduled start, fallback page."],
   ["Safety", "Google Safe Browsing checks, Link Guardian risk scores, abuse reports, account activity log."],
-  ["CSV export", "A link's daily numbers and breakdowns as a CSV file (Pro)."],
+  ["CSV export", "A link's daily numbers and breakdowns as a CSV file (Pro and Business)."],
 ];
 
 const NOT_YET = [
-  "Custom branded domains (links.yourcompany.com): links use CometURL's domain.",
   "Team workspaces and shared accounts: each account belongs to one person.",
   "Ready-made integrations with other tools: connect through the REST API instead.",
 ];
 
 const FAQ = [
-  ["Is CometURL ready for my business?", "If you need short links, QR codes, analytics and an API on CometURL's domain, yes. If you need your own domain or a shared team account, not yet."],
-  ["How many links can we make?", `${PLANS.free.dailyLinks} a day on Free and ${PLANS.pro.dailyLinks} a day on Pro. Pro is free during our launch offer.`],
+  ["Is CometURL ready for my business?", "If you need short links, QR codes, analytics, an API and links on your own domain, yes. If you need a shared team account, not yet."],
+  ["How many links can we make?", `${PLANS.free.dailyLinks} a day on Free, ${PLANS.pro.dailyLinks} on Pro (₹${PLANS.pro.priceInr} a month) and ${PLANS.business.dailyLinks.toLocaleString("en-IN")} on Business (₹${PLANS.business.priceInr} a month). Pro and Business are free during our launch offer.`],
   ["Can we create links from our own system?", "Yes. Use the REST API with an API key. Each key has scopes (for example only creating links), and you can revoke it any time."],
   ["What do you store about our customers who click?", "No IP addresses: only a salted one-day hash to count unique visitors. Raw click data is deleted after 180 days. See our privacy policy."],
   ["What stops someone using our brand in a scam link?", "Every destination is checked with Google Safe Browsing when it is made and every week after. Anyone can report a harmful link, and harmful links are blocked."],

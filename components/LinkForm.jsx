@@ -6,9 +6,11 @@ import DuplicatePrompt from "@/components/DuplicatePrompt";
 import { track } from "@/lib/analytics";
 import { getEnv } from "@/lib/env";
 import {
+  expiresAtSchema,
   firstIssue,
   linkPasswordSchema,
   longUrlSchema,
+  maxClicksSchema,
   UNSAFE_URL_MESSAGE,
   UNSAFE_URL_STATUS,
 } from "@/lib/validators";
@@ -61,6 +63,10 @@ async function fetchActiveDomains() {
 //   • "37 of 50 left today", read from GET /api/auth/me and read again after
 //     each create. At 0 the Shorten button is disabled (the server also refuses).
 //   • 🔒 Password chip: protects the new link with a password (6–128 characters).
+//   • ⏰ Expiry and 🔢 Click limit chips (PRD FR-08, CMT-32): the link stops
+//     working after a date and time, or after that many clicks. Same rules as
+//     the API (expiresAtSchema, maxClicksSchema). Both can be changed later in
+//     the Edit popup on the links list.
 //
 // analyticsSource: "home" | "landing" for the optional Google Analytics event
 // (default: "home" for the hero, "dashboard" for the card).
@@ -79,6 +85,9 @@ export default function LinkForm({ variant = "hero", onCreated, analyticsSource 
   const [quota, setQuota] = useState(null);
   const [showPassword, setShowPassword] = useState(false);
   const [passwordError, setPasswordError] = useState("");
+  const [showExpiry, setShowExpiry] = useState(false);
+  const [showMaxClicks, setShowMaxClicks] = useState(false);
+  const [limitError, setLimitError] = useState(""); // expiry or click limit
   // UTM builder (card only): tags added to the long URL before shortening.
   const [showUtm, setShowUtm] = useState(false);
   const [utm, setUtm] = useState({ source: "", medium: "", campaign: "" });
@@ -149,6 +158,8 @@ export default function LinkForm({ variant = "hero", onCreated, analyticsSource 
       });
       formRef.current?.reset();
       setShowPassword(false);
+      setShowExpiry(false);
+      setShowMaxClicks(false);
       setDuplicate(null);
       onCreated?.(body.link, { existing: false });
     } catch {
@@ -168,6 +179,7 @@ export default function LinkForm({ variant = "hero", onCreated, analyticsSource 
     setError("");
     setAliasError("");
     setPasswordError("");
+    setLimitError("");
     const form = new FormData(event.currentTarget);
 
     // Same URL rules as the server (lib/validators.js), so obvious mistakes
@@ -205,6 +217,32 @@ export default function LinkForm({ variant = "hero", onCreated, analyticsSource 
         return;
       }
       request.password = checked.data;
+    }
+
+    // ⏰ Expiry chip (card only). The box is in the browser's own time; the
+    // server needs a timezone, so we send toISOString() (UTC, ends in "Z").
+    const expiresInput = String(form.get("expiresAt") ?? "");
+    if (isCard && showExpiry && expiresInput) {
+      const when = new Date(expiresInput);
+      const checked = expiresAtSchema.safeParse(
+        Number.isNaN(when.getTime()) ? "" : when.toISOString(),
+      );
+      if (!checked.success) {
+        setLimitError(firstIssue(checked.error));
+        return;
+      }
+      request.expiresAt = when.toISOString();
+    }
+
+    // 🔢 Click limit chip (card only): a whole number, 1 or more.
+    const maxInput = String(form.get("maxClicks") ?? "").trim();
+    if (isCard && showMaxClicks && maxInput) {
+      const checked = maxClicksSchema.safeParse(Number(maxInput));
+      if (!checked.success) {
+        setLimitError(firstIssue(checked.error));
+        return;
+      }
+      request.maxClicks = checked.data;
     }
 
     await createLink(request);
@@ -420,7 +458,7 @@ export default function LinkForm({ variant = "hero", onCreated, analyticsSource 
         </p>
       )}
 
-      {/* Advanced: 🔒 Password (screen 06). Expiry and max-clicks chips come in their own task. */}
+      {/* Advanced: 🔒 Password, 🏷️ UTM tags, ⏰ Expiry, 🔢 Click limit (screen 06). */}
       <div className="mt-3 flex flex-wrap items-center gap-2 text-sm">
         <span className="text-zinc-500">Advanced:</span>
         <button
@@ -452,6 +490,38 @@ export default function LinkForm({ variant = "hero", onCreated, analyticsSource 
         >
           🏷️ UTM tags
         </button>
+        <button
+          type="button"
+          onClick={() => {
+            setShowExpiry((open) => !open);
+            setLimitError("");
+          }}
+          aria-expanded={showExpiry}
+          aria-controls="link-expiry"
+          className={`rounded-full border px-3 py-1 ${
+            showExpiry
+              ? "border-orange-300 bg-orange-50 text-orange-700"
+              : "border-zinc-200 text-zinc-600 hover:bg-zinc-50"
+          }`}
+        >
+          ⏰ Expiry
+        </button>
+        <button
+          type="button"
+          onClick={() => {
+            setShowMaxClicks((open) => !open);
+            setLimitError("");
+          }}
+          aria-expanded={showMaxClicks}
+          aria-controls="link-max-clicks"
+          className={`rounded-full border px-3 py-1 ${
+            showMaxClicks
+              ? "border-orange-300 bg-orange-50 text-orange-700"
+              : "border-zinc-200 text-zinc-600 hover:bg-zinc-50"
+          }`}
+        >
+          🔢 Click limit
+        </button>
         {showPassword && (
           <input
             id="link-password"
@@ -464,8 +534,34 @@ export default function LinkForm({ variant = "hero", onCreated, analyticsSource 
             className="w-64 rounded-lg border border-zinc-300 px-3 py-1.5 text-zinc-900 outline-none placeholder:text-zinc-400 focus:border-orange-500 focus:ring-4 focus:ring-orange-100"
           />
         )}
+        {showExpiry && (
+          <input
+            id="link-expiry"
+            name="expiresAt"
+            type="datetime-local"
+            aria-label="Expires on (your local time)"
+            aria-invalid={Boolean(limitError)}
+            title="The link stops working at this date and time (your local time)"
+            className="rounded-lg border border-zinc-300 px-3 py-1.5 text-zinc-900 outline-none placeholder:text-zinc-400 focus:border-orange-500 focus:ring-4 focus:ring-orange-100"
+          />
+        )}
+        {showMaxClicks && (
+          <input
+            id="link-max-clicks"
+            name="maxClicks"
+            type="number"
+            min="1"
+            step="1"
+            inputMode="numeric"
+            aria-label="Click limit"
+            aria-invalid={Boolean(limitError)}
+            placeholder="Stop after … clicks"
+            className="w-44 rounded-lg border border-zinc-300 px-3 py-1.5 text-zinc-900 outline-none placeholder:text-zinc-400 focus:border-orange-500 focus:ring-4 focus:ring-orange-100"
+          />
+        )}
       </div>
       {errorText(passwordError, "password-error")}
+      {errorText(limitError, "limit-error")}
       {showUtm && (
         <fieldset id="link-utm" className="mt-3 flex flex-col gap-2 rounded-xl border border-zinc-200 bg-zinc-50/60 p-3 text-sm">
           <legend className="sr-only">UTM tags</legend>

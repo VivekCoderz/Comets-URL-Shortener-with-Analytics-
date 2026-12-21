@@ -151,6 +151,19 @@ describe("plans and CSV export", () => {
     expect(res.status).toBe(404);
   });
 
+  it("Business has its own limits and can export too", async () => {
+    expect(PLANS.business.launchOffer).toBe(true);
+    expect(PLANS.business.csvExport).toBe(true);
+    const res = await setPlan("business");
+    expect(res.status).toBe(200);
+    const fresh = await UserModel.findById(user._id).lean();
+    expect(fresh.plan).toBe("business");
+    expect(fresh.dailyLinkLimit).toBe(PLANS.business.dailyLinks);
+    const key = await ApiKeyModel.findOne({ userId: user._id }).lean();
+    expect(key.rateLimitPerMin).toBe(PLANS.business.apiPerMinute);
+    expect((await exportReq(link._id)).status).toBe(200);
+  });
+
   it("an unknown plan is refused and switching back to Free works", async () => {
     expect((await setPlan("gold")).status).toBe(400);
     expect((await setPlan("free")).status).toBe(200);

@@ -39,7 +39,7 @@ export default function TermsPage() {
 
         <h2>Plans and limits</h2>
         <ul>
-          <li>The Free and Pro plans and their limits are shown on the <Link href="/pricing">pricing page</Link>. We may change limits for new links with notice on that page.</li>
+          <li>The Free, Pro and Business plans and their limits are shown on the <Link href="/pricing">pricing page</Link>. We may change limits for new links with notice on that page.</li>
           <li>The API has per-key rate limits. Don&apos;t try to get around them.</li>
         </ul>
 

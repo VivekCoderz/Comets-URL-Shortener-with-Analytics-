@@ -4,10 +4,10 @@ import SiteHeader from "@/components/SiteHeader";
 import { Footer } from "@/components/home/LandingSections";
 import { pageMetadata } from "@/lib/site";
 
-// /pricing: Free vs Pro (PRD section 10, FR-15).
+// /pricing: Free, Pro and Business (PRD section 10, FR-15).
 export const metadata = pageMetadata({
-  title: "Pricing: Free and Pro Plans · CometURL",
-  description: "Free and Pro plans for CometURL short links, QR codes and analytics. Start free, no credit card needed.",
+  title: "Pricing: Free, Pro and Business Plans · CometURL",
+  description: "Free, Pro and Business plans for CometURL short links, QR codes and analytics, in rupees. Start free, no credit card needed.",
   path: "/pricing",
 });
 
@@ -19,7 +19,7 @@ export default function PricingPage() {
 
       <SiteHeader dark />
 
-      <main className="relative mx-auto flex w-full max-w-4xl flex-col gap-8 px-4 py-12">
+      <main className="relative mx-auto flex w-full max-w-5xl flex-col gap-8 px-4 py-12">
         <Breadcrumbs
           items={[
             { name: "Home", path: "/" },

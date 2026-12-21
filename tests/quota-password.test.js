@@ -30,6 +30,7 @@ const { connectDB } = await import("@/lib/db");
 const { createToken, AUTH_COOKIE } = await import("@/lib/auth");
 const { toCachedLink } = await import("@/lib/linkCache");
 const { istDayStart } = await import("@/lib/time");
+const { PLANS } = await import("@/lib/plans");
 const { UserModel } = await import("@/models/User");
 const { LinkModel } = await import("@/models/Link");
 const { GET: ME } = await import("@/app/api/auth/me/route");
@@ -102,6 +103,8 @@ describe("istDayStart", () => {
 describe("daily quota", () => {
   it("/api/auth/me returns the quota and it goes down after each create", async () => {
     expect((await me()).quota).toEqual({ limit: 3, used: 0, remaining: 3 });
+    // This month's tracked clicks for the sidebar: none yet for a new account.
+    expect((await me()).clicks).toEqual({ used: 0, limit: PLANS.free.monthlyTrackedClicks });
 
     expect((await create()).res.status).toBe(201);
     expect((await me()).quota).toEqual({ limit: 3, used: 1, remaining: 2 });

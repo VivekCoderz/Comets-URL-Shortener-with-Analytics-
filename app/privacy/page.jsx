@@ -28,7 +28,7 @@ export default function PrivacyPage() {
 
         <h2>If you have an account</h2>
         <ul>
-          <li>Your name, email address and plan (Free or Pro).</li>
+          <li>Your name, email address and plan (Free, Pro or Business).</li>
           <li>Your password, stored only as a bcrypt hash. Nobody, including us, can read it.</li>
           <li>Your links: the long address, the short code, the title and the settings you choose (expiry, click limit, QR colours and logo, routing rules). A link password is stored only as a hash.</li>
           <li>API keys, stored only as a SHA-256 hash; you see the full key once.</li>
