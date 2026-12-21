@@ -58,6 +58,13 @@ const NEW_PAGES = [
   ["/utm-link-builder", () => import("@/app/utm-link-builder/page")],
   ["/link-management", () => import("@/app/link-management/page")],
   ["/url-shortener-for-business", () => import("@/app/url-shortener-for-business/page")],
+  // QR code and short-link guides (December 2026).
+  ["/qr-code-kaise-banaye", () => import("@/app/qr-code-kaise-banaye/page")],
+  ["/whatsapp-link-kaise-banaye", () => import("@/app/whatsapp-link-kaise-banaye/page")],
+  ["/sms-link-shortener", () => import("@/app/sms-link-shortener/page")],
+  ["/google-review-qr-code", () => import("@/app/google-review-qr-code/page")],
+  ["/restaurant-menu-qr-code", () => import("@/app/restaurant-menu-qr-code/page")],
+  ["/business-card-qr-code", () => import("@/app/business-card-qr-code/page")],
 ];
 
 // The older landing pages, so the new ones can't copy their titles either.

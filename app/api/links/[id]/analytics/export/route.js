@@ -20,7 +20,7 @@ export async function GET(request, { params }) {
   if (!planFor(user).csvExport) {
     return apiError(
       "PLAN_REQUIRED",
-      "CSV export is part of the Pro and Business plans (free during our launch offer). Switch in Plan & billing.",
+      "CSV export is part of the Pro and Business plans (free until 31 Dec 2026 in our launch offer). See Plan & billing.",
       403,
     );
   }

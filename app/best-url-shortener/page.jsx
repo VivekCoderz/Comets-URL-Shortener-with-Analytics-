@@ -1,6 +1,6 @@
 import Link from "next/link";
 import LandingPage from "@/components/LandingPage";
-import { PLANS } from "@/lib/plans";
+import { offerSummary, PLANS } from "@/lib/plans";
 
 // /best-url-shortener: for "best url shortener". We do NOT claim to be the
 // best: the page is a buyer's checklist, with CometURL's honest answer to
@@ -60,7 +60,7 @@ const CHECKLIST = [
   [
     "What does it really cost?",
     "Look at the daily or monthly link limits and which features are only on paid plans.",
-    `Free: ${PLANS.free.dailyLinks} links a day. Pro (₹${PLANS.pro.priceInr} a month): ${PLANS.pro.dailyLinks} a day, ${PLANS.pro.customDomains} custom domains and CSV export. Business (₹${PLANS.business.priceInr} a month): ${PLANS.business.dailyLinks.toLocaleString("en-IN")} a day. Both are free during our launch offer.`,
+    `Free: ${PLANS.free.dailyLinks} links a day. Pro (₹${PLANS.pro.priceInr} a month): ${PLANS.pro.dailyLinks} a day, ${PLANS.pro.customDomains} custom domains and CSV export. Business (₹${PLANS.business.priceInr} a month): ${PLANS.business.dailyLinks.toLocaleString("en-IN")} a day. ${offerSummary()}`,
   ],
   [
     "Can you use your own domain or work as a team?",

@@ -98,6 +98,9 @@ describe("alias rules (unit)", () => {
         "bulk-url-shortener",
         // Comparison pages.
         "compare",
+        // QR code and short-link guides.
+        "qr-code-kaise-banaye", "whatsapp-link-kaise-banaye", "sms-link-shortener",
+        "google-review-qr-code", "restaurant-menu-qr-code", "business-card-qr-code",
       ].sort(),
     );
     expect(isReserved("Login")).toBe(true);

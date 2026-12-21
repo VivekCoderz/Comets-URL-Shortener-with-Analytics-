@@ -39,7 +39,7 @@ const FAQ = [
   ["Do I need an account to see analytics?", "Yes. Links made without an account still work, but they have no owner, so nobody can see their analytics. A free account is enough."],
   ["Why are my numbers lower than another tool's?", "We don't count bots or the previews WhatsApp, Slack and others fetch when a link is pasted, and quick refreshes are kept apart. Other tools may count those as clicks."],
   ["Do you store my visitors' IP addresses?", "No. Only a salted one-day hash is kept to count unique visitors, and raw click data is deleted after 180 days."],
-  ["Can I export the data?", "Pro accounts can download a link's daily numbers and breakdowns as a CSV file. Pro is free during our launch offer."],
+  ["Can I export the data?", "Pro accounts can download a link's daily numbers and breakdowns as a CSV file. Pro is free until 31 Dec 2026 in our launch offer."],
   ["Can I read analytics from my own app?", "Yes. The REST API has an analytics endpoint for each link (API key scope analytics:read). See /docs."],
   ["Are the insights made by AI?", "No. The trend, forecast, spikes and best hour are plain calculations on your real click counts, and the forecast only appears when there are enough days of data."],
 ];

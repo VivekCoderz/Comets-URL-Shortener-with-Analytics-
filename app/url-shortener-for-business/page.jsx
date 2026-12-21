@@ -1,6 +1,6 @@
 import Link from "next/link";
 import LandingPage, { Bullets } from "@/components/LandingPage";
-import { PLANS } from "@/lib/plans";
+import { offerSummary, PLANS } from "@/lib/plans";
 
 // /url-shortener-for-business: for "url shortener for business".
 // Honest about what fits a business today and what is not built yet
@@ -43,7 +43,7 @@ const NOT_YET = [
 
 const FAQ = [
   ["Is CometURL ready for my business?", "If you need short links, QR codes, analytics, an API and links on your own domain, yes. If you need a shared team account, not yet."],
-  ["How many links can we make?", `${PLANS.free.dailyLinks} a day on Free, ${PLANS.pro.dailyLinks} on Pro (₹${PLANS.pro.priceInr} a month) and ${PLANS.business.dailyLinks.toLocaleString("en-IN")} on Business (₹${PLANS.business.priceInr} a month). Pro and Business are free during our launch offer.`],
+  ["How many links can we make?", `${PLANS.free.dailyLinks} a day on Free, ${PLANS.pro.dailyLinks} on Pro (₹${PLANS.pro.priceInr} a month) and ${PLANS.business.dailyLinks.toLocaleString("en-IN")} on Business (₹${PLANS.business.priceInr} a month). ${offerSummary()}`],
   ["Can we create links from our own system?", "Yes. Use the REST API with an API key. Each key has scopes (for example only creating links), and you can revoke it any time."],
   ["What do you store about our customers who click?", "No IP addresses: only a salted one-day hash to count unique visitors. Raw click data is deleted after 180 days. See our privacy policy."],
   ["What stops someone using our brand in a scam link?", "Every destination is checked with Google Safe Browsing when it is made and every week after. Anyone can report a harmful link, and harmful links are blocked."],
