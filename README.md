@@ -1,7 +1,7 @@
 # Comets URL Shortener
 
 Short, readable links with custom QR codes, one-click sharing and click analytics.
-Built by **Team Comets** (Elite Batch, Project 1): Vivek Garg and Tripti Mittal.
+Built by **Team Comets** (Elite Batch, Project 1): Tripti Mittal and Vivek Garg.
 
 ![CI](https://github.com/VivekCoderz/Comets-URL-Shortener-with-Analytics-/actions/workflows/ci.yml/badge.svg)
 

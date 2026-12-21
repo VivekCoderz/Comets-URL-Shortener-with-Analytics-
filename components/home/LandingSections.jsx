@@ -769,7 +769,7 @@ export function Footer() {
         ))}
       </div>
       <p className="border-t border-white/5 py-6 text-center text-xs text-zinc-500">
-        Built by Team Comets · Vivek Garg, Tripti Mittal
+        Built by Team Comets · Tripti Mittal, Vivek Garg
       </p>
     </footer>
   );
