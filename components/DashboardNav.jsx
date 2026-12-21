@@ -60,10 +60,14 @@ function useMe() {
   return me;
 }
 
-function NavLinks({ pathname, onNavigate }) {
+// Only the team sees this one (me.isAdmin, lib/admin.js).
+const ADMIN_ITEM = { label: "Admin", href: "/dashboard/admin", icon: "🛠️" };
+
+function NavLinks({ pathname, onNavigate, me }) {
+  const items = me?.isAdmin ? [...NAVIGATION, ADMIN_ITEM] : NAVIGATION;
   return (
     <nav aria-label="Dashboard" className="flex flex-col gap-1">
-      {NAVIGATION.map(({ label, href, icon }) => {
+      {items.map(({ label, href, icon }) => {
         const active = isActive(pathname, href);
         return (
           <Link
@@ -186,7 +190,7 @@ export default function DashboardNav() {
           className="flex flex-col gap-3 border-b border-zinc-200 bg-white px-4 py-4 lg:hidden"
         >
           <SearchButton onClick={() => setOpen(false)} />
-          <NavLinks pathname={pathname} onNavigate={() => setOpen(false)} />
+          <NavLinks pathname={pathname} onNavigate={() => setOpen(false)} me={me} />
           <Account me={me} />
           <LogoutButton />
           {/* Reopens the analytics consent bar (renders nothing when GA is off). */}
@@ -198,7 +202,7 @@ export default function DashboardNav() {
       <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col gap-6 border-r border-zinc-200 bg-white px-4 py-6 lg:flex">
         <Logo />
         <SearchButton />
-        <NavLinks pathname={pathname} />
+        <NavLinks pathname={pathname} me={me} />
         <div className="mt-auto flex flex-col gap-2">
           <Account me={me} />
           <LogoutButton />
