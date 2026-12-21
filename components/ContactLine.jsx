@@ -1,20 +1,12 @@
-import Link from "next/link";
 import { contactEmail } from "@/lib/site";
 
-// "Write to us at …" on the legal pages. Uses NEXT_PUBLIC_CONTACT_EMAIL when
-// it is set, otherwise points to the /report form.
+// "Write to us at …" on the legal pages. Uses contactEmail() from lib/site.js
+// (NEXT_PUBLIC_CONTACT_EMAIL, or the team address when it isn't set).
 export default function ContactLine({ topic = "questions" }) {
   const email = contactEmail();
-  if (email) {
-    return (
-      <p>
-        For {topic}, write to <a href={`mailto:${email}`}>{email}</a>.
-      </p>
-    );
-  }
   return (
     <p>
-      For {topic}, use the <Link href="/report">report form</Link> (choose “Something else”).
+      For {topic}, write to <a href={`mailto:${email}`}>{email}</a>.
     </p>
   );
 }

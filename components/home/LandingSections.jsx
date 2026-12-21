@@ -8,6 +8,7 @@ import { HOME_FAQ } from "@/lib/faq";
 import CopyButton from "@/components/CopyButton";
 import { CountUp, Reveal, SpotlightCard } from "@/components/home/motion";
 import { PLANS } from "@/lib/plans";
+import { contactEmail } from "@/lib/site";
 
 // Everything below the hero on the home page: live stats, how it works,
 // features, developers, pricing, FAQ, final call to action and footer.
@@ -668,6 +669,7 @@ function FinalCta({ user }) {
 // Site footer: plain links to every public page, so people and search
 // engines can reach them all from anywhere. [label, href, lang?]
 export function Footer() {
+  const email = contactEmail();
   const columns = [
     [
       "Product",
@@ -745,6 +747,12 @@ export function Footer() {
           <p className="mt-3 text-sm text-zinc-400">
             Short links, branded QR codes and honest analytics. Shorten • Share
             • Track.
+          </p>
+          <p className="mt-3 text-sm text-zinc-400">
+            Contact:{" "}
+            <a href={`mailto:${email}`} className="text-zinc-300 transition hover:text-white">
+              {email}
+            </a>
           </p>
         </div>
         {columns.map(([title, links]) => (
