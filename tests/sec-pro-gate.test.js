@@ -2,7 +2,11 @@ import { randomUUID } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
 // The free Pro launch offer is only for Google-linked accounts
-// (app/api/billing/plan/route.js, GOOGLE_REQUIRED).
+// (app/api/billing/plan/route.js, GOOGLE_REQUIRED), and only until 31 Dec 2026.
+// After that, paid plans wait for checkout (CHECKOUT_COMING_SOON).
+// The route reads the clock, so each call pins the date (see setPlan).
+const DURING_OFFER = "2026-12-25T12:00:00+05:30";
+const AFTER_OFFER = "2027-01-01T00:00:00+05:30"; // the first second after it
 
 const cookieJar = new Map();
 vi.mock("next/headers", () => ({
@@ -25,17 +29,24 @@ const { POST: SET_PLAN } = await import("@/app/api/billing/plan/route");
 const tag = randomUUID().slice(0, 8);
 let passwordUser, googleUser, oldProUser;
 
-// Calls the route as `user` (sets the login cookie first).
-async function setPlan(user, plan) {
+// Calls the route as `user` (sets the login cookie first), with the clock
+// set to `at` (only Date is faked; timers stay real).
+async function setPlan(user, plan, at = DURING_OFFER) {
   cookieJar.clear();
-  cookieJar.set(AUTH_COOKIE, await createToken(user._id));
-  return SET_PLAN(
-    new Request("http://localhost:3000/api/billing/plan", {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ plan }),
-    }),
-  );
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(new Date(at));
+  try {
+    cookieJar.set(AUTH_COOKIE, await createToken(user._id));
+    return await SET_PLAN(
+      new Request("http://localhost:3000/api/billing/plan", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ plan }),
+      }),
+    );
+  } finally {
+    vi.useRealTimers();
+  }
 }
 
 beforeAll(async () => {
@@ -123,6 +134,55 @@ describe("Pro launch offer needs Google", () => {
     expect(body.error.code).toBe("GOOGLE_REQUIRED");
     expect(body.error.message).toMatch(/Business/);
     expect((await UserModel.findById(passwordUser._id).lean()).plan).toBe("free");
+  });
+});
+
+describe("after the launch offer (from 1 Jan 2027)", () => {
+  let afterUser, keptUser;
+
+  beforeAll(async () => {
+    afterUser = await UserModel.create({
+      email: `progate-after-${tag}@comets-test.dev`,
+      googleId: `g-progate-after-${tag}`,
+    });
+    // Took Business during the offer.
+    keptUser = await UserModel.create({
+      email: `progate-kept-${tag}@comets-test.dev`,
+      googleId: `g-progate-kept-${tag}`,
+      plan: "business",
+      dailyLinkLimit: PLANS.business.dailyLinks,
+    });
+  });
+
+  afterAll(async () => {
+    await UserModel.deleteMany({ _id: { $in: [afterUser, keptUser].filter(Boolean).map((u) => u._id) } });
+  });
+
+  it("even a Google user can't move onto Pro or Business: 403 CHECKOUT_COMING_SOON", async () => {
+    for (const plan of ["pro", "business"]) {
+      const res = await setPlan(afterUser, plan, AFTER_OFFER);
+      expect(res.status).toBe(403);
+      expect((await res.json()).error.code).toBe("CHECKOUT_COMING_SOON");
+    }
+    expect((await UserModel.findById(afterUser._id).lean()).plan).toBe("free");
+  });
+
+  it("an account that took a plan in the offer keeps it", async () => {
+    const res = await setPlan(keptUser, "business", AFTER_OFFER);
+    expect(res.status).toBe(200);
+    expect((await UserModel.findById(keptUser._id).lean()).plan).toBe("business");
+  });
+
+  it("it can still switch to Free, but not back", async () => {
+    expect((await setPlan(keptUser, "free", AFTER_OFFER)).status).toBe(200);
+    const again = await setPlan(keptUser, "business", AFTER_OFFER);
+    expect(again.status).toBe(403);
+    expect((await again.json()).error.code).toBe("CHECKOUT_COMING_SOON");
+  });
+
+  it("the last second of 31 Dec 2026 is still the offer", async () => {
+    const res = await setPlan(afterUser, "pro", "2026-12-31T23:59:59+05:30");
+    expect(res.status).toBe(200);
   });
 });
 

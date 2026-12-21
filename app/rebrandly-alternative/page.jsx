@@ -1,6 +1,6 @@
 import Link from "next/link";
 import LandingPage, { Bullets } from "@/components/LandingPage";
-import { PLANS } from "@/lib/plans";
+import { offerSummary, PLANS } from "@/lib/plans";
 
 // /rebrandly-alternative: for "rebrandly alternative". People searching this
 // care about branded links. Custom domains are on Pro and Business (not Free),
@@ -42,7 +42,7 @@ const FAQ = [
   ["Then how can my links look branded?", "Choose the name after the slash (for example /yourbrand-sale) and give QR codes your colours and logo."],
   ["Can I move my Rebrandly links?", "A short link stays with the domain it was made on, so your existing links keep working where they are. Create new CometURL links for new campaigns."],
   ["Do you have an API for creating links?", "Yes. A REST API with scoped API keys, an OpenAPI spec and live docs at /docs."],
-  ["Is CometURL free?", `Yes, the free plan includes custom names, branded QR codes, analytics and the API. ${pro.name} (₹${pro.priceInr}/month) and ${business.name} (₹${business.priceInr}/month) add custom domains, higher limits and CSV export, and are free during our launch offer.`],
+  ["Is CometURL free?", `Yes, the free plan includes custom names, branded QR codes, analytics and the API. ${pro.name} (₹${pro.priceInr}/month) and ${business.name} (₹${business.priceInr}/month) add custom domains, higher limits and CSV export. ${offerSummary()}`],
 ];
 
 export default function RebrandlyAlternativePage() {

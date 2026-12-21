@@ -1,6 +1,6 @@
 import Link from "next/link";
 import LandingPage, { Bullets } from "@/components/LandingPage";
-import { PLANS } from "@/lib/plans";
+import { offerSummary, PLANS } from "@/lib/plans";
 import { GUEST_DAILY_LIMIT } from "@/lib/rateLimit";
 
 // /free-url-shortener: for "free url shortener", "url shortener without sign up".
@@ -44,7 +44,7 @@ const FAQ = [
   ["Do I need an account to shorten a link?", `No. Anyone can shorten up to ${GUEST_DAILY_LIMIT} links a day without signing up. A free account raises that to ${PLANS.free.dailyLinks} a day and saves your links.`],
   ["Do free short links expire?", "No. A link keeps working until you delete it, or until it reaches an expiry date or click limit you set yourself in the dashboard or the API (logged-in users only). Links found to be harmful are blocked."],
   ["Is there a catch, like ads before the redirect?", "No. Visitors go straight to your destination, with no ad page in between. The only page in between is a warning if a link was found to be unsafe."],
-  ["What does Pro cost?", `Pro is ₹${PLANS.pro.priceInr} a month: ${PLANS.pro.dailyLinks} links a day, ${PLANS.pro.customDomains} custom domains and CSV export. ${PLANS.business.name} (₹${PLANS.business.priceInr} a month) allows ${PLANS.business.dailyLinks.toLocaleString("en-IN")} links a day. During our launch offer both are free; see the pricing page for details.`],
+  ["What does Pro cost?", `Pro is ₹${PLANS.pro.priceInr} a month: ${PLANS.pro.dailyLinks} links a day, ${PLANS.pro.customDomains} custom domains and CSV export. ${PLANS.business.name} (₹${PLANS.business.priceInr} a month) allows ${PLANS.business.dailyLinks.toLocaleString("en-IN")} links a day. ${offerSummary()} See the pricing page for details.`],
   ["Can I use my own domain?", `On ${PLANS.pro.name} and ${PLANS.business.name}, yes (for example go.yourbrand.com). On the free plan, short links use CometURL's own domain; you can choose the part after the slash.`],
 ];
 
@@ -92,7 +92,7 @@ export default function FreeUrlShortenerPage() {
                 </table>
               </div>
               <p className="text-sm text-zinc-400">
-                Daily limits reset at midnight India time. Pro and Business are free during our launch offer: see{" "}
+                Daily limits reset at midnight India time. Pro and Business are free until 31 Dec 2026 in our launch offer: see{" "}
                 <Link href="/pricing" className="text-orange-300 hover:underline">pricing</Link>.
               </p>
             </>
