@@ -2,29 +2,11 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import { AUDIT_LABELS as LABELS, describeAudit as describe } from "@/lib/auditLabels";
 
 // /dashboard/activity: what happened on your account (GET /api/audit).
 // Logins, failed logins, API keys, plan changes and link changes, 90 days.
 // Also has "Log out of all devices" (POST /api/auth/logout-all).
-
-const LABELS = {
-  signup: ["🎉", "Created your account"],
-  login: ["🔓", "Logged in"],
-  login_failed: ["⚠️", "Failed login attempt"],
-  logout: ["🚪", "Logged out"],
-  logout_all: ["🚪", "Logged out of all devices"],
-  google_linked: ["🔗", "Linked Google sign-in"],
-  "link.created": ["🔗", "Created a link"],
-  "link.bulk_created": ["📦", "Bulk shortened links"],
-  "link.updated": ["✏️", "Edited a link"],
-  "link.deleted": ["🗑️", "Deleted a link"],
-  "link.routing_updated": ["🧭", "Changed smart routing"],
-  "api_key.created": ["🔑", "Created an API key"],
-  "api_key.revoked": ["⛔", "Revoked an API key"],
-  "domain.added": ["🌐", "Added a custom domain"],
-  "domain.removed": ["🌐", "Removed a custom domain"],
-  "plan.changed": ["⭐", "Changed plan"],
-};
 
 const timeFormat = new Intl.DateTimeFormat("en-IN", {
   day: "numeric",
@@ -33,20 +15,6 @@ const timeFormat = new Intl.DateTimeFormat("en-IN", {
   minute: "2-digit",
   timeZone: "Asia/Kolkata",
 });
-
-// One readable line of details for each kind of entry.
-function describe(entry) {
-  const d = entry.details ?? {};
-  if (d.code && d.fields) return `/${d.code} · ${d.fields.join(", ")}`;
-  if (d.code && d.rules !== undefined) return `/${d.code} · ${d.rules} rules, ${d.variants} variants`;
-  if (d.code) return `/${d.code}${d.via ? ` · via ${d.via}` : ""}`;
-  if (d.total !== undefined) return `${d.created} created, ${d.existing} already yours, ${d.failed} failed (of ${d.total})`;
-  if (d.prefix) return `${d.name} (${d.prefix}…)`;
-  if (d.reason === "google_linked") return `${d.count} key${d.count === 1 ? "" : "s"}, revoked when Google was linked`;
-  if (d.to) return `${d.from} → ${d.to}`;
-  if (d.hostname) return d.hostname;
-  return "";
-}
 
 // "Mozilla/5.0 (Windows NT 10.0…) … Chrome/120" → "Chrome on Windows" (rough, for display).
 function shortAgent(ua) {
