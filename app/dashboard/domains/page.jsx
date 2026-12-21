@@ -70,7 +70,7 @@ export default function DomainsPage() {
       )}
       {state.status === "ready" && state.enabled && state.limit === 0 && (
         <div className="rounded-2xl border border-orange-200 bg-orange-50 p-5 text-sm">
-          <p className="font-medium text-orange-900">Custom domains are part of the Pro plan.</p>
+          <p className="font-medium text-orange-900">Custom domains are part of the Pro and Business plans.</p>
           <Link href="/dashboard/billing" className="mt-2 inline-block font-semibold text-orange-700 underline">
             See Plan &amp; billing
           </Link>

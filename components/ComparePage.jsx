@@ -10,6 +10,7 @@ import {
   sourcesFor,
   UNVERIFIED_LABEL,
 } from "@/lib/compare";
+import { PLANS } from "@/lib/plans";
 import { pageMetadata } from "@/lib/site";
 
 // One layout for every /compare/<slug> page. All facts come from lib/compare.js
@@ -19,7 +20,9 @@ import { pageMetadata } from "@/lib/site";
 // Title, description and canonical URL for /compare/<slug>.
 export function compareMetadata(competitor) {
   return pageMetadata({
-    title: `CometURL vs ${competitor.name}: Plans, Analytics and Limits Compared · CometURL`,
+    // No "· CometURL" at the end: the name is already first, and Google cuts
+    // titles after about 60 characters.
+    title: `CometURL vs ${competitor.name}: Plans, Analytics and Limits Compared`,
     description: `CometURL and ${competitor.name} side by side: free plan, pricing, analytics, custom domains, QR codes, API, bulk links and teams, with a source for every ${competitor.name} fact (checked ${CHECKED_ON}).`,
     path: comparePath(competitor.slug),
   });
@@ -73,7 +76,7 @@ export default function ComparePage({ competitor }) {
     ...competitor.faq,
     [
       "Can I use my own domain on CometURL?",
-      "No. CometURL has no custom domains; every short link uses the CometURL domain.",
+      `Yes, on ${PLANS.pro.name} (up to ${PLANS.pro.customDomains} domains) and ${PLANS.business.name} (up to ${PLANS.business.customDomains}), e.g. go.yourbrand.com. On ${PLANS.free.name}, every short link uses the CometURL domain.`,
     ],
   ];
 

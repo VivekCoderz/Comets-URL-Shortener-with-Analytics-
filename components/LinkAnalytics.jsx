@@ -101,12 +101,12 @@ export default function LinkAnalytics({ linkId }) {
           </div>
 
           <div className="flex flex-wrap items-start justify-end gap-2">
-            {/* Pro feature: the route answers 403 PLAN_REQUIRED on Free.
+            {/* Pro and Business feature: the route answers 403 PLAN_REQUIRED on Free.
                 The file has the same days as the chart. */}
             <a
               href={`/api/links/${linkId}/analytics/export?${rangeQuery(selection)}`}
               className="rounded-lg border border-zinc-200 px-3 py-1.5 text-sm text-zinc-600 hover:bg-zinc-100"
-              title="Download the daily numbers and breakdowns (Pro)"
+              title="Download the daily numbers and breakdowns (Pro and Business)"
             >
               Export CSV
             </a>

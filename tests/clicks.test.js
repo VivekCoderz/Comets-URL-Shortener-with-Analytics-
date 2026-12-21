@@ -2,11 +2,14 @@ import { randomUUID } from "node:crypto";
 import mongoose from "mongoose";
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
 import { connectDB } from "@/lib/db";
-import { flushClicks, pushClickEvent } from "@/lib/clicks";
+import { flushClicks, getMonthlyClicks, pushClickEvent } from "@/lib/clicks";
+import { PLANS } from "@/lib/plans";
 import { getRedis } from "@/lib/redis";
+import { istDay } from "@/lib/time";
 import { ClickModel } from "@/models/Click";
 import { DailyStatModel } from "@/models/DailyStat";
 import { LinkModel } from "@/models/Link";
+import { UserModel } from "@/models/User";
 
 // Tests for the click queue and flush (board task CMT-22, PRD section 4.2).
 // They use the real Redis and MongoDB from .env.local, but every Redis key gets
@@ -29,6 +32,7 @@ async function fakeEnrich(event) {
 const redis = getRedis();
 const eventIds = [];
 const linkIds = [];
+const userIds = [];
 let prefix;
 const prefixes = []; // to delete the unique-visitor sets the flush makes
 let k;
@@ -66,6 +70,7 @@ afterAll(async () => {
   await DailyStatModel.deleteMany({ linkId: { $in: [...clickLinkIds, ...linkIds] } });
   await ClickModel.deleteMany({ eventId: { $in: eventIds } });
   await LinkModel.deleteMany({ _id: { $in: linkIds } });
+  await UserModel.deleteMany({ _id: { $in: userIds } });
   for (const p of prefixes) {
     const keys = await redis.keys(`${p}*`);
     if (keys.length > 0) await redis.del(...keys);
@@ -182,6 +187,37 @@ describe("pushClickEvent + flushClicks", () => {
     expect(String(click.userId)).toBe(String(ownerId));
     expect(click.source).toBe("qr");
     expect(click.country).toBe("Unknown"); // no geo header, e.g. on localhost
+  });
+
+  it("stops saving an owner's clicks at the plan's monthly tracked clicks", async () => {
+    await connectDB();
+    const owner = await UserModel.create({ email: `cap-${randomUUID()}@comets-test.dev`, passwordHash: "x" });
+    userIds.push(owner._id);
+    const link = await LinkModel.create({
+      code: `t${randomUUID().slice(0, 8)}`,
+      longUrl: "https://example.com/cap-test",
+      userId: owner._id,
+      createdVia: "dashboard",
+    });
+    linkIds.push(link._id);
+
+    // One click left this month on the Free plan.
+    const cap = PLANS.free.monthlyTrackedClicks;
+    const counter = `${prefix}clicks:tracked:${owner._id}:${istDay().slice(0, 7)}`;
+    await redis.set(counter, cap - 1);
+
+    const events = Array.from({ length: 3 }, () => newEvent(link._id));
+    for (const event of events) await pushClickEvent(event, { prefix });
+    const result = await flushClicks({ enrich: fakeEnrich, prefix });
+
+    expect(result).toEqual({ moved: 3, saved: 1, duplicates: 0, capped: 2 });
+    expect(await savedClicks(events)).toHaveLength(1);
+    expect(Number(await redis.get(counter))).toBe(cap);
+    expect((await LinkModel.findById(link._id).lean()).totalClicks).toBe(1);
+    // The capped events are not left behind for a retry.
+    expect(await redis.llen(k.processing)).toBe(0);
+    // The dashboard sidebar reads the same counter.
+    expect(await getMonthlyClicks(owner, { prefix })).toEqual({ used: cap, limit: cap });
   });
 
   it("does nothing when the queue is empty", async () => {

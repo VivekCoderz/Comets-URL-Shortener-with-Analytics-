@@ -1,10 +1,10 @@
 import { createHash, randomUUID } from "node:crypto";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
-// Tests for the Safe Browsing check (board task CMT-52, PRD FR-13, test T14).
-// Google is faked: fetch calls to safebrowsing.googleapis.com get a pretend
-// answer, every other fetch (Upstash Redis) goes through for real.
-// If .env.local has a real GOOGLE_SAFE_BROWSING_API_KEY, one extra test asks
+// Tests for the link safety check with Google Web Risk (board task CMT-52,
+// PRD FR-13, test T14). Google is faked: fetch calls to webrisk.googleapis.com
+// get a pretend answer, every other fetch (Upstash Redis) goes through for real.
+// If .env.local has a real GOOGLE_WEB_RISK_API_KEY, one extra test asks
 // the real Google about its official test URL.
 
 const cookieJar = new Map();
@@ -18,19 +18,21 @@ vi.mock("next/headers", () => ({
 }));
 
 // The routes read the key from the environment, so give them a fake one.
-const REAL_KEY = process.env.GOOGLE_SAFE_BROWSING_API_KEY || null;
-process.env.GOOGLE_SAFE_BROWSING_API_KEY = "test-key";
+const REAL_KEY = process.env.GOOGLE_WEB_RISK_API_KEY || null;
+process.env.GOOGLE_WEB_RISK_API_KEY = "test-key";
 
 const { connectDB } = await import("@/lib/db");
 const { getRedis } = await import("@/lib/redis");
 const { createToken, AUTH_COOKIE } = await import("@/lib/auth");
-const { checkUrlSafety, isBlockedDomain, UNSAFE_URL_MESSAGE } = await import("@/lib/safeBrowsing");
+const { checkUrlSafety, googleCallsThisMonth, isBlockedDomain, lastGoogleCallFailed, UNSAFE_URL_MESSAGE } =
+  await import("@/lib/safeBrowsing");
 const { UserModel } = await import("@/models/User");
 const { LinkModel } = await import("@/models/Link");
 const { POST } = await import("@/app/api/links/route");
 const { PATCH } = await import("@/app/api/links/[id]/route");
 
-// Google's official test page: always flagged as malware (testsafebrowsing.appspot.com).
+// Google's official test page: always flagged as malware (testsafebrowsing.appspot.com,
+// used in the Web Risk Lookup API docs too).
 const GOOGLE_TEST_URL = "http://testsafebrowsing.appspot.com/s/malware.html";
 
 const tag = randomUUID().slice(0, 8);
@@ -40,22 +42,25 @@ let owner;
 
 // ---- Fake Google -------------------------------------------------------------
 const realFetch = globalThis.fetch;
-let google; // "answer" (flags test URLs only), "down" (HTTP 500) or "offline" (network error)
-let googleCalls; // request bodies Google received
+let google; // "answer" (flags test URLs only), "down" (HTTP 503) or "offline" (network error)
+let googleCalls; // requests Google received: { url, method, params }
+let expireInSeconds; // how long Google says a flagged answer may be cached
 
 beforeEach(() => {
   google = "answer";
   googleCalls = [];
+  expireInSeconds = 300;
   vi.spyOn(globalThis, "fetch").mockImplementation(async (input, init) => {
     const url = String(input instanceof Request ? input.url : input);
-    if (!url.startsWith("https://safebrowsing.googleapis.com/")) return realFetch(input, init);
+    if (!url.startsWith("https://webrisk.googleapis.com/")) return realFetch(input, init);
 
-    googleCalls.push({ url, body: JSON.parse(init.body) });
+    googleCalls.push({ url, method: init?.method ?? "GET", params: new URL(url).searchParams });
     if (google === "offline") throw new TypeError("fetch failed");
     if (google === "down") return new Response("Service Unavailable", { status: 503 });
-    const asked = googleCalls.at(-1).body.threatInfo.threatEntries[0].url;
+    const asked = googleCalls.at(-1).params.get("uri");
     const flagged = asked.includes("testsafebrowsing.appspot.com/s/");
-    return Response.json(flagged ? { matches: [{ threatType: "MALWARE", threat: { url: asked } }] } : {});
+    const expireTime = new Date(Date.now() + expireInSeconds * 1000).toISOString();
+    return Response.json(flagged ? { threat: { threatTypes: ["MALWARE"], expireTime } } : {});
   });
 });
 
@@ -66,9 +71,16 @@ afterEach(() => vi.restoreAllMocks());
 const routeUrls = new Set();
 const cacheKeyFor = (url) => `safe:${createHash("sha256").update(url).digest("hex")}`;
 
+// The routes also write the real call records (webrisk:calls:{month} and
+// webrisk:last, read by the cron and /api/health). Put them back afterwards.
+const callsKeyNow = () => `webrisk:calls:${new Date().toISOString().slice(0, 7)}`;
+let callsBefore, lastBefore;
+
 beforeAll(async () => {
   await connectDB();
   owner = await UserModel.create({ email: `safe-${tag}@comets-test.dev`, passwordHash: "x" });
+  callsBefore = await googleCallsThisMonth();
+  lastBefore = await getRedis().get("webrisk:last");
 });
 
 afterAll(async () => {
@@ -85,6 +97,11 @@ afterAll(async () => {
     keys.push(...found);
   } while (cursor !== 0);
   if (keys.length) await redis.del(...keys);
+
+  const added = (await googleCallsThisMonth()) - callsBefore;
+  if (added > 0) await redis.decrby(callsKeyNow(), added);
+  if (lastBefore === null) await redis.del("webrisk:last");
+  else await redis.set("webrisk:last", lastBefore);
 });
 
 // ---- lib/safeBrowsing.js ---------------------------------------------------------
@@ -108,23 +125,41 @@ describe("local blocklist (checked before Google)", () => {
 });
 
 describe("checkUrlSafety with Google", () => {
-  it("flagged URL → unsafe, then served from the 6-hour cache", async () => {
+  it("flagged URL → unsafe, cached only until Google's expireTime", async () => {
     expect(await checkUrlSafety(GOOGLE_TEST_URL, { prefix })).toBe("unsafe");
     expect(await checkUrlSafety(GOOGLE_TEST_URL, { prefix })).toBe("unsafe");
     expect(googleCalls).toHaveLength(1);
 
+    // Google said 300 seconds, so not the usual 6 hours.
     const key = `${prefix}${cacheKeyFor(GOOGLE_TEST_URL)}`;
     const ttl = await getRedis().ttl(key);
-    expect(ttl).toBeGreaterThan(6 * 60 * 60 - 60);
-    expect(ttl).toBeLessThanOrEqual(6 * 60 * 60);
+    expect(ttl).toBeGreaterThan(240);
+    expect(ttl).toBeLessThanOrEqual(300);
   });
 
-  it("clean URL → safe and cached; sends the key and the URL to Google", async () => {
+  it("flagged URL with an expireTime already over → unsafe, but not cached", async () => {
+    expireInSeconds = -60;
+    const url = `http://testsafebrowsing.appspot.com/s/phishing.html?${tag}`;
+    expect(await checkUrlSafety(url, { prefix })).toBe("unsafe");
+    expect(await checkUrlSafety(url, { prefix })).toBe("unsafe");
+    expect(googleCalls).toHaveLength(2); // asked again: nothing was cached
+  });
+
+  it("clean URL → safe and cached 6 hours; sends the key, the URL and the threat types", async () => {
     expect(await checkUrlSafety(cleanUrl(1), { prefix })).toBe("safe");
     expect(await checkUrlSafety(cleanUrl(1), { prefix })).toBe("safe");
     expect(googleCalls).toHaveLength(1);
-    expect(googleCalls[0].url).toContain("v4/threatMatches:find?key=test-key");
-    expect(googleCalls[0].body.threatInfo.threatEntries).toEqual([{ url: cleanUrl(1) }]);
+
+    const [call] = googleCalls;
+    expect(call.method).toBe("GET");
+    expect(call.url.startsWith("https://webrisk.googleapis.com/v1/uris:search?")).toBe(true);
+    expect(call.params.get("key")).toBe("test-key");
+    expect(call.params.get("uri")).toBe(cleanUrl(1));
+    expect(call.params.getAll("threatTypes")).toEqual(["MALWARE", "SOCIAL_ENGINEERING", "UNWANTED_SOFTWARE"]);
+
+    const ttl = await getRedis().ttl(`${prefix}${cacheKeyFor(cleanUrl(1))}`);
+    expect(ttl).toBeGreaterThan(6 * 60 * 60 - 60);
+    expect(ttl).toBeLessThanOrEqual(6 * 60 * 60);
   });
 
   it("Google down → unchecked, and not cached (asked again next time)", async () => {
@@ -141,6 +176,40 @@ describe("checkUrlSafety with Google", () => {
   it("no API key → unchecked without asking Google", async () => {
     expect(await checkUrlSafety(cleanUrl(3), { apiKey: "", prefix })).toBe("unchecked");
     expect(googleCalls).toHaveLength(0);
+  });
+});
+
+describe("call records (monthly count for the cron, last result for /api/health)", () => {
+  it("counts every call sent to Google, and remembers if the last one worked", async () => {
+    const before = await googleCallsThisMonth({ prefix });
+
+    expect(await checkUrlSafety(cleanUrl(30), { prefix })).toBe("safe");
+    expect(await googleCallsThisMonth({ prefix })).toBe(before + 1);
+    expect(await lastGoogleCallFailed({ prefix })).toBe(false);
+
+    // Answered from the cache: Google is not asked, nothing is counted.
+    expect(await checkUrlSafety(cleanUrl(30), { prefix })).toBe("safe");
+    expect(await googleCallsThisMonth({ prefix })).toBe(before + 1);
+
+    // A failed call is counted too (it may still be charged), and remembered.
+    google = "down";
+    expect(await checkUrlSafety(cleanUrl(31), { prefix })).toBe("unchecked");
+    expect(await googleCallsThisMonth({ prefix })).toBe(before + 2);
+    expect(await lastGoogleCallFailed({ prefix })).toBe(true);
+
+    google = "answer";
+    expect(await checkUrlSafety(cleanUrl(31), { prefix })).toBe("safe");
+    expect(await lastGoogleCallFailed({ prefix })).toBe(false);
+
+    // The counter deletes itself after about 40 days.
+    const month = new Date().toISOString().slice(0, 7);
+    const ttl = await getRedis().ttl(`${prefix}webrisk:calls:${month}`);
+    expect(ttl).toBeGreaterThan(39 * 24 * 60 * 60);
+  });
+
+  it("counts per month", async () => {
+    const nextYear = new Date(Date.UTC(new Date().getUTCFullYear() + 1, 0, 15));
+    expect(await googleCallsThisMonth({ now: nextYear, prefix })).toBe(0);
   });
 });
 
@@ -236,9 +305,10 @@ describe("PATCH /api/links/[id]", () => {
 
 // ---- Real Google (only with a real key in .env.local) ------------------------------
 
-describe.skipIf(!REAL_KEY)("real Google Safe Browsing", () => {
+describe.skipIf(!REAL_KEY)("real Google Web Risk", () => {
   it("T14: flags Google's own test URL", async () => {
     vi.restoreAllMocks(); // real fetch, real Google
-    expect(await checkUrlSafety(GOOGLE_TEST_URL, { apiKey: REAL_KEY, prefix })).toBe("unsafe");
+    // Own prefix: the fake Google's answer for this URL is still in the cache.
+    expect(await checkUrlSafety(GOOGLE_TEST_URL, { apiKey: REAL_KEY, prefix: `${prefix}real:` })).toBe("unsafe");
   });
 });

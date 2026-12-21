@@ -8,7 +8,7 @@ import { pageMetadata } from "@/lib/site";
 const path = "/compare";
 
 export const metadata = pageMetadata({
-  title: "Compare URL Shorteners: CometURL vs Bitly, TinyURL, Rebrandly, Short.io · CometURL",
+  title: "Compare CometURL vs Bitly, TinyURL, Rebrandly, Short.io",
   description: `Side-by-side comparisons of CometURL with Bitly, TinyURL, Rebrandly and Short.io: free plans, prices, analytics, custom domains and limits, with sources checked ${CHECKED_ON}.`,
   path,
 });

@@ -6,10 +6,12 @@ import { useEffect, useState } from "react";
 import CopyButton from "@/components/CopyButton";
 import Modal from "@/components/Modal";
 import {
+  expiresAtSchema,
   firstIssue,
   linkPasswordSchema,
   longUrlSchema,
   MAX_TAGS,
+  maxClicksSchema,
   tagsSchema,
   UNSAFE_URL_MESSAGE,
   UNSAFE_URL_STATUS,
@@ -505,8 +507,23 @@ async function sendChange(id, method, data) {
   }
 }
 
-// Edit popup: destination URL and title (screen 09), tags, and the link password (CMT-44).
-// Expiry and max clicks are added to editing on their own day.
+// "2026-12-25T12:30:00.000Z" → "2026-12-25T18:00" in the browser's own time
+// (India: +05:30), the format <input type="datetime-local"> shows. null → "".
+function toLocalInputValue(iso) {
+  if (!iso) return "";
+  const date = new Date(iso);
+  const pad = (n) => String(n).padStart(2, "0");
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
+}
+
+// Edit popup: destination URL and title (screen 09), tags, expiry date and
+// click limit (PRD FR-08, CMT-32), and the link password (CMT-44).
+//
+// Expiry date and click limit: an empty box means "no limit" (null). Each is
+// sent only when it changed, so an untouched date that has already passed
+// isn't refused as "must be in the future". The server answers the same rules
+// as the API (expiresAtSchema, maxClicksSchema); moving the date later or
+// raising the limit makes an expired link work again.
 //
 // Password:
 //   no password yet → an optional "Password" box; filling it protects the link.
@@ -578,6 +595,41 @@ function EditLinkPopup({ link, onClose, onSaved }) {
     if (form.has("domain")) {
       const domain = String(form.get("domain")) || null;
       if (domain !== (link.domain ?? null)) change.domain = domain;
+    }
+
+    // Expiry date: the box is in the browser's own time; the server needs a
+    // timezone, so we send toISOString() (UTC, ends in "Z").
+    const expiresInput = String(form.get("expiresAt") ?? "");
+    if (expiresInput !== toLocalInputValue(link.expiresAt)) {
+      if (expiresInput) {
+        const when = new Date(expiresInput);
+        if (Number.isNaN(when.getTime())) {
+          setError("Pick a valid expiry date and time");
+          return;
+        }
+        const checked = expiresAtSchema.safeParse(when.toISOString());
+        if (!checked.success) {
+          setError(firstIssue(checked.error));
+          return;
+        }
+        change.expiresAt = when.toISOString();
+      } else {
+        change.expiresAt = null; // box cleared: no expiry
+      }
+    }
+
+    // Click limit: a whole number, 1 or more. Empty = no limit.
+    const maxInput = String(form.get("maxClicks") ?? "").trim();
+    const maxClicks = maxInput === "" ? null : Number(maxInput);
+    if (maxClicks !== (link.maxClicks ?? null)) {
+      if (maxClicks !== null) {
+        const checked = maxClicksSchema.safeParse(maxClicks);
+        if (!checked.success) {
+          setError(firstIssue(checked.error));
+          return;
+        }
+      }
+      change.maxClicks = maxClicks;
     }
 
     const password = String(form.get("password") ?? "");
@@ -669,6 +721,38 @@ function EditLinkPopup({ link, onClose, onSaved }) {
               Up to {MAX_TAGS}, separated by commas. Letters, numbers and hyphens.
             </span>
           </label>
+
+          <div className="grid gap-4 sm:grid-cols-2">
+            <label className="flex flex-col gap-1.5 text-sm font-medium">
+              Expires on (optional)
+              <input
+                name="expiresAt"
+                type="datetime-local"
+                defaultValue={toLocalInputValue(link.expiresAt)}
+                className={inputClass}
+              />
+              <span className="text-xs font-normal text-zinc-500">
+                Your local time. Empty = never expires.
+              </span>
+            </label>
+
+            <label className="flex flex-col gap-1.5 text-sm font-medium">
+              Click limit (optional)
+              <input
+                name="maxClicks"
+                type="number"
+                min="1"
+                step="1"
+                inputMode="numeric"
+                defaultValue={link.maxClicks ?? ""}
+                placeholder="e.g. 100"
+                className={inputClass}
+              />
+              <span className="text-xs font-normal text-zinc-500">
+                Stops after this many clicks. Empty = no limit.
+              </span>
+            </label>
+          </div>
 
           {link.hasPassword && (
             <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-zinc-50 px-4 py-3 text-sm">

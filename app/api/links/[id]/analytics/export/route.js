@@ -10,17 +10,17 @@ import { LinkModel } from "@/models/Link";
 
 // GET /api/links/[id]/analytics/export?range=7|30|90  →  text/csv download
 //     or ?from=2026-11-01&to=2026-11-30 (the custom range chosen on the page)
-// A Pro feature (lib/plans.js). Two parts in one file:
+// A Pro and Business feature (csvExport in lib/plans.js). Two parts in one file:
 //   1. one row per Indian day: clicks, unique visitors, QR scans, refreshes
 //   2. the breakdowns: dimension, value, clicks
 // Same ownership rule as everywhere: someone else's link is a 404.
 export async function GET(request, { params }) {
   const user = await getCurrentUser(); // also connects to MongoDB
   if (!user) return apiError("UNAUTHORIZED", "Please log in", 401);
-  if (planFor(user).id !== "pro") {
+  if (!planFor(user).csvExport) {
     return apiError(
       "PLAN_REQUIRED",
-      "CSV export is part of the Pro plan (free during our launch offer). Switch in Plan & billing.",
+      "CSV export is part of the Pro and Business plans (free during our launch offer). Switch in Plan & billing.",
       403,
     );
   }

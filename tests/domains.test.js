@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { PLANS } from "@/lib/plans";
 
 // Custom domains (lib/domains.js, app/api/domains, app/[code]/route.js).
 // Real MongoDB and Redis from .env.local; Vercel is never called: the
@@ -227,11 +228,21 @@ describe("POST /api/domains", () => {
     expect(await DomainModel.exists({ hostname: host("down") })).toBeNull();
   });
 
-  it("stops at the plan's limit (3 on Pro)", async () => {
+  // Pro's domains in the order they are added: "go" (added above), "two",
+  // "three" (later tests use "two"), then "extra-4"… up to the plan's limit.
+  const proDomains = [
+    "go",
+    "two",
+    "three",
+    ...Array.from({ length: PLANS.pro.customDomains - 3 }, (_, i) => `extra-${i + 4}`),
+  ];
+
+  it(`stops at the plan's limit (${PLANS.pro.customDomains} on Pro)`, async () => {
     await loginAs(pro);
-    expect((await addDomain(host("two"))).res.status).toBe(201);
-    expect((await addDomain(host("three"))).res.status).toBe(201);
-    const { res, body } = await addDomain(host("four"));
+    for (const name of proDomains.slice(1)) {
+      expect((await addDomain(host(name))).res.status, name).toBe(201);
+    }
+    const { res, body } = await addDomain(host("over"));
     expect(res.status).toBe(409);
     expect(body.error.code).toBe("DOMAIN_LIMIT_REACHED");
   });
@@ -239,8 +250,8 @@ describe("POST /api/domains", () => {
   it("lists only your own domains", async () => {
     await loginAs(pro);
     const body = await (await LIST()).json();
-    expect(body.limit).toBe(3);
-    expect(body.domains.map((d) => d.hostname)).toEqual([host("go"), host("two"), host("three")]);
+    expect(body.limit).toBe(PLANS.pro.customDomains);
+    expect(body.domains.map((d) => d.hostname)).toEqual(proDomains.map(host));
     await loginAs(other);
     expect((await (await LIST()).json()).domains).toEqual([]);
   });

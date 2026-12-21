@@ -106,7 +106,7 @@ export default function DocsPage() {
             <li className="rounded-xl border border-white/10 bg-white/5 p-4">
               <b className="block">3. Stay in limits</b>
               <span className="text-zinc-400">
-                60 requests a minute per key (300 on Pro). Watch X-RateLimit-*.
+                60 requests a minute per key (600 on Pro, 2,000 on Business). Watch X-RateLimit-*.
               </span>
             </li>
           </ol>

@@ -115,6 +115,15 @@ describe("Pro launch offer needs Google", () => {
     const res = await setPlan(passwordUser, "free");
     expect(res.status).toBe(200);
   });
+
+  it("Business has the same Google rule as Pro", async () => {
+    const res = await setPlan(passwordUser, "business");
+    expect(res.status).toBe(403);
+    const body = await res.json();
+    expect(body.error.code).toBe("GOOGLE_REQUIRED");
+    expect(body.error.message).toMatch(/Business/);
+    expect((await UserModel.findById(passwordUser._id).lean()).plan).toBe("free");
+  });
 });
 
 describe("publicUser", () => {

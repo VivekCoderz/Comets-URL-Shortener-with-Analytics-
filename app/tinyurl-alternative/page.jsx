@@ -70,8 +70,7 @@ export default function TinyUrlAlternativePage() {
             <>
               <Bullets
                 items={[
-                  "You need links on your own domain: custom domains are not available on CometURL yet.",
-                  `You need more than ${PLANS.pro.dailyLinks} new links a day: that is the Pro limit today.`,
+                  `You need more than ${PLANS.business.dailyLinks.toLocaleString("en-IN")} new links a day: that is the ${PLANS.business.name} limit today.`,
                   "You share one account with a team: there are no team workspaces yet.",
                 ]}
               />

@@ -3,13 +3,15 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { track } from "@/lib/analytics";
-import { PLANS } from "@/lib/plans";
+import { launchOfferNames, PLANS } from "@/lib/plans";
 
-// Free vs Pro cards (PRD FR-15, page /pricing and /dashboard/billing).
+// Free, Pro and Business cards (PRD FR-15, page /pricing and /dashboard/billing).
 // Logged-in users can switch plans here; guests are sent to sign up.
-// The free Pro launch offer needs a Google-linked account (me.googleLinked);
-// others are sent to Google first.
+// The free launch offer on paid plans needs a Google-linked account
+// (me.googleLinked); others are sent to Google first.
 // Test mode: no payment is taken (see app/api/billing/plan/route.js).
+// Pro is the highlighted card ("Most popular").
+const HIGHLIGHT = "pro";
 
 const priceFormat = new Intl.NumberFormat("en-IN", {
   style: "currency",
@@ -52,9 +54,9 @@ export default function PlanPicker({ dark = false }) {
       setMessage({
         ok: true,
         text:
-          planId === "pro"
-            ? "You are on Pro now. Enjoy the higher limits!"
-            : "You are back on the Free plan.",
+          planId === "free"
+            ? "You are back on the Free plan."
+            : `You are on ${PLANS[planId].name} now. Enjoy the higher limits!`,
       });
     } catch (error) {
       setMessage({ ok: false, text: error.message });
@@ -70,19 +72,30 @@ export default function PlanPicker({ dark = false }) {
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="grid gap-4 md:grid-cols-2">
+      <div className="grid gap-4 md:grid-cols-3">
         {Object.values(PLANS).map((plan) => {
           const current = me?.plan === plan.id;
-          const pro = plan.id === "pro";
+          const paid = plan.priceInr > 0;
+          const highlight = plan.id === HIGHLIGHT;
+          // Moving to a cheaper plan than the one you have now.
+          const downgrade = me ? plan.priceInr < (PLANS[me.plan]?.priceInr ?? 0) : false;
           return (
             <section
               key={plan.id}
               className={`relative flex flex-col gap-4 rounded-2xl border p-6 ${card} ${
-                pro ? "ring-2 ring-orange-500" : ""
+                highlight ? "ring-2 ring-orange-500" : ""
               }`}
             >
-              {pro && (
-                <span className="absolute -top-3 left-6 rounded-full bg-linear-to-r from-orange-500 to-orange-600 px-3 py-0.5 text-xs font-semibold text-white">
+              {paid && (plan.launchOffer || highlight) && (
+                <span
+                  className={`absolute -top-3 left-6 rounded-full px-3 py-0.5 text-xs font-semibold ${
+                    highlight
+                      ? "bg-linear-to-r from-orange-500 to-orange-600 text-white"
+                      : dark
+                        ? "bg-white/15 text-white"
+                        : "bg-zinc-900 text-white"
+                  }`}
+                >
                   {plan.launchOffer ? "Launch offer · Free for now" : "Most popular"}
                 </span>
               )}
@@ -130,15 +143,19 @@ export default function PlanPicker({ dark = false }) {
                     onClick={() => track("upgrade_cta_click", { plan: plan.id })}
                     className="rounded-xl bg-linear-to-r from-orange-500 to-orange-600 px-4 py-2.5 text-center text-sm font-semibold text-white hover:opacity-90"
                   >
-                    {pro ? (plan.launchOffer ? "Sign up and get Pro free" : "Start with Pro") : "Sign up free"}
+                    {paid
+                      ? plan.launchOffer
+                        ? `Sign up and get ${plan.name} free`
+                        : `Start with ${plan.name}`
+                      : "Sign up free"}
                   </Link>
-                  {pro && plan.launchOffer && (
+                  {paid && plan.launchOffer && (
                     <p className={`text-xs ${muted}`}>
-                      Sign up with Google to get Pro free.
+                      Sign up with Google to get {plan.name} free.
                     </p>
                   )}
                 </div>
-              ) : pro && plan.launchOffer && !current && !me.googleLinked ? (
+              ) : paid && plan.launchOffer && !current && !me.googleLinked ? (
                 // The free launch offer needs a Google-linked account (the API
                 // answers GOOGLE_REQUIRED otherwise), so send them to Google first.
                 <div className="flex flex-col gap-2">
@@ -149,12 +166,12 @@ export default function PlanPicker({ dark = false }) {
                     onClick={() => track("upgrade_cta_click", { plan: plan.id })}
                     className="rounded-xl bg-linear-to-r from-orange-500 to-orange-600 px-4 py-2.5 text-center text-sm font-semibold text-white hover:opacity-90"
                   >
-                    Continue with Google to get Pro free
+                    Continue with Google to get {plan.name} free
                   </a>
                   <p className={`text-xs ${muted}`}>
                     Use the same email as this account ({me.email}). After that,
                     you sign in with Google instead of your password. Then come
-                    back here and tap &quot;Get Pro free&quot;.
+                    back here and tap &quot;Get {plan.name} free&quot;.
                   </p>
                 </div>
               ) : current ? (
@@ -169,7 +186,7 @@ export default function PlanPicker({ dark = false }) {
                   disabled={busy !== null}
                   onClick={() => choose(plan.id)}
                   className={`rounded-xl px-4 py-2.5 text-sm font-semibold disabled:opacity-60 ${
-                    pro
+                    paid && !downgrade
                       ? "bg-linear-to-r from-orange-500 to-orange-600 text-white hover:opacity-90"
                       : dark
                         ? "border border-white/20 hover:bg-white/10"
@@ -178,11 +195,11 @@ export default function PlanPicker({ dark = false }) {
                 >
                   {busy === plan.id
                     ? "Switching…"
-                    : pro
-                      ? plan.launchOffer
-                        ? "Get Pro free"
-                        : "Upgrade to Pro"
-                      : "Switch to Free"}
+                    : downgrade
+                      ? `Switch to ${plan.name}`
+                      : plan.launchOffer
+                        ? `Get ${plan.name} free`
+                        : `Upgrade to ${plan.name}`}
                 </button>
               )}
             </section>
@@ -199,8 +216,8 @@ export default function PlanPicker({ dark = false }) {
         </p>
       )}
       <p className={`text-xs ${muted}`}>
-        {Object.values(PLANS).some((plan) => plan.launchOffer)
-          ? "Launch offer: Pro is free for now for accounts that sign in with Google, no card needed. If Pro becomes paid later, nothing is ever charged without you choosing to pay."
+        {launchOfferNames()
+          ? `Launch offer: ${launchOfferNames()} ${launchOfferNames().includes(" and ") ? "are" : "is"} free for now for accounts that sign in with Google, no card needed. If they become paid later, nothing is ever charged without you choosing to pay.`
           : "Switching plans takes effect at once."}
       </p>
     </div>

@@ -51,6 +51,8 @@ describe("page metadata", () => {
     for (const [path, load] of INDEXABLE) {
       const { metadata } = await load();
       expect(metadata.title, path).toEqual(expect.any(String));
+      // Google cuts titles after about 60 characters.
+      expect(metadata.title.length, `${path}: ${metadata.title}`).toBeLessThanOrEqual(60);
       expect(metadata.description?.length, path).toBeGreaterThan(50);
       expect(metadata.alternates.canonical, path).toBe(path);
       expect(metadata.robots, path).toBeUndefined();

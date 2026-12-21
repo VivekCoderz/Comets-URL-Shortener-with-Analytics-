@@ -276,7 +276,7 @@ describe("blog SEO", () => {
     const post = getPost("how-to-use-utm-parameters");
     const metadata = await generateMetadata({ params: Promise.resolve({ slug: post.slug }) });
     expect(metadata).toEqual(postMetadata(post));
-    expect(metadata.title).toBe(`${post.title} · CometURL`);
+    expect(metadata.title).toBe(`${post.seoTitle ?? post.title} · CometURL`);
     expect(metadata.description).toBe(post.description);
     expect(metadata.alternates.canonical).toBe("/blog/how-to-use-utm-parameters");
     expect(metadata.openGraph.type).toBe("article");
@@ -285,6 +285,8 @@ describe("blog SEO", () => {
 
     const titles = POSTS.map((p) => postMetadata(p).title);
     expect(new Set(titles).size).toBe(titles.length);
+    // Google cuts titles after about 60 characters (use seoTitle for long posts).
+    for (const title of titles) expect(title.length, title).toBeLessThanOrEqual(60);
   });
 
   it("shows the 404 page for an unknown slug", async () => {
@@ -293,7 +295,9 @@ describe("blog SEO", () => {
   });
 
   it("builds Article structured data, with dateModified only when set", () => {
-    const post = POSTS[0];
+    // A copy without dateModified, whatever the real post has.
+    const post = { ...POSTS[0] };
+    delete post.dateModified;
     const data = articleJsonLd(post);
     expect(data["@type"]).toBe("Article");
     expect(data.headline).toBe(post.title);

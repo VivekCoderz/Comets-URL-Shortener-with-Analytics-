@@ -6,7 +6,7 @@ import { pageMetadata } from "@/lib/site";
 // Only facts about CometURL are stated; for other services we point people
 // to their own pricing page instead of quoting limits that may change.
 const path = "/bitly-alternative";
-const title = "Free Bitly Alternative: Short Links, QR Codes & Analytics · CometURL";
+const title = "Free Bitly Alternative with QR Codes & Analytics · CometURL";
 const description =
   "Looking for a free Bitly alternative? CometURL gives you short links with custom names, QR codes with your logo, click analytics, smart routing and an API.";
 
@@ -29,11 +29,11 @@ const INCLUDED = [
   ["Device / country routing and A/B split", "Yes"],
   ["Link safety checks (Google Safe Browsing + risk score)", "Yes"],
   ["Developer REST API", "Yes, with API keys"],
-  ["Price", "Free (Pro with higher limits is also free during our launch offer)"],
+  ["Price", "Free (Pro and Business, with custom domains and higher limits, are also free during our launch offer)"],
 ];
 
 const FAQ = [
-  ["Is CometURL really free?", "Yes. The free plan includes short links, custom names, QR codes with logo, analytics and the API. Pro, with higher limits, is free too during our launch offer."],
+  ["Is CometURL really free?", "Yes. The free plan includes short links, custom names, QR codes with logo, analytics and the API. Pro and Business, with custom domains and higher limits, are free too during our launch offer."],
   ["Can I move my existing Bitly links?", "A short link can't change its domain, so old bit.ly links keep pointing to Bitly. Create new CometURL links for your destinations and use them from now on."],
   ["Is CometURL better than Bitly?", "It depends on what you need. Bitly is a large, established service with many integrations. CometURL focuses on a generous free plan, QR codes, smart routing and link safety. Compare both for your use."],
   ["Do you have an API like Bitly?", "Yes. A REST API with API keys, rate limits, an OpenAPI spec and interactive docs at /docs."],

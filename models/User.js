@@ -30,7 +30,8 @@ const userSchema = new Schema(
 
     name: { type: String, trim: true },
 
-    plan: { type: String, required: true, enum: ["free", "pro"], default: "free" },
+    // The ids of PLANS in lib/plans.js.
+    plan: { type: String, required: true, enum: ["free", "pro", "business"], default: "free" },
 
     // Free users get 50 links per day. The Pro value is still TBD in the PRD.
     dailyLinkLimit: { type: Number, required: true, default: 50 },
