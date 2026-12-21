@@ -4,7 +4,7 @@ import { pageMetadata } from "@/lib/site";
 // /instagram-bio-link: for "instagram bio link", "link in bio shortener",
 // "short link for instagram".
 const path = "/instagram-bio-link";
-const title = "Free Short Link for Instagram Bio with Click Tracking · CometURL";
+const title = "Free Instagram Bio Link with Click Tracking · CometURL";
 const description =
   "Make a short, clean link for your Instagram bio, stories and posts. Choose your own name, see how many followers clicked, and change it anytime.";
 

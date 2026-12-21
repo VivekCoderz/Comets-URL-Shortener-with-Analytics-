@@ -6,7 +6,7 @@ import { pageMetadata } from "@/lib/site";
 // Only facts about CometURL are stated; for other services we point people
 // to their own pricing page instead of quoting limits that may change.
 const path = "/bitly-alternative";
-const title = "Free Bitly Alternative: Short Links, QR Codes & Analytics · CometURL";
+const title = "Free Bitly Alternative with QR Codes & Analytics · CometURL";
 const description =
   "Looking for a free Bitly alternative? CometURL gives you short links with custom names, QR codes with your logo, click analytics, smart routing and an API.";
 

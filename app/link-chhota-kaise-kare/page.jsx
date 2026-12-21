@@ -6,7 +6,7 @@ import { pageMetadata } from "@/lib/site";
 // "url short kaise kare", "लिंक छोटा कैसे करें". The title uses both the
 // Roman (Hinglish) and Devanagari spellings, because people search both.
 const path = "/link-chhota-kaise-kare";
-const title = "Link Chhota Kaise Kare? लिंक छोटा कैसे करें (Free, 10 सेकंड में) · CometURL";
+const title = "Link Chhota Kaise Kare? लिंक छोटा कैसे करें · CometURL";
 const description =
   "लंबा लिंक छोटा कैसे करें: CometURL पर लिंक पेस्ट करें और 10 सेकंड में फ्री छोटा लिंक, QR कोड और क्लिक की गिनती पाएं। WhatsApp, Instagram और YouTube के लिए।";
 

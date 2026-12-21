@@ -20,7 +20,9 @@ import { pageMetadata } from "@/lib/site";
 // Title, description and canonical URL for /compare/<slug>.
 export function compareMetadata(competitor) {
   return pageMetadata({
-    title: `CometURL vs ${competitor.name}: Plans, Analytics and Limits Compared · CometURL`,
+    // No "· CometURL" at the end: the name is already first, and Google cuts
+    // titles after about 60 characters.
+    title: `CometURL vs ${competitor.name}: Plans, Analytics and Limits Compared`,
     description: `CometURL and ${competitor.name} side by side: free plan, pricing, analytics, custom domains, QR codes, API, bulk links and teams, with a source for every ${competitor.name} fact (checked ${CHECKED_ON}).`,
     path: comparePath(competitor.slug),
   });

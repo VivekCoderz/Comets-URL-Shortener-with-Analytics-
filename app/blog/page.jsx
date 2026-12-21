@@ -5,7 +5,7 @@ import { getAllPosts, postPath } from "@/lib/blog";
 import { SITE_NAME, siteUrl } from "@/lib/site";
 
 // /blog: every post as a card, newest first (posts live in lib/blog/posts).
-const title = "Blog: Guides to Short Links, QR Codes and Link Tracking · CometURL";
+const title = "Blog: Short Links, QR Codes and Link Tracking · CometURL";
 const description =
   "Practical guides to shortening links, QR codes, click tracking, UTM parameters and branded links, with examples for WhatsApp, Instagram, college fests and small shops.";
 

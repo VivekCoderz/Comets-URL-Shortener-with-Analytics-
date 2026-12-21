@@ -8,7 +8,7 @@ import { PLANS } from "@/lib/plans";
 // app/dashboard/links/bulk/page.jsx). Limits are read from lib/plans.js and
 // lib/bulk.js so this page can't drift from the real numbers.
 const path = "/bulk-url-shortener";
-const title = "Bulk URL Shortener: Shorten Many Links at Once from a List or CSV · CometURL";
+const title = "Bulk URL Shortener: Shorten a List or CSV · CometURL";
 const description =
   `Shorten up to ${BULK_MAX_ITEMS} links at once on CometURL. Paste a list or upload a CSV, add custom aliases, then copy the short links or download the results as CSV. Free account.`;
 
