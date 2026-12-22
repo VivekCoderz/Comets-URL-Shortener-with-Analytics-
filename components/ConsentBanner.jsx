@@ -99,12 +99,15 @@ function ConsentManager({ gaId }) {
         />
       )}
       {showBar && (
-        // Fixed to the bottom, so it never pushes the page around.
+        // Fixed to the bottom, so it never pushes the page around. On the
+        // dashboard it starts beside the sidebar (w-64), not over "Log out".
         <div
           role="dialog"
           aria-labelledby="consent-title"
           aria-describedby="consent-text"
-          className="fixed inset-x-0 bottom-0 z-50 border-t border-white/10 bg-zinc-900 px-4 py-4 text-sm text-white shadow-2xl sm:px-8"
+          className={`fixed inset-x-0 bottom-0 z-50 border-t border-white/10 bg-zinc-900 px-4 py-4 text-sm text-white shadow-2xl sm:px-8 ${
+            pathname?.startsWith("/dashboard") ? "lg:left-64" : ""
+          }`}
         >
           <div className="mx-auto flex w-full max-w-6xl flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>

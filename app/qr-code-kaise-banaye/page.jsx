@@ -17,7 +17,7 @@ const STEPS = [
   ["Copy your link", "The website, YouTube video, Google Form, menu or map location you want people to open."],
   ["Paste it above and press Shorten", "Your short link is ready in a few seconds. No sign-up needed."],
   ["Design the QR code", "Below the short link, pick colours, add your logo (PNG or JPG) and choose a size from 128 to 1024 pixels."],
-  ["Download and test it", "Press Download PNG, then scan it with your own phone before you print or share it."],
+  ["Download and test it", "Choose PNG, SVG or JPG (SVG is best for printing) and press Download, then scan it with your own phone before you print or share it."],
 ];
 
 const FAQ = [

@@ -2,6 +2,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import { Suspense } from "react";
 import "./globals.css";
 import ConsentBanner from "@/components/ConsentBanner";
+import SiteTracker from "@/components/SiteTracker";
 import { getEnv } from "@/lib/env";
 import { OG_IMAGE, SITE_DESCRIPTION, SITE_NAME, SITE_TITLE } from "@/lib/site";
 
@@ -64,6 +65,10 @@ export default function RootLayout({ children }) {
             is set). It reads the page address, so it streams in inside Suspense. */}
         <Suspense fallback={null}>
           <ConsentBanner />
+        </Suspense>
+        {/* Our own visit counter for the admin page (no cookies). */}
+        <Suspense fallback={null}>
+          <SiteTracker />
         </Suspense>
       </body>
     </html>

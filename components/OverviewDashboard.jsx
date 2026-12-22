@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import AnalyticsBreakdownCharts from "@/components/charts/AnalyticsBreakdownCharts";
 import DailyChart from "@/components/charts/DailyChart";
 import { GroupPicker, longDay, RangePicker, rangeLabel, rangeQuery } from "@/components/charts/RangePicker";
+import GettingStarted from "@/components/GettingStarted";
 import InsightsPanel from "@/components/InsightsPanel";
 
 // The dashboard overview (PRD FR-14, page /dashboard): cards, clicks per day
@@ -67,11 +68,11 @@ export default function OverviewDashboard() {
               : `All your links, last ${selection.range} days (India time).`}
           </p>
         </div>
-        <div className="flex items-start gap-2">
+        <div className="flex flex-wrap items-start gap-2">
           <RangePicker selection={selection} onChange={setSelection} />
           <Link
             href="/dashboard/links"
-            className="rounded-lg bg-linear-to-r from-orange-500 to-orange-600 px-4 py-2 text-sm font-semibold text-white hover:opacity-90"
+            className="rounded-lg bg-linear-to-r from-orange-500 to-orange-600 px-4 py-2 text-sm font-semibold whitespace-nowrap text-white hover:opacity-90"
           >
             + New link
           </Link>
@@ -86,6 +87,9 @@ export default function OverviewDashboard() {
           {error}
         </p>
       )}
+
+      {/* First steps for new accounts; hides itself when they are done. */}
+      {totals && <GettingStarted totals={totals} />}
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Card
@@ -188,7 +192,8 @@ export default function OverviewDashboard() {
         )}
       </section>
 
-      {data && (
+      {/* Four empty boxes say nothing, so wait for the first click. */}
+      {totals?.clicks > 0 && (
         <AnalyticsBreakdownCharts
           byCountry={data.breakdowns.country}
           byReferrer={data.breakdowns.referrer}

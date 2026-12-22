@@ -18,6 +18,7 @@ Built by **Team Comets** (Elite Batch, Project 1): Tripti Mittal and Vivek Garg.
 - **Link Guardian**: every destination gets a 0–100 risk score with readable reasons (look-alike brands such as `paypal-login.xyz`, raw IPs, punycode, program downloads, hidden redirects…), worked out from the URL text only: the server never opens a possibly harmful page. A warning, never a block (only Google Web Risk blocks). Visitors can report a link at `/report` (rate-limited, one report per person per link); the owner sees scores and reports on `/dashboard/guardian`.
 - **Smart routing**: per-link rules by device, OS or country ("iPhone → App Store"), an A/B split over 2–4 URLs by weight with real per-variant results, a scheduled start time and a fallback URL that replaces the "expired" page.
 - **Smart insights**: week-over-week trend, a 7-day forecast (least-squares trend with a likely range, labelled as an estimate), spikes (z-score), the best hour to share (IST) and rising links, all computed from real clicks in `lib/insights.js`. Cards only appear when the data supports them.
+- **Admin page** (`/dashboard/admin`, emails in `ADMIN_EMAILS`): who is on the site right now, where they came from (Instagram, LinkedIn, Google…), country, pages and actions, most used services, sign-ups per source. Updates by itself. Our own visits only, no cookies, deleted after 90 days.
 - **Activity log**: logins, failed logins, API key, plan and link changes on `/dashboard/activity` (90 days, salted IP hash only).
 - **Productivity**: UTM builder with quick picks in the link form, and a Ctrl+K command palette to jump to any page or find a link.
 - **Continue with Google**: OAuth 2.0 code flow with PKCE, state and nonce; Google's ID token verified with `jose` (no extra package). Hidden until the Google keys are set.
@@ -79,7 +80,7 @@ Why this shape: the redirect is the hot path, so it only touches Redis; MongoDB 
 | API key leaks | Keys shown once, stored only as SHA-256; scopes; per-key rate limit; revocable |
 | Clickjacking, XSS, sniffing | CSP, `X-Frame-Options: DENY`, `nosniff`, HSTS, strict `Referrer-Policy`, `Permissions-Policy` |
 | CSV/formula injection in exports | Cells starting with `= + - @` are prefixed with `'` |
-| Privacy | The raw IP is never stored: only SHA-256(IP + UA + secret salt + day); raw clicks expire after 180 days |
+| Privacy | The raw IP is never stored: only SHA-256(IP + UA + secret salt + day); raw clicks expire after 180 days, visits to our own pages after 90 |
 | Race conditions | Click limit, daily link quota and rate limits all use atomic Redis `INCR` |
 
 ## Going live: Google sign-in and Search Console
@@ -228,7 +229,7 @@ This is the contract every member builds against (PRD v1.6, section 9). Change i
 | POST | `/api/cron/flush-clicks` | `CRON_SECRET` | Process queued click events (every minute) | 6 |
 | GET | `/api/links/:id/analytics` | JWT | `?range=7d\|30d\|90d` → totals (clicks, unique, refreshes), daily series, breakdowns | 7 |
 | GET | `/api/analytics/overview` | JWT | Totals across all links, top links | 14 |
-| GET | `/api/links/:id/qr` | JWT | `?size=128–1024` → PNG with the saved QR style. TBD: how guests get their QR | 10 |
+| GET | `/api/links/:id/qr` | JWT | `?size=128–1024&format=…` (`png`, `svg` or `jpg`) → the file with the saved QR style (PNG by default). TBD: how guests get their QR | 10 |
 | POST | `/api/keys` | JWT | `{ name, scopes }` → full key (shown once) | 12 |
 | GET | `/api/keys` | JWT | List keys (prefix, scopes, lastUsedAt) | 12 |
 | DELETE | `/api/keys/:id` | JWT | Revoke key | 12 |
@@ -245,6 +246,10 @@ This is the contract every member builds against (PRD v1.6, section 9). Change i
 | GET | `/api/links/:id/routing` | JWT | Smart routing setup + clicks per A/B variant | added |
 | PUT | `/api/links/:id/routing` | JWT | `{ rules?, variants?, fallbackUrl?, activatesAt? }`; every URL validated and Web Risk checked | added |
 | GET | `/api/analytics/insights` | JWT | Trend, forecast, spikes, peak hour, insight cards | added |
+| POST | `/api/visit` | — | A page of our own site was opened, used or is still open → `{ known }` | added |
+| GET | `/api/admin/overview` | Admin | Accounts, links, clicks and activity of the whole site | added |
+| GET | `/api/admin/live` | Admin | Who is on the site now and what just happened; `?visit=` for one visitor's steps | added |
+| GET | `/api/admin/traffic` | Admin | `?range=today\|7d\|30d` → visits, sources, countries, services | added |
 | GET | `/api/audit` | JWT | Own activity log, `?before=` for older entries | added |
 
 ### Status codes

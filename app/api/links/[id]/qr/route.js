@@ -10,17 +10,20 @@ import {
   QR_DEFAULT_STYLE,
   qrColorsSchema,
   qrFilename,
+  qrFormatSchema,
+  QR_FORMATS,
   qrSizeSchema,
   qrUrlFor,
 } from "@/lib/qr";
-import { checkLogoImage, renderQrPng } from "@/lib/qrImage";
+import { checkLogoImage, pngToJpg, renderQrPng } from "@/lib/qrImage";
+import { renderQrSvg } from "@/lib/qrSvg";
 import { firstIssue } from "@/lib/validators";
 import { LinkModel } from "@/models/Link";
 import { QrLogoModel } from "@/models/QrLogo";
 
 // QR code for a logged-in user's link (PRD FR-10, board task CMT-38).
 //
-//   GET /api/links/[id]/qr?size=512  →  the PNG file (download)
+//   GET /api/links/[id]/qr?size=512&format=png|svg|jpg  →  the file (download)
 //   PUT /api/links/[id]/qr           →  save colours and logo with the link
 //
 // Guests have no account, so their QR is made in the browser instead
@@ -39,15 +42,18 @@ function logoUrlFor(linkId) {
   return `/api/links/${linkId}/qr/logo`;
 }
 
-// GET → 200 image/png, downloaded as qr-<code>.png.
+// GET → 200, downloaded as qr-<code>.png (or .svg / .jpg with ?format=…).
 // A QR for an expired or disabled link still downloads (PRD FR-10); the
 // redirect itself shows the expired page when someone scans it.
 export async function GET(request, { params }) {
   const user = await getCurrentUser(); // also connects to MongoDB
   if (!user) return apiError("UNAUTHORIZED", "Please log in", 401);
 
-  const size = qrSizeSchema.safeParse(new URL(request.url).searchParams.get("size") ?? undefined);
+  const query = new URL(request.url).searchParams;
+  const size = qrSizeSchema.safeParse(query.get("size") ?? undefined);
   if (!size.success) return apiError("VALIDATION_ERROR", firstIssue(size.error), 400);
+  const format = qrFormatSchema.safeParse(query.get("format") ?? undefined);
+  if (!format.success) return apiError("VALIDATION_ERROR", firstIssue(format.error), 400);
 
   const { id } = await params; // in Next.js 16, params is a Promise
   const link = await findOwnLink(id, user);
@@ -58,19 +64,23 @@ export async function GET(request, { params }) {
   const bgColor = link.qrStyle?.bgColor ?? QR_DEFAULT_STYLE.bgColor;
   const logo = link.qrStyle?.logoUrl ? await QrLogoModel.findOne({ linkId: link._id }).lean() : null;
 
-  const png = await renderQrPng({
-    text: qrUrlFor(shortUrlFor(link.code, link.domain)),
-    size: size.data,
-    fgColor,
-    bgColor,
-    logo: logo ? Buffer.from(logo.data.buffer ?? logo.data) : null,
-  });
+  const logoBytes = logo ? Buffer.from(logo.data.buffer ?? logo.data) : null;
+  const design = { text: qrUrlFor(shortUrlFor(link.code, link.domain)), size: size.data, fgColor, bgColor };
 
-  return new Response(new Uint8Array(png), {
+  let file;
+  if (format.data === "svg") {
+    const logoDataUrl = logo ? `data:${logo.contentType};base64,${logoBytes.toString("base64")}` : null;
+    file = renderQrSvg({ ...design, logoDataUrl });
+  } else {
+    const png = await renderQrPng({ ...design, logo: logoBytes });
+    file = new Uint8Array(format.data === "jpg" ? await pngToJpg(png) : png);
+  }
+
+  return new Response(file, {
     headers: {
-      "Content-Type": "image/png",
+      "Content-Type": QR_FORMATS[format.data].contentType,
       // "attachment" makes the browser save the file instead of opening it.
-      "Content-Disposition": `attachment; filename="${qrFilename(link.code)}"`,
+      "Content-Disposition": `attachment; filename="${qrFilename(link.code, format.data)}"`,
       // The image changes when the style is saved, so never reuse an old copy.
       "Cache-Control": "private, no-store",
     },

@@ -17,7 +17,7 @@ export const metadata = pageMetadata({ title, description, path });
 const STEPS = [
   ["Put your menu online", "Upload the menu PDF or photo to Google Drive and share it with \"Anyone with the link\", or use your website's menu page. Copy the link."],
   ["Log in and shorten it", "Use a free account, so you can change the link later. Paste the menu link above and pick a name like cafe-menu."],
-  ["Design the QR code", "Add your logo and brand colours, then press Download PNG."],
+  ["Design the QR code", "Add your logo and brand colours, then download it (choose SVG for printing)."],
   ["Print it on every table", "Table tents, the counter, the door and takeaway bags. Then check the scans in your dashboard."],
 ];
 

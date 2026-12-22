@@ -11,20 +11,23 @@ import {
   QR_DEFAULT_SIZE,
   QR_DEFAULT_STYLE,
   QR_ERROR_LEVEL,
+  QR_FORMATS,
   QR_MARGIN,
   QR_SIZE_PRESETS,
   qrFilename,
   qrLayout,
   qrUrlFor,
 } from "@/lib/qr";
+import { renderQrSvg } from "@/lib/qrSvg";
+import QrDestination from "@/components/QrDestination";
 
 // QR designer (PRD FR-10, board task CMT-38): colours, centre logo, live
-// preview, size presets and PNG download.
+// preview, size presets and PNG / SVG / JPG download.
 //
 // Two modes:
-//   guest – nothing is saved. The PNG is made right here in the browser.
+//   guest – nothing is saved. The file is made right here in the browser.
 //   owner – logged-in user's link. "Save" stores the style with the link
-//           (PUT /api/links/[id]/qr) and "Download" gets the PNG from the server
+//           (PUT /api/links/[id]/qr) and "Download" gets the file from the server
 //           (GET /api/links/[id]/qr), so the saved QR is what gets printed.
 //
 // The preview uses the same rules as the server (lib/qr.js): level H, same
@@ -86,11 +89,31 @@ function loadImage(src) {
   });
 }
 
+// Ready-made colour pairs, all far above MIN_CONTRAST. The first is the default.
+const COLOR_PRESETS = [
+  { name: "Black", fgColor: QR_DEFAULT_STYLE.fgColor, bgColor: QR_DEFAULT_STYLE.bgColor },
+  { name: "Navy", fgColor: "#050b2b", bgColor: "#fff4e8" },
+  { name: "Blue", fgColor: "#1748b8", bgColor: "#ffffff" },
+  { name: "Green", fgColor: "#14532d", bgColor: "#f0fdf4" },
+  { name: "Maroon", fgColor: "#7f1d1d", bgColor: "#fff7ed" },
+];
+
+// The logo as "data:image/…;base64,…", to store it inside an SVG file.
+async function readAsDataUrl(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = () => reject(reader.error);
+    reader.readAsDataURL(file);
+  });
+}
+
 export default function QrDesigner({
   mode,
   code,
   shortUrl,
   linkId = null,
+  longUrl = null,
   initialStyle = null,
 }) {
   const isOwner = mode === "owner";
@@ -104,6 +127,7 @@ export default function QrDesigner({
   const [fgColor, setFgColor] = useState(saved.fgColor);
   const [bgColor, setBgColor] = useState(saved.bgColor);
   const [size, setSize] = useState(QR_DEFAULT_SIZE);
+  const [format, setFormat] = useState("png"); // a key of QR_FORMATS
   // A newly picked logo file (not saved yet), and the address used to preview it.
   const [logoFile, setLogoFile] = useState(null);
   const [logoSrc, setLogoSrc] = useState(saved.logoUrl);
@@ -200,17 +224,27 @@ export default function QrDesigner({
     }
   }
 
-  // Guest download: turn the canvas into a PNG file and save it.
-  function handleGuestDownload() {
+  // Guest download: make the file here in the browser and save it.
+  async function handleGuestDownload() {
     track("qr_download"); // optional analytics, only with consent
-    canvasRef.current.toBlob((blob) => {
+    const { contentType } = QR_FORMATS[format];
+    try {
+      let blob;
+      if (format === "svg") {
+        const logoDataUrl = logoFile ? await readAsDataUrl(logoFile) : null;
+        blob = new Blob([renderQrSvg({ text, size, fgColor, bgColor, logoDataUrl })], { type: contentType });
+      } else {
+        blob = await new Promise((resolve) => canvasRef.current.toBlob(resolve, contentType, 0.95));
+      }
       const url = URL.createObjectURL(blob);
       const anchor = document.createElement("a");
       anchor.href = url;
-      anchor.download = qrFilename(code);
+      anchor.download = qrFilename(code, format);
       anchor.click();
       URL.revokeObjectURL(url);
-    }, "image/png");
+    } catch {
+      setStatus({ type: "error", message: "Could not make the file. Please try again." });
+    }
   }
 
   const buttonClass =
@@ -230,8 +264,33 @@ export default function QrDesigner({
         </p>
       </div>
 
-      <div className="flex flex-1 flex-col gap-4">
+      <div className="flex min-w-0 flex-1 flex-col gap-4">
         <h2 className="text-lg font-semibold">QR code</h2>
+
+        {/* Dynamic QR: the printed code stays the same, only where it opens changes. */}
+        {isOwner && longUrl && <QrDestination linkId={linkId} longUrl={longUrl} />}
+
+        <div role="group" aria-label="Ready-made colours" className="flex flex-wrap gap-2">
+          {COLOR_PRESETS.map((preset) => (
+            <button
+              key={preset.name}
+              type="button"
+              aria-pressed={fgColor === preset.fgColor && bgColor === preset.bgColor}
+              onClick={() => {
+                setFgColor(preset.fgColor);
+                setBgColor(preset.bgColor);
+              }}
+              className="flex items-center gap-1.5 rounded-lg border border-zinc-200 px-2.5 py-1.5 text-sm hover:bg-zinc-50 aria-pressed:border-orange-500 aria-pressed:bg-orange-50 aria-pressed:text-orange-700"
+            >
+              <span
+                aria-hidden="true"
+                className="h-4 w-4 rounded border-4"
+                style={{ backgroundColor: preset.bgColor, borderColor: preset.fgColor }}
+              />
+              {preset.name}
+            </button>
+          ))}
+        </div>
 
         <div className="flex flex-wrap gap-4">
           <label className="flex items-center gap-2 text-sm">
@@ -291,15 +350,36 @@ export default function QrDesigner({
         </div>
 
         <fieldset className="flex flex-wrap items-center gap-2 text-sm">
-          <legend className="sr-only">PNG size</legend>
-          <span className="mr-1 text-zinc-600">Size</span>
+          <legend className="sr-only">File type</legend>
+          <span aria-hidden="true" className="mr-1 text-zinc-600">File</span>
+          {Object.entries(QR_FORMATS).map(([id, { label }]) => (
+            <button
+              key={id}
+              type="button"
+              aria-pressed={format === id}
+              onClick={() => setFormat(id)}
+              className={`rounded-lg border px-3 py-1.5 ${
+                format === id
+                  ? "border-orange-500 bg-orange-50 text-orange-700"
+                  : "border-zinc-200 hover:bg-zinc-50"
+              }`}
+            >
+              {label}
+            </button>
+          ))}
+          <span className="text-xs text-zinc-500">{QR_FORMATS[format].hint}</span>
+        </fieldset>
+
+        <fieldset className="flex flex-wrap items-center gap-2 text-sm">
+          <legend className="sr-only">Size in pixels</legend>
+          <span aria-hidden="true" className="mr-1 text-zinc-600">Size</span>
           {QR_SIZE_PRESETS.map((preset) => (
             <button
               key={preset}
               type="button"
               aria-pressed={size === preset}
               onClick={() => setSize(preset)}
-              className={`rounded-lg border px-3 py-1 ${
+              className={`rounded-lg border px-3 py-1.5 ${
                 size === preset
                   ? "border-orange-500 bg-orange-50 text-orange-700"
                   : "border-zinc-200 hover:bg-zinc-50"
@@ -330,12 +410,12 @@ export default function QrDesigner({
               </span>
             ) : (
               <a
-                href={`/api/links/${linkId}/qr?size=${size}`}
-                download={qrFilename(code)}
+                href={`/api/links/${linkId}/qr?size=${size}&format=${format}`}
+                download={qrFilename(code, format)}
                 onClick={() => track("qr_download")}
                 className={`${buttonClass} bg-linear-to-r from-orange-500 to-orange-600 text-white hover:opacity-90`}
               >
-                ⬇ Download PNG
+                ⬇ Download {QR_FORMATS[format].label}
               </a>
             )
           ) : (
@@ -344,7 +424,7 @@ export default function QrDesigner({
               onClick={handleGuestDownload}
               className={`${buttonClass} bg-linear-to-r from-orange-500 to-orange-600 text-white hover:opacity-90`}
             >
-              ⬇ Download PNG
+              ⬇ Download {QR_FORMATS[format].label}
             </button>
           )}
         </div>

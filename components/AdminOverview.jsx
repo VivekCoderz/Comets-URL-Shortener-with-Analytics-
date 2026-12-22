@@ -1,86 +1,27 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
-import { AUDIT_LABELS, describeAudit } from "@/lib/auditLabels";
+import LivePanel, { ADMIN_LABELS } from "@/components/admin/LivePanel";
+import TrafficPanel from "@/components/admin/TrafficPanel";
+import { box, number, Section, StatCard, when } from "@/components/admin/ui";
+import { useLive } from "@/components/admin/useLive";
+import { describeAudit } from "@/lib/auditLabels";
 
-// The admin page (/dashboard/admin): sign-ups, logins, links, clicks and
-// recent activity across the whole site, from GET /api/admin/overview
-// (lib/admin.js). Only data the app already saves; no visitor tracking.
+// The admin page (/dashboard/admin). Every part loads itself again and again
+// (components/admin/useLive.js), so nothing needs a reload:
+//   Live now    LivePanel     who is on the site, every 5 seconds
+//   Visitors    TrafficPanel  sources, countries, services, every 15 seconds
+//   the rest    this file     sign-ups, links, clicks and activity across the
+//                             whole site, from GET /api/admin/overview (lib/admin.js)
 
-const numberFormat = new Intl.NumberFormat("en-IN");
-const timeFormat = new Intl.DateTimeFormat("en-IN", {
-  day: "numeric",
-  month: "short",
-  hour: "2-digit",
-  minute: "2-digit",
-  timeZone: "Asia/Kolkata",
-});
+const OVERVIEW_MS = 15_000;
 const dayFormat = new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short", timeZone: "UTC" });
 
-// The user's Activity page says "Created your account"; here it's someone else.
-const ADMIN_LABELS = { ...AUDIT_LABELS, signup: ["🎉", "Signed up"] };
-
-const box = "rounded-2xl border border-zinc-200 bg-white shadow-sm";
-
-function StatCard({ label, value, note }) {
-  return (
-    <div className="rounded-xl border border-zinc-200 bg-white p-4">
-      <p className="text-xs text-zinc-500">{label}</p>
-      <p className="mt-1 text-2xl font-semibold">{numberFormat.format(value)}</p>
-      {note && <p className="mt-0.5 text-xs text-zinc-500">{note}</p>}
-    </div>
-  );
-}
-
-function Section({ title, note, children }) {
-  return (
-    <section className="flex flex-col gap-3">
-      <div>
-        <h2 className="text-lg font-semibold">{title}</h2>
-        {note && <p className="text-sm text-zinc-500">{note}</p>}
-      </div>
-      {children}
-    </section>
-  );
-}
-
-function when(date) {
-  return date ? timeFormat.format(new Date(date)) : "—";
-}
-
 export default function AdminOverview() {
-  // undefined = loading, null = not an admin (404), else the overview
-  const [data, setData] = useState(undefined);
-  const [error, setError] = useState("");
-  // "Refresh" bumps `version`; the effect below loads again. Loading is shown
-  // until the answer for the newest version has arrived.
-  const [version, setVersion] = useState(0);
-  const [loadedVersion, setLoadedVersion] = useState(-1);
-  const loading = loadedVersion !== version;
+  const { data: body, error, missing } = useLive("/api/admin/overview", OVERVIEW_MS);
+  const data = body?.overview;
 
-  useEffect(() => {
-    let ignore = false;
-    fetch("/api/admin/overview", { cache: "no-store" })
-      .then(async (res) => {
-        if (res.status === 404) return null;
-        const body = await res.json().catch(() => null);
-        if (!res.ok) throw new Error(body?.error?.message ?? "Could not load the numbers.");
-        return body.overview;
-      })
-      .then((overview) => {
-        if (ignore) return;
-        setData(overview);
-        setError("");
-      })
-      .catch((err) => !ignore && setError(err.message))
-      .finally(() => !ignore && setLoadedVersion(version));
-    return () => {
-      ignore = true;
-    };
-  }, [version]);
-
-  if (data === null) {
+  if (missing) {
     return (
       <div className={`${box} max-w-xl px-5 py-8 text-center`}>
         <h1 className="text-xl font-semibold">Page not found</h1>
@@ -99,18 +40,9 @@ export default function AdminOverview() {
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">Admin</h1>
           <p className="text-sm text-zinc-500">
-            The whole site at a glance. India time.{" "}
-            {data && <>Updated {when(data.generatedAt)}.</>}
+            The whole site at a glance. India time. Everything here updates by itself, no reload needed.
           </p>
         </div>
-        <button
-          type="button"
-          onClick={() => setVersion((v) => v + 1)}
-          disabled={loading}
-          className="rounded-lg border border-zinc-200 bg-white px-3 py-2 text-sm font-medium hover:bg-zinc-50 disabled:opacity-50"
-        >
-          {loading ? "Loading…" : "Refresh"}
-        </button>
       </header>
 
       {error && (
@@ -122,29 +54,32 @@ export default function AdminOverview() {
 
       {data && (
         <>
+          <LivePanel />
+          <TrafficPanel />
+
           <Section title="Accounts">
             <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-              <StatCard label="All accounts" value={users.total} note={`${numberFormat.format(users.today)} today`} />
-              <StatCard label="New, last 7 days" value={users.last7Days} note={`${numberFormat.format(users.last30Days)} in 30 days`} />
-              <StatCard label="Logged in, last 7 days" value={users.loggedInLast7Days} note={`${numberFormat.format(users.withGoogle)} use Google`} />
+              <StatCard label="All accounts" value={users.total} note={`${number(users.today)} today`} />
+              <StatCard label="New, last 7 days" value={users.last7Days} note={`${number(users.last30Days)} in 30 days`} />
+              <StatCard label="Logged in, last 7 days" value={users.loggedInLast7Days} note={`${number(users.withGoogle)} use Google`} />
               <StatCard
                 label="On Pro or Business"
                 value={users.byPlan.pro + users.byPlan.business}
-                note={`Pro ${numberFormat.format(users.byPlan.pro)} · Business ${numberFormat.format(users.byPlan.business)}`}
+                note={`Pro ${number(users.byPlan.pro)} · Business ${number(users.byPlan.business)}`}
               />
             </div>
           </Section>
 
           <Section title="Links and clicks" note="Clicks without bots and page refreshes, like the link analytics.">
             <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-              <StatCard label="Short links" value={links.total} note={`${numberFormat.format(links.today)} today`} />
+              <StatCard label="Short links" value={links.total} note={`${number(links.today)} today`} />
               <StatCard
                 label="New links, last 7 days"
                 value={links.last7Days}
-                note={`Guest ${numberFormat.format(links.byWay.guest)} · Dashboard ${numberFormat.format(links.byWay.dashboard)} · API ${numberFormat.format(links.byWay.api)} (all time)`}
+                note={`Guest ${number(links.byWay.guest)} · Dashboard ${number(links.byWay.dashboard)} · API ${number(links.byWay.api)} (all time)`}
               />
-              <StatCard label="Clicks, last 7 days" value={clicks.last7Days} note={`${numberFormat.format(clicks.today)} today · ${numberFormat.format(clicks.qrLast7Days)} QR scans`} />
-              <StatCard label="Open abuse reports" value={data.openReports} note={`${numberFormat.format(clicks.allTime)} clicks all time`} />
+              <StatCard label="Clicks, last 7 days" value={clicks.last7Days} note={`${number(clicks.today)} today · ${number(clicks.qrLast7Days)} QR scans`} />
+              <StatCard label="Open abuse reports" value={data.openReports} note={`${number(clicks.allTime)} clicks all time`} />
             </div>
           </Section>
 
@@ -164,10 +99,10 @@ export default function AdminOverview() {
                   {[...data.perDay].reverse().map((row) => (
                     <tr key={row.day}>
                       <td className="px-4 py-2">{dayFormat.format(new Date(`${row.day}T00:00:00Z`))}</td>
-                      <td className="px-4 py-2 text-right tabular-nums">{numberFormat.format(row.signups)}</td>
-                      <td className="px-4 py-2 text-right tabular-nums">{numberFormat.format(row.clicks)}</td>
-                      <td className="px-4 py-2 text-right tabular-nums">{numberFormat.format(row.unique)}</td>
-                      <td className="px-4 py-2 text-right tabular-nums">{numberFormat.format(row.qr)}</td>
+                      <td className="px-4 py-2 text-right tabular-nums">{number(row.signups)}</td>
+                      <td className="px-4 py-2 text-right tabular-nums">{number(row.clicks)}</td>
+                      <td className="px-4 py-2 text-right tabular-nums">{number(row.unique)}</td>
+                      <td className="px-4 py-2 text-right tabular-nums">{number(row.qr)}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -226,8 +161,8 @@ export default function AdminOverview() {
                       <td className="px-4 py-2">{user.google ? "Google" : "Password"}</td>
                       <td className="px-4 py-2 whitespace-nowrap">{when(user.createdAt)}</td>
                       <td className="px-4 py-2 whitespace-nowrap">{when(user.lastLoginAt)}</td>
-                      <td className="px-4 py-2 text-right tabular-nums">{numberFormat.format(user.links)}</td>
-                      <td className="px-4 py-2 text-right tabular-nums">{numberFormat.format(user.clicks)}</td>
+                      <td className="px-4 py-2 text-right tabular-nums">{number(user.links)}</td>
+                      <td className="px-4 py-2 text-right tabular-nums">{number(user.clicks)}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -249,7 +184,7 @@ export default function AdminOverview() {
                     </span>
                     {link.deleted && <span className="rounded bg-zinc-100 px-1.5 text-xs text-zinc-500">deleted</span>}
                     <span className="min-w-0 flex-1 truncate text-zinc-500">{link.owner}</span>
-                    <span className="tabular-nums font-medium">{numberFormat.format(link.clicksLast7Days)}</span>
+                    <span className="tabular-nums font-medium">{number(link.clicksLast7Days)}</span>
                   </li>
                 ))}
               </ol>

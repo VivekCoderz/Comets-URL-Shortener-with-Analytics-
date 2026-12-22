@@ -3,13 +3,15 @@
 import Link from "next/link";
 import BrandLogo from "@/components/BrandLogo";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import LogoutButton from "@/app/dashboard/logout-button";
 import { CookieSettingsButton } from "@/components/ConsentBanner";
 import { OPEN_PALETTE_EVENT } from "@/components/CommandPalette";
 
 // Dashboard navigation: a sidebar on wide screens, a top bar with a menu
-// button on phones (PRD section 6: usable down to 360 px wide).
+// button that opens the same sidebar as a drawer on phones (PRD section 6:
+// usable down to 360 px wide). In both, only the list of pages scrolls; the
+// account card and "Log out" stay visible at the bottom.
 
 const NAVIGATION = [
   { label: "Overview", href: "/dashboard", icon: "📊" },
@@ -164,51 +166,111 @@ function MonthlyClicks({ used, limit }) {
   );
 }
 
+// The part shared by the sidebar and the phone drawer. The middle scrolls on
+// its own (min-h-0 lets it shrink, overscroll-contain keeps the page behind
+// still), so "Log out" is never pushed off a short screen.
+function NavBody({ pathname, me, onNavigate }) {
+  return (
+    <>
+      <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto overscroll-contain px-4 pb-4">
+        <SearchButton onClick={onNavigate} />
+        <NavLinks pathname={pathname} onNavigate={onNavigate} me={me} />
+      </div>
+      <div className="flex shrink-0 flex-col gap-1 border-t border-zinc-200 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+        {/* A phone held sideways is too short for the card: keep room for the pages. */}
+        <div className="[@media(max-height:30rem)]:hidden">
+          <Account me={me} />
+        </div>
+        <LogoutButton />
+        {/* Reopens the analytics consent bar (renders nothing when GA is off).
+            The click bubbles up here, so the drawer closes and the bar can be seen. */}
+        <div className="flex flex-col" onClick={onNavigate}>
+          <CookieSettingsButton className={COOKIE_BUTTON_CLASS} />
+        </div>
+      </div>
+    </>
+  );
+}
+
+// Phones and small tablets: the sidebar as a drawer. <dialog> (like
+// components/Modal.jsx) keeps keyboard focus inside, closes on Esc and sits
+// above everything else. app/globals.css stops the page behind it scrolling.
+function MobileDrawer({ open, onClose, children }) {
+  const dialogRef = useRef(null);
+
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+    if (open && !dialog.open) dialog.showModal();
+    if (!open && dialog.open) dialog.close();
+  }, [open]);
+
+  // Turned to landscape or resized until the real sidebar shows: close.
+  useEffect(() => {
+    const wide = window.matchMedia("(min-width: 64rem)");
+    const onChange = () => wide.matches && onClose();
+    wide.addEventListener("change", onChange);
+    return () => wide.removeEventListener("change", onChange);
+  }, [onClose]);
+
+  return (
+    <dialog
+      ref={dialogRef}
+      id="mobile-nav"
+      aria-label="Menu"
+      onClose={onClose}
+      // A click on the dark area beside the drawer lands on <dialog> itself.
+      onClick={(event) => {
+        if (event.target === dialogRef.current) onClose();
+      }}
+      className="m-0 h-dvh max-h-none w-[min(85vw,20rem)] max-w-none bg-white p-0 text-zinc-900 shadow-2xl backdrop:bg-zinc-900/50"
+    >
+      {open && <div className="flex h-full flex-col">{children}</div>}
+    </dialog>
+  );
+}
+
 export default function DashboardNav() {
   const pathname = usePathname();
   const me = useMe();
   const [open, setOpen] = useState(false);
+  const close = useCallback(() => setOpen(false), []);
 
   return (
     <>
-      {/* Phones and small tablets: top bar + slide-down menu. */}
+      {/* Phones and small tablets: top bar + drawer. */}
       <header className="sticky top-0 z-20 flex items-center justify-between border-b border-zinc-200 bg-white/90 px-4 py-3 backdrop-blur lg:hidden">
         <Logo />
         <button
           type="button"
-          onClick={() => setOpen((value) => !value)}
+          onClick={() => setOpen(true)}
           aria-expanded={open}
           aria-controls="mobile-nav"
-          className="rounded-lg border border-zinc-200 px-3 py-1.5 text-sm font-medium"
+          className="rounded-lg border border-zinc-200 px-4 py-2 text-sm font-medium"
         >
-          {open ? "Close" : "Menu"}
+          Menu
         </button>
       </header>
-      {open && (
-        <div
-          id="mobile-nav"
-          className="flex flex-col gap-3 border-b border-zinc-200 bg-white px-4 py-4 lg:hidden"
-        >
-          <SearchButton onClick={() => setOpen(false)} />
-          <NavLinks pathname={pathname} onNavigate={() => setOpen(false)} me={me} />
-          <Account me={me} />
-          <LogoutButton />
-          {/* Reopens the analytics consent bar (renders nothing when GA is off). */}
-          <CookieSettingsButton className={COOKIE_BUTTON_CLASS} />
+      <MobileDrawer open={open} onClose={close}>
+        <div className="flex shrink-0 items-center justify-between px-4 py-3">
+          <Logo />
+          <button
+            type="button"
+            onClick={close}
+            className="rounded-lg border border-zinc-200 px-4 py-2 text-sm font-medium"
+          >
+            Close
+          </button>
         </div>
-      )}
+        <NavBody pathname={pathname} me={me} onNavigate={close} />
+      </MobileDrawer>
 
       {/* Wide screens: fixed sidebar. */}
-      <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col gap-6 border-r border-zinc-200 bg-white px-4 py-6 lg:flex">
-        <Logo />
-        <SearchButton />
-        <NavLinks pathname={pathname} me={me} />
-        <div className="mt-auto flex flex-col gap-2">
-          <Account me={me} />
-          <LogoutButton />
-          {/* Reopens the analytics consent bar (renders nothing when GA is off). */}
-          <CookieSettingsButton className={COOKIE_BUTTON_CLASS} />
+      <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col border-r border-zinc-200 bg-white lg:flex">
+        <div className="shrink-0 px-4 pt-6 pb-5">
+          <Logo />
         </div>
+        <NavBody pathname={pathname} me={me} />
       </aside>
     </>
   );

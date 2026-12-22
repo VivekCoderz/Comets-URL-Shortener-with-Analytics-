@@ -8,6 +8,7 @@ import { HOME_FAQ } from "@/lib/faq";
 import CopyButton from "@/components/CopyButton";
 import { CountUp, Reveal, SpotlightCard } from "@/components/home/motion";
 import { PLANS } from "@/lib/plans";
+import { TESTIMONIALS } from "@/lib/testimonials";
 import { contactEmail } from "@/lib/site";
 
 // Everything below the hero on the home page: live stats, how it works,
@@ -344,8 +345,8 @@ function FeatureBento() {
             <p className="text-sm font-semibold text-orange-300">Custom QR</p>
             <h3 className="mt-2 text-2xl font-semibold">QR codes on brand</h3>
             <p className="mt-2 text-sm text-zinc-400">
-              Your colours, dot style and logo. Every scan is counted
-              separately.
+              Your colours and logo, as PNG, JPG or SVG. Every scan is
+              counted separately.
             </p>
             <QrVisual />
           </SpotlightCard>
@@ -537,6 +538,30 @@ function Developers() {
           </div>
         </div>
       </Reveal>
+    </section>
+  );
+}
+
+// ---- Testimonials ----------------------------------------------------------
+// Real people only (lib/testimonials.js). Nothing shows while that list is empty.
+function Testimonials() {
+  if (TESTIMONIALS.length === 0) return null;
+  return (
+    <section className="mx-auto w-full max-w-6xl px-4 sm:px-8">
+      <SectionTitle eyebrow="Testimonials" title="What our users say" />
+      <div className="mt-12 grid gap-4 md:grid-cols-3">
+        {TESTIMONIALS.map(({ quote, name, role }, i) => (
+          <Reveal key={name} delay={i * 120}>
+            <figure className="flex h-full flex-col justify-between gap-5 rounded-3xl border border-white/10 bg-white/5 p-6">
+              <blockquote className="text-zinc-200">“{quote}”</blockquote>
+              <figcaption className="text-sm">
+                <span className="block font-semibold">{name}</span>
+                <span className="text-zinc-400">{role}</span>
+              </figcaption>
+            </figure>
+          </Reveal>
+        ))}
+      </div>
     </section>
   );
 }
@@ -741,8 +766,8 @@ export function Footer() {
   ];
   return (
     <footer className="mt-8 border-t border-white/10">
-      <div className="mx-auto grid w-full max-w-6xl gap-10 px-4 py-12 sm:grid-cols-2 sm:px-8 md:grid-cols-3 lg:grid-cols-4">
-        <div>
+      <div className="mx-auto grid w-full max-w-6xl grid-cols-2 gap-x-6 gap-y-10 px-4 py-12 sm:px-8 md:grid-cols-3 lg:grid-cols-4">
+        <div className="col-span-2 sm:col-span-1">
           <BrandLogo tone="dark" size="md" />
           <p className="mt-3 text-sm text-zinc-400">
             Short links, branded QR codes and honest analytics. Shorten • Share
@@ -785,11 +810,12 @@ export function Footer() {
 
 export default function LandingSections({ user }) {
   return (
-    <div className="flex flex-col gap-28 pb-4">
+    <div className="flex flex-col gap-20 pb-4 sm:gap-28">
       <StatsBand />
       <HowItWorks />
       <FeatureBento />
       <Developers />
+      <Testimonials />
       <PricingTeaser />
       <Faq />
       <FinalCta user={user} />
