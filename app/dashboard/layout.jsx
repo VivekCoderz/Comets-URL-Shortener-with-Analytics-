@@ -14,7 +14,7 @@ export const metadata = { title: "Dashboard · CometURL", robots: { index: false
 export default function DashboardLayout({ children }) {
   return (
     <div className="flex min-h-screen flex-1 flex-col bg-zinc-50 text-zinc-900 lg:flex-row">
-      <Suspense fallback={<div className="h-14 shrink-0 border-b border-zinc-200 bg-white lg:h-auto lg:w-60 lg:border-r lg:border-b-0" />}>
+      <Suspense fallback={<div className="h-14 shrink-0 border-b border-zinc-200 bg-white lg:h-auto lg:w-64 lg:border-r lg:border-b-0" />}>
         <DashboardNav />
       </Suspense>
       {/* Ctrl+K search and jump (components/CommandPalette.jsx). */}

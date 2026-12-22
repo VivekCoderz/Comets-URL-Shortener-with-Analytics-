@@ -37,13 +37,15 @@ export async function GET(request) {
   const today = istDay();
   const linkFilter = { userId: user._id, isDeleted: false };
 
-  const [stats, todayStats, links, activeLinks, clickSum, quota] = await Promise.all([
+  const [stats, todayStats, links, activeLinks, styledQr, clickSum, quota] = await Promise.all([
     // The { userId: 1, day: 1 } index on DailyStat makes this fast.
     DailyStatModel.find({ userId: user._id, day: { $gte: days[0], $lte: days[days.length - 1] } }).lean(),
     // Today on its own, because a custom range may end before today.
     DailyStatModel.find({ userId: user._id, day: today }, { clicks: 1 }).lean(),
     LinkModel.countDocuments(linkFilter),
     LinkModel.countDocuments({ ...linkFilter, isActive: true }),
+    // Has any QR code been designed yet? (first steps on the overview page)
+    LinkModel.exists({ ...linkFilter, "qrStyle.fgColor": { $exists: true } }),
     LinkModel.aggregate([{ $match: linkFilter }, { $group: { _id: null, total: { $sum: "$totalClicks" } } }]),
     getDailyQuota(user),
   ]);
@@ -76,6 +78,7 @@ export async function GET(request) {
     totals: {
       links,
       activeLinks,
+      hasStyledQr: Boolean(styledQr),
       allTimeClicks: clickSum[0]?.total ?? 0,
       clicksToday,
       ...summary.totals,

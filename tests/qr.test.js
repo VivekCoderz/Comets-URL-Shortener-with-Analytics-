@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import QRCode from "qrcode";
 import sharp from "sharp";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
@@ -17,6 +18,7 @@ vi.mock("next/headers", () => ({
 }));
 
 const qr = await import("@/lib/qr");
+const { renderQrSvg } = await import("@/lib/qrSvg");
 const { connectDB } = await import("@/lib/db");
 const { createToken, AUTH_COOKIE } = await import("@/lib/auth");
 const { UserModel } = await import("@/models/User");
@@ -32,6 +34,7 @@ describe("lib/qr.js rules", () => {
 
   it("names the file qr-<code>.png", () => {
     expect(qr.qrFilename("geeta-fest")).toBe("qr-geeta-fest.png");
+    expect(qr.qrFilename("geeta-fest", "svg")).toBe("qr-geeta-fest.svg");
   });
 
   it("measures contrast like WCAG", () => {
@@ -134,6 +137,37 @@ describe("GET /api/links/[id]/qr", () => {
     const meta = await sharp(Buffer.from(await res.arrayBuffer())).metadata();
     expect(meta.width).toBe(256);
     expect(meta.height).toBe(256);
+  });
+
+  it("downloads SVG and JPG with ?format=, and rejects other types", async () => {
+    await loginAs(owner);
+    const svg = await getQr(link._id, "?size=256&format=svg");
+    expect(svg.headers.get("content-type")).toBe("image/svg+xml");
+    expect(svg.headers.get("content-disposition")).toContain(`qr-${link.code}.svg`);
+    expect(await svg.text()).toMatch(/^<svg [^>]*width="256"/);
+
+    const jpg = await getQr(link._id, "?size=256&format=jpg");
+    expect(jpg.headers.get("content-type")).toBe("image/jpeg");
+    const meta = await sharp(Buffer.from(await jpg.arrayBuffer())).metadata();
+    expect([meta.format, meta.width]).toEqual(["jpeg", 256]);
+
+    expect((await getQr(link._id, "?format=gif")).status).toBe(400);
+  });
+
+  it("draws the same picture in SVG as in PNG", async () => {
+    const design = { text: "https://comets.app/fest?src=qr", size: 512, fgColor: "#000000", bgColor: "#ffffff" };
+    const { modules } = QRCode.create(design.text, { errorCorrectionLevel: qr.QR_ERROR_LEVEL });
+    const total = modules.size + qr.QR_MARGIN * 2;
+    // One pixel per module, so each pixel must match the QR library's own grid.
+    const svg = renderQrSvg({ ...design, size: total });
+    const { data, info } = await sharp(Buffer.from(svg)).greyscale().raw().toBuffer({ resolveWithObject: true });
+    for (let row = 0; row < total; row++) {
+      for (let col = 0; col < total; col++) {
+        const inside = [row, col].every((n) => n >= qr.QR_MARGIN && n < qr.QR_MARGIN + modules.size);
+        const dark = inside && Boolean(modules.get(row - qr.QR_MARGIN, col - qr.QR_MARGIN));
+        expect(data[(row * info.width + col) * info.channels] < 128).toBe(dark);
+      }
+    }
   });
 
   it("rejects sizes outside 128–1024", async () => {

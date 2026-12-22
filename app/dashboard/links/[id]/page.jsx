@@ -102,6 +102,7 @@ async function LinkDetails({ params }) {
         linkId={String(link._id)}
         code={link.code}
         shortUrl={shortUrl}
+        longUrl={link.longUrl}
         initialStyle={{
           fgColor: link.qrStyle?.fgColor ?? null,
           bgColor: link.qrStyle?.bgColor ?? null,
