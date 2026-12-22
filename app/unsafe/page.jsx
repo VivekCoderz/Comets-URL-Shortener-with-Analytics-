@@ -1,7 +1,7 @@
 import StatusPage from "@/components/StatusPage";
 import { NO_INDEX } from "@/lib/site";
 
-// The redirect sends visitors here when Safe Browsing flagged a link after it
+// The redirect sends visitors here when the safety check flagged a link after it
 // was created (PRD FR-13, rule 7.12). The destination is NOT shown or linked:
 // the whole point is to keep people away from it.
 export const metadata = { title: "Unsafe link blocked · CometURL", robots: NO_INDEX };
@@ -15,7 +15,7 @@ export default function UnsafePage() {
         </span>
       }
       title="This link was blocked"
-      message="Google Safe Browsing flagged where this link goes as dangerous (malware or phishing), so we stopped it to protect you. If you were sent this link, don't try to open the destination another way."
+      message="Our safety check flagged where this link goes as dangerous (malware or phishing), so we stopped it to protect you. If you were sent this link, don't try to open the destination another way."
       actionLabel="Go to the CometURL home page"
     />
   );

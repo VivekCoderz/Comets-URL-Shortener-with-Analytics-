@@ -57,7 +57,7 @@ const GROUPS = [
     title: "Safety",
     icon: "🛡️",
     items: [
-      ["Google Safe Browsing", "Every destination is checked when it is created and again every week. Harmful links are blocked."],
+      ["Malware and phishing filter", "The website behind every link is checked with Cloudflare's filter when the link is created, and again every week while people use it. Harmful links are blocked."],
       ["Link Guardian", "A risk score with plain reasons (look-alike brands, raw IP addresses, program downloads) for every link you own."],
       ["Abuse reports", "Anyone can report a harmful link, and the owner sees it at once."],
       [

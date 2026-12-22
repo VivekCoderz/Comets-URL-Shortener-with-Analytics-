@@ -27,7 +27,7 @@ function Destination({ preview }) {
   if (preview.safety === "unsafe") {
     return (
       <p role="alert" className="rounded-xl bg-red-500/15 px-4 py-3 text-sm text-red-200 ring-1 ring-red-400/30">
-        ⚠️ Blocked as unsafe: Google Safe Browsing flagged where this link goes as dangerous (malware or phishing),
+        ⚠️ Blocked as unsafe: our safety check flagged where this link goes as dangerous (malware or phishing),
         so we don&apos;t show or open it.
       </p>
     );
@@ -80,7 +80,7 @@ async function Preview({ params }) {
           )}
           {preview.safety === "safe" && (
             <Pill className="bg-emerald-500/15 text-emerald-300 ring-emerald-400/30">
-              {preview.safeBrowsingChecked ? "Safe Browsing: no threats found" : "No safety warnings"}
+              {preview.safeBrowsingChecked ? "Safety check: no threats found" : "No safety warnings"}
             </Pill>
           )}
         </div>

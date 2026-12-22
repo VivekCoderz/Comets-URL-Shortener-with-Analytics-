@@ -45,7 +45,7 @@ const CHECKLIST = [
   [
     "Does it protect people from bad links?",
     "Short links hide the destination, which scammers like. The service should check where links go.",
-    "Every destination is checked with Google Safe Browsing when it is made and again every week. Link Guardian gives each of your links a risk score, and anyone can report a link.",
+    "The website behind every link is checked with Cloudflare's malware and phishing filter when the link is made, and again every week while people use it. Link Guardian gives each of your links a risk score, and anyone can report a link.",
   ],
   [
     "Can it make QR codes you would print?",

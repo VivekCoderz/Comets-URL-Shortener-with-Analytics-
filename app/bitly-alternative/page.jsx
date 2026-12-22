@@ -28,7 +28,7 @@ const INCLUDED = [
   ["Edit where a link goes", "Yes"],
   ["Expiry date, click limit, password", "Yes"],
   ["Device / country routing and A/B split", "Yes"],
-  ["Link safety checks (Google Safe Browsing + risk score)", "Yes"],
+  ["Link safety checks (malware and phishing filter + risk score)", "Yes"],
   ["Developer REST API", "Yes, with API keys"],
   ["Price", `Free. Pro and Business add custom domains and higher limits. ${offerSummary()}`],
 ];

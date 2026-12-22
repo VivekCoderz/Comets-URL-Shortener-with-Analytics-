@@ -43,7 +43,7 @@ const features = [
   { icon: "🎨", title: "Custom QR", text: "Colours + your logo" },
   { icon: "📤", title: "1-click share", text: "WhatsApp, LinkedIn" },
   { icon: "📊", title: "Real analytics", text: "No bots, no refreshes" },
-  { icon: "🛡️", title: "Safe links", text: "Google Safe Browsing" },
+  { icon: "🛡️", title: "Safe links", text: "Malware & phishing check" },
 ];
 
 // Screen 01: animated hero, then the rest of the landing page.

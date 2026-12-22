@@ -103,7 +103,7 @@ export default function FreeUrlShortenerPage() {
           body: (
             <Bullets
               items={[
-                "Every destination is checked with Google Safe Browsing before the short link is made, so free links can't easily be used for phishing.",
+                "The website behind every link is checked with Cloudflare's malware and phishing filter before the short link is made, so it's harder to use free links for phishing.",
                 "Bots and link previews (WhatsApp, Slack, crawlers) are not counted as clicks, so your numbers stay honest.",
                 "We never store visitors' IP addresses, and raw click data is deleted after 180 days.",
                 "Short names are case-insensitive: /Fest and /fest open the same link.",

@@ -39,4 +39,4 @@ What the "link intelligence" work added, what is next, and what we chose **not**
 | Custom domains | Needs DNS verification and per-domain TLS (Vercel domains API). Large enough for its own project. |
 | Real payments | `/api/billing/plan` is a test-mode switch. Real billing must be confirmed by a signed server webhook from the provider, never by the browser. |
 | Organisations / roles | Every query is scoped by `userId` today. Teams would need a membership model and a review of every route's ownership check. |
-| ML phishing model | Needs labelled data we don't have. The explainable rule-based score plus Google Safe Browsing is honest about what it knows. |
+| ML phishing model | Needs labelled data we don't have. The explainable rule-based score plus Cloudflare's malware and phishing filter is honest about what it knows. |
