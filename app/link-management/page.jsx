@@ -55,7 +55,7 @@ const GROUPS = [
   {
     heading: "Keep links safe",
     items: [
-      "Google Safe Browsing check when a link is made, and again every week.",
+      "Malware and phishing check when a link is made, and again every week while people use it.",
       "Link Guardian: a risk score with plain reasons for each of your links, and abuse reports from visitors.",
       "An activity log of logins and changes on your account.",
     ],

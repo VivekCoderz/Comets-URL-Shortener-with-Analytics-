@@ -59,7 +59,7 @@ export default function TinyUrlAlternativePage() {
                 "A QR code for every link, with your colours and logo, and no watermark.",
                 "With a free account: clicks per day, unique visitors, country, device, browser and referrer.",
                 "Change where a link points later, without changing the short link or reprinting the QR code.",
-                "Every destination checked with Google Safe Browsing, so a short link can't easily hide a phishing page.",
+                "The website behind every link is checked with Cloudflare's malware and phishing filter, so it's harder to hide a phishing site.",
               ]}
             />
           ),

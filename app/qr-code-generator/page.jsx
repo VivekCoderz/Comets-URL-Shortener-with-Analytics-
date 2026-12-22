@@ -64,7 +64,7 @@ export default function QrCodeGeneratorPage() {
                 "A shorter link makes a simpler QR code that scans faster from further away.",
                 "You can change the destination later without printing the QR code again.",
                 "You see scans by day, country and device, and they don't mix with normal clicks.",
-                "Every destination is checked with Google Safe Browsing, so your printed code can't be turned into a trap.",
+                "The website behind every link is checked with Cloudflare's malware and phishing filter, which helps keep your printed code from leading to a trap.",
               ]}
             />
           ),

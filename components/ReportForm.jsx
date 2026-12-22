@@ -47,7 +47,7 @@ export default function ReportForm({ initialLink = "" }) {
       <div role="status" className="rounded-2xl border border-emerald-400/30 bg-emerald-400/10 p-6">
         <p className="font-semibold text-emerald-300">Thanks, your report was sent.</p>
         <p className="mt-1 text-sm text-zinc-300">
-          The link&apos;s owner sees it right away, and links confirmed as harmful by Google Safe Browsing are blocked
+          The link&apos;s owner sees it right away, and links found to be harmful by our safety check are blocked
           automatically.
         </p>
       </div>

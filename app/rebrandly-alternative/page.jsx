@@ -103,7 +103,7 @@ export default function RebrandlyAlternativePage() {
                 "Smart routing: send each device or country to its own page, or split visitors between up to 4 versions (A/B test).",
                 "Link rules: a password and a scheduled start time in the dashboard, plus an expiry date or click limit through the API.",
                 <span key="safety">
-                  Safety: Google Safe Browsing and a Link Guardian risk score for every destination. See{" "}
+                  Safety: Cloudflare&apos;s malware and phishing filter and a Link Guardian risk score for every destination. See{" "}
                   <Link href="/features" className="text-orange-300 hover:underline">all features</Link>.
                 </span>,
               ]}

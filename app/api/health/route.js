@@ -1,8 +1,7 @@
 import { connection } from "next/server";
 import { connectDB } from "@/lib/db";
-import { getEnv } from "@/lib/env";
 import { getRedis } from "@/lib/redis";
-import { lastGoogleCallFailed } from "@/lib/safeBrowsing";
+import { lastLookupFailed } from "@/lib/safeBrowsing";
 
 // Runs one check, measures how long it took and never throws.
 // This route is public, so the answer is only { ok, ms }: a raw error message
@@ -19,23 +18,16 @@ async function check(name, fn) {
   }
 }
 
-// Can the link safety check (Google Web Risk) work? false when the key is not
-// set, or when the last call to Google failed (wrong key, billing off, Google
-// down…), as lib/safeBrowsing.js remembers it. Either way new links are saved
-// as "unchecked" and unsafe links are not blocked, so the live site must show
-// true. Only true/false goes out, never the key. It does not change `status`:
-// the app still works, it just can't block unsafe links.
+// Does the link safety check (lib/safeBrowsing.js) work? false when the last
+// lookup at Cloudflare failed: then new links are saved as "unchecked" and
+// unsafe links are not blocked. It does not change `status`: the app still
+// works, it just can't block unsafe links.
 async function safeBrowsingOk() {
   try {
-    if (!getEnv().GOOGLE_WEB_RISK_API_KEY) return false;
-  } catch {
-    return false; // env problems are reported by the MongoDB/Redis checks
-  }
-  try {
-    return !(await lastGoogleCallFailed());
+    return !(await lastLookupFailed());
   } catch {
     // Redis is down (the redis check reports that). The safety check itself
-    // still runs without Redis, and nothing says the key is wrong.
+    // still runs without Redis.
     return true;
   }
 }
