@@ -36,7 +36,7 @@ export default function AcceptableUsePage() {
 
         <h2>How we enforce it</h2>
         <ul>
-          <li>Every destination is checked with Google Safe Browsing when it is created and again every week. Links found to be harmful are blocked, and visitors see a warning instead.</li>
+          <li>The website behind every link is checked with Cloudflare&apos;s malware and phishing filter when the link is created, and again every week while people use it. Links found to be harmful are blocked, and visitors see a warning instead.</li>
           <li>Links to other URL shorteners are refused.</li>
           <li>Every link gets a risk score; the owner sees why a link looks suspicious.</li>
           <li>Anyone can report a link. We review reports and disable links that break this policy, and may close the account.</li>

@@ -6,7 +6,7 @@ import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 //   2. GET /api/health never shows raw MongoDB/Redis error text
 //   3. parallel POST /api/keys can't go over the active-key cap
 //   4. lastUsedAt is written at most once a minute per API key
-// Real MongoDB and Redis, like the other tests. Google is a fake `check` function.
+// Real MongoDB and Redis, like the other tests. The safety check is a fake `check` function.
 
 const cookieJar = new Map();
 vi.mock("next/headers", () => ({
@@ -151,38 +151,24 @@ describe("GET /api/health", () => {
     expect(await res.json()).toMatchObject({ status: "ok", mongodb: { ok: true }, redis: { ok: true } });
   });
 
-  // A live site without a working key saves every link as "unchecked" (unsafe
-  // links get through), so /api/health shows it. Only true/false, never the key.
-  it("says whether the Web Risk check works, without showing the key", async () => {
-    const savedKey = process.env.GOOGLE_WEB_RISK_API_KEY;
-    const savedLast = await getRedis().get("webrisk:last");
+  // When the check doesn't work, links are saved as "unchecked" (unsafe links
+  // get through), so /api/health shows it.
+  it("says whether the last safety lookup worked", async () => {
+    const savedLast = await getRedis().get("linkcheck:last");
     const body = async () => (await health()).json();
     try {
-      process.env.GOOGLE_WEB_RISK_API_KEY = "health-test-key-123";
-
-      // Key set, nothing asked yet → ok.
-      await getRedis().del("webrisk:last");
-      const fresh = await body();
-      expect(fresh.safeBrowsing).toEqual({ ok: true });
-      expect(JSON.stringify(fresh)).not.toContain("health-test-key-123");
-
-      // Key set but the last call to Google failed (wrong key, billing off…) → not ok.
-      await getRedis().set("webrisk:last", "failed");
-      expect((await body()).safeBrowsing).toEqual({ ok: false });
-
-      await getRedis().set("webrisk:last", "ok");
+      await getRedis().del("linkcheck:last"); // nothing asked yet → ok
       expect((await body()).safeBrowsing).toEqual({ ok: true });
 
-      delete process.env.GOOGLE_WEB_RISK_API_KEY;
-      const withoutKey = await health();
-      // A missing key is reported, but the app itself still works: status stays ok.
-      expect(withoutKey.status).toBe(200);
-      expect(await withoutKey.json()).toMatchObject({ status: "ok", safeBrowsing: { ok: false } });
+      await getRedis().set("linkcheck:last", "failed");
+      // Reported, but the app itself still works: status stays ok.
+      expect(await body()).toMatchObject({ status: "ok", safeBrowsing: { ok: false } });
+
+      await getRedis().set("linkcheck:last", "ok");
+      expect((await body()).safeBrowsing).toEqual({ ok: true });
     } finally {
-      if (savedKey === undefined) delete process.env.GOOGLE_WEB_RISK_API_KEY;
-      else process.env.GOOGLE_WEB_RISK_API_KEY = savedKey;
-      if (savedLast === null) await getRedis().del("webrisk:last");
-      else await getRedis().set("webrisk:last", savedLast);
+      if (savedLast === null) await getRedis().del("linkcheck:last");
+      else await getRedis().set("linkcheck:last", savedLast);
     }
   });
 });

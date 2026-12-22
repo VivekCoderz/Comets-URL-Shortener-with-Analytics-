@@ -50,7 +50,7 @@ export default function GuardianPage() {
           <h1 className="text-2xl font-semibold">Link Guardian</h1>
           <p className="mt-1 max-w-2xl text-sm text-zinc-500">
             Every destination gets a risk score from warning signs in its address (look-alike brands, raw IPs,
-            program downloads…), plus Google Safe Browsing and reports from visitors. Scores warn you; they never
+            program downloads…), plus Cloudflare&apos;s malware and phishing filter and reports from visitors. Scores warn you; they never
             block a link.
           </p>
         </div>
@@ -110,7 +110,7 @@ function Overview({ data }) {
                     </Link>
                     <RiskBadge risk={link.risk} />
                     {link.safetyStatus === "unsafe" && (
-                      <span className="rounded-full bg-red-600 px-2 py-0.5 text-xs font-semibold text-white">Blocked by Safe Browsing</span>
+                      <span className="rounded-full bg-red-600 px-2 py-0.5 text-xs font-semibold text-white">Blocked by safety check</span>
                     )}
                     {link.reportCount > 0 && (
                       <span className="rounded-full bg-blue-100 px-2 py-0.5 text-xs font-semibold text-blue-700">

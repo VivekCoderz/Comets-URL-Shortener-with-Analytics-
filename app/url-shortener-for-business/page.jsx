@@ -32,7 +32,7 @@ const AVAILABLE = [
   ["Honest analytics", "Bots and link previews filtered out; unique visitors, QR scans, countries, devices, browsers, referrers."],
   ["Branded QR codes", "Your colours and logo, contrast check, PNG up to 1024 px, no watermark."],
   ["Smart routing", "Device, OS and country rules, A/B split between up to 4 pages, scheduled start, fallback page."],
-  ["Safety", "Google Safe Browsing checks, Link Guardian risk scores, abuse reports, account activity log."],
+  ["Safety", "Malware and phishing checks, Link Guardian risk scores, abuse reports, account activity log."],
   ["CSV export", "A link's daily numbers and breakdowns as a CSV file (Pro and Business)."],
 ];
 
@@ -46,7 +46,7 @@ const FAQ = [
   ["How many links can we make?", `${PLANS.free.dailyLinks} a day on Free, ${PLANS.pro.dailyLinks} on Pro (₹${PLANS.pro.priceInr} a month) and ${PLANS.business.dailyLinks.toLocaleString("en-IN")} on Business (₹${PLANS.business.priceInr} a month). ${offerSummary()}`],
   ["Can we create links from our own system?", "Yes. Use the REST API with an API key. Each key has scopes (for example only creating links), and you can revoke it any time."],
   ["What do you store about our customers who click?", "No IP addresses: only a salted one-day hash to count unique visitors. Raw click data is deleted after 180 days. See our privacy policy."],
-  ["What stops someone using our brand in a scam link?", "Every destination is checked with Google Safe Browsing when it is made and every week after. Anyone can report a harmful link, and harmful links are blocked."],
+  ["What stops someone using our brand in a scam link?", "The website behind every link is checked with Cloudflare's malware and phishing filter when the link is made, and every week while people use it. Anyone can report a harmful link, and harmful links are blocked."],
 ];
 
 export default function UrlShortenerForBusinessPage() {

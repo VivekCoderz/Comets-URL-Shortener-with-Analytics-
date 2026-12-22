@@ -50,7 +50,7 @@ export async function PUT(request, { params }) {
   const user = await getCurrentUser();
   if (!user) return apiError("UNAUTHORIZED", "Please log in", 401);
 
-  // Each save can ask Google Safe Browsing about up to 15 URLs, so one user
+  // Each save can ask the safety check about up to 15 URLs, so one user
   // may save at most 10 times a minute (security fix): 429 RATE_LIMITED after that.
   const limit = await fixedWindowLimit(`rl:routing:${user._id}`, 10, 60);
   if (!limit.ok) return tooManyResponse(apiError, limit.retryAfter);

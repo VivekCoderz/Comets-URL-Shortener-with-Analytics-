@@ -5,7 +5,7 @@ import { DEVICE_VALUES, MAX_RULES, OS_VALUES, VARIANT_LABELS } from "@/lib/routi
 
 // Smart routing editor on the link details page (lib/routing.js).
 // Loads GET /api/links/[id]/routing and saves with PUT (the server checks
-// every URL again, including Google Safe Browsing).
+// every URL again, including the safety check).
 
 const input =
   "w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm outline-none focus:border-orange-500 focus:ring-4 focus:ring-orange-100";

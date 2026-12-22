@@ -19,7 +19,7 @@ const STEPS = [
 
 const FAQ = [
   ["Why can't I put more links in my Instagram bio?", "Instagram allows a few links in the bio, and long ones get cut. A short link you can point anywhere solves both: change its destination whenever you post something new."],
-  ["Will Instagram block a short link?", "Instagram blocks links it thinks are spam. CometURL checks every destination with Google Safe Browsing and refuses links to other shorteners, which keeps links clean. Never shorten anything misleading."],
+  ["Will Instagram block a short link?", "Instagram blocks links it thinks are spam. CometURL checks the website behind every link with Cloudflare's malware and phishing filter and refuses links to other shorteners, which keeps links clean. Never shorten anything misleading."],
   ["Can I see how many people clicked from Instagram?", "Yes. Your dashboard shows clicks per day, unique visitors, country, device and where the click came from, without storing anyone's IP address."],
   ["Can I use the same link in stories and posts?", "Yes. To compare them, add UTM tags (utm_source=instagram&utm_medium=story) with the UTM builder in the link form."],
   ["Is it free?", "Yes, short links, custom names and click analytics are free."],
@@ -48,7 +48,7 @@ export default function InstagramBioLinkPage() {
                 "Short and readable: people trust cometurl.vercel.app/yourbrand more than a long code.",
                 "Editable: point it to your newest reel, product or form without touching your bio.",
                 "Trackable: know which posts and stories actually bring visitors.",
-                "Safe: destinations are checked against Google Safe Browsing, and visitors can report a bad link.",
+                "Safety: destinations are checked with Cloudflare's malware and phishing filter, and visitors can report a bad link.",
               ]}
             />
           ),

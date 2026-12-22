@@ -357,9 +357,10 @@ function FeatureBento() {
             <p className="text-sm font-semibold text-emerald-300">
               Safety first
             </p>
-            <h3 className="mt-2 text-2xl font-semibold">No phishing here</h3>
+            <h3 className="mt-2 text-2xl font-semibold">Phishing not welcome</h3>
             <p className="mt-2 text-sm text-zinc-400">
-              Google Safe Browsing on every link and a weekly re-check. Private
+              A malware and phishing check on every link, and a weekly re-check of
+              links in use. Private
               addresses and link chains are blocked.
             </p>
             <ShieldVisual />

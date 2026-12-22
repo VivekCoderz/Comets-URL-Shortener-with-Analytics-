@@ -110,7 +110,7 @@ export default function PrivacyPage() {
           <li><strong>Vercel</strong> hosts the website.</li>
           <li><strong>MongoDB Atlas</strong> stores accounts, links, analytics and website visits.</li>
           <li><strong>Upstash</strong> (Redis) holds short-lived caches, counters and the click queue.</li>
-          <li><strong>Google Safe Browsing</strong>: we send the destination address of each link to Google to check it for malware and phishing.</li>
+          <li><strong>Cloudflare</strong> (1.1.1.1 for Families): we send the domain name of each link&apos;s destination (for example <em>example.com</em>, not the full address) to Cloudflare to check it for malware and phishing.</li>
           <li><strong>Google Analytics</strong>: only if you accept analytics cookies (see above).</li>
         </ul>
 

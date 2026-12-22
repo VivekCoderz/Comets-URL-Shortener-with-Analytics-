@@ -39,7 +39,7 @@ const FAQ = [
   ["How many links can I shorten at once?", `Up to ${BULK_MAX_ITEMS} per batch, and up to 5 batches a minute. If your daily links run out part-way, the links before that are created and the rest are marked "daily limit reached", so nothing is half-done.`],
   ["What should my CSV file look like?", "One link per row: the URL in the first column and an optional custom alias in the second. A header row like url,alias is fine. Put a URL in double quotes if it contains a comma."],
   ["What if I already shortened one of the URLs?", "You get your existing short link back for that row instead of a second copy, and it does not use up a daily link."],
-  ["Are the links checked for safety?", "Yes. Every URL goes through the same checks as a single link: Google Safe Browsing, our blocklist of other URL shorteners, and the Link Guardian risk score."],
+  ["Are the links checked for safety?", "Yes. Every URL goes through the same checks as a single link: Cloudflare's malware and phishing filter, our blocklist of other URL shorteners, and the Link Guardian risk score."],
   ["Can I export all my links?", "Yes. My links has an \"Export all links (CSV)\" button: short URL, destination, title, created date, total clicks and status for each link."],
   ["Can I do this from code instead?", "Yes. Create an API key in the dashboard and call the REST API (see /docs) for each link."],
 ];
