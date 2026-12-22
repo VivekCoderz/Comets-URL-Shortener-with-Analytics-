@@ -273,9 +273,10 @@ function ResultsTable({ results, onDownload }) {
           ⬇ Download results as CSV
         </button>
       </div>
+      {/* Phones: each result is a block, so the new short link is visible at once. */}
       <div className="overflow-x-auto rounded-2xl border border-zinc-200 bg-white shadow-sm">
-        <table className="w-full text-left text-sm">
-          <thead className="border-b border-zinc-200 text-xs font-medium tracking-wide text-zinc-500 uppercase">
+        <table className="w-full max-md:block text-left text-sm">
+          <thead className="max-md:hidden border-b border-zinc-200 text-xs font-medium tracking-wide text-zinc-500 uppercase">
             <tr>
               <th className="px-5 py-3 font-medium">Line</th>
               <th className="px-5 py-3 font-medium">Destination</th>
@@ -283,20 +284,23 @@ function ResultsTable({ results, onDownload }) {
               <th className="px-5 py-3 font-medium">Short link</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-zinc-100">
+          <tbody className="max-md:block divide-y divide-zinc-100">
             {results.map((r) => (
-              <tr key={r.line}>
-                <td className="px-5 py-3 text-zinc-500">{r.line}</td>
-                <td className="max-w-xs truncate px-5 py-3 text-zinc-600" title={r.longUrl}>
+              <tr key={r.line} className="max-md:flex max-md:flex-col max-md:gap-1 max-md:p-4">
+                <td className="px-5 py-3 text-zinc-500 max-md:p-0">
+                  <span className="md:hidden">Line </span>
+                  {r.line}
+                </td>
+                <td className="max-w-xs truncate px-5 py-3 text-zinc-600 max-md:max-w-full max-md:p-0" title={r.longUrl}>
                   {r.longUrl.replace(/^https?:\/\//, "")}
                 </td>
-                <td className={`px-5 py-3 ${r.ok ? "text-emerald-700" : "text-red-600"}`}>
+                <td className={`px-5 py-3 max-md:p-0 ${r.ok ? "text-emerald-700" : "text-red-600"}`}>
                   {resultText(r)}
                 </td>
-                <td className="px-5 py-3">
+                <td className="px-5 py-3 max-md:p-0">
                   {r.ok && (
                     <div className="flex items-center gap-2">
-                      <span className="font-mono font-semibold whitespace-nowrap text-orange-600">
+                      <span className="font-mono font-semibold text-orange-600 max-md:break-all md:whitespace-nowrap">
                         {r.shortUrl.replace(/^https?:\/\//, "")}
                       </span>
                       <CopyButton text={r.shortUrl} label="" />

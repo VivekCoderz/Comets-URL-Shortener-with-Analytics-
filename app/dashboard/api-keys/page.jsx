@@ -238,10 +238,12 @@ function KeyList({ state, onRevoke }) {
   if (state.list.length === 0)
     return <Message>No API keys yet. Create one above.</Message>;
 
+  // Phones: each key is a block, so "Revoke" is visible without scrolling
+  // sideways. "relative" keeps the hidden "Actions" heading inside this box.
   return (
-    <div className="overflow-x-auto rounded-2xl border border-zinc-200 bg-white shadow-sm">
-      <table className="w-full text-left text-sm">
-        <thead className="border-b border-zinc-200 text-xs tracking-wide text-zinc-500 uppercase">
+    <div className="relative overflow-x-auto rounded-2xl border border-zinc-200 bg-white shadow-sm">
+      <table className="w-full max-md:block text-left text-sm">
+        <thead className="max-md:hidden border-b border-zinc-200 text-xs tracking-wide text-zinc-500 uppercase">
           <tr>
             <th className="px-5 py-3 font-medium">Name</th>
             <th className="px-5 py-3 font-medium">Key</th>
@@ -253,19 +255,19 @@ function KeyList({ state, onRevoke }) {
             </th>
           </tr>
         </thead>
-        <tbody className="divide-y divide-zinc-100">
+        <tbody className="max-md:block divide-y divide-zinc-100">
           {state.list.map((apiKey) => (
             <tr
               key={apiKey.id}
-              className={apiKey.revokedAt ? "text-zinc-400" : ""}
+              className={`max-md:flex max-md:flex-col max-md:items-start max-md:gap-1 max-md:p-4 ${apiKey.revokedAt ? "text-zinc-400" : ""}`}
             >
-              <td className="px-5 py-3 font-medium">{apiKey.name}</td>
+              <td className="px-5 py-3 max-md:p-0 font-medium">{apiKey.name}</td>
               {/* Only the prefix: the full key is never sent again. */}
-              <td className="px-5 py-3 font-mono">{apiKey.keyPrefix}…</td>
-              <td className="px-5 py-3">{apiKey.scopes.join(", ")}</td>
-              <td className="px-5 py-3">{formatDate(apiKey.lastUsedAt)}</td>
-              <td className="px-5 py-3">{formatDate(apiKey.createdAt)}</td>
-              <td className="px-5 py-3 text-right">
+              <td className="px-5 py-3 max-md:p-0 font-mono">{apiKey.keyPrefix}…</td>
+              <td className="px-5 py-3 max-md:p-0">{apiKey.scopes.join(", ")}</td>
+              <td className="px-5 py-3 max-md:p-0"><span className="md:hidden">Last used: </span>{formatDate(apiKey.lastUsedAt)}</td>
+              <td className="px-5 py-3 max-md:p-0"><span className="md:hidden">Created: </span>{formatDate(apiKey.createdAt)}</td>
+              <td className="px-5 py-3 max-md:p-0 max-md:pt-2 md:text-right">
                 {apiKey.revokedAt ? (
                   <span className="rounded-full bg-zinc-100 px-2 py-0.5 text-xs font-medium text-zinc-500">
                     Revoked

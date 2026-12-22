@@ -25,6 +25,25 @@ body {
   font-family: var(--font-sans), Arial, Helvetica, sans-serif;
 }
 
+/* ---- Phones ---------------------------------------------------------------
+   iPhones zoom the whole page in when a box with text under 16px is tapped.
+   These rules sit outside Tailwind's layers, so they win over text-sm. */
+@media (pointer: coarse) {
+  input:not([type="checkbox"], [type="radio"], [type="color"]),
+  select,
+  textarea {
+    font-size: 16px;
+  }
+}
+
+/* While the dashboard menu or a popup (<dialog>) is open on a small screen,
+   only that scrolls, not the page behind it. */
+@media (width < 64rem) {
+  html:has(dialog[open]) {
+    overflow: hidden;
+  }
+}
+
 /* ---- Landing page animations (home page) --------------------------------
    Plain CSS keyframes, no animation library. Everything is switched off for
    people who ask their OS for less motion (prefers-reduced-motion). */

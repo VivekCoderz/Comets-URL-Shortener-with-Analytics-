@@ -5,6 +5,7 @@ import { Suspense, useState } from "react";
 import CopyButton from "@/components/CopyButton";
 import LinkForm from "@/components/LinkForm";
 import LinkTable from "@/components/LinkTable";
+import ShareButtons from "@/components/ShareButtons";
 
 // /dashboard/links: create form on top, the user's links below (screen 06).
 // proxy.js already sends logged-out users to /login before this page loads.
@@ -12,11 +13,12 @@ export default function MyLinksPage() {
   // Bumping this number makes LinkTable load the list again,
   // so a new link appears in the table straight after Shorten.
   const [refreshKey, setRefreshKey] = useState(0);
-  // The old link the user chose with "Use existing link" (duplicate prompt).
-  const [reused, setReused] = useState(null);
+  // The link shown in the orange card: the one just made, or the old one the
+  // user chose with "Use existing link" (duplicate prompt). { link, existing }
+  const [latest, setLatest] = useState(null);
 
   function handleCreated(link, { existing }) {
-    setReused(existing ? link : null);
+    setLatest({ link, existing });
     if (!existing) setRefreshKey((key) => key + 1);
   }
 
@@ -24,19 +26,28 @@ export default function MyLinksPage() {
     <div className="flex flex-col gap-5">
       <LinkForm variant="card" onCreated={handleCreated} />
 
-      {reused && (
+      {latest && (
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-orange-200 bg-orange-50 px-5 py-4">
           <div className="min-w-0">
-            <p className="text-sm text-zinc-600">Using your existing link</p>
+            <p className="text-sm text-zinc-600">{latest.existing ? "Using your existing link" : "Your short link is ready"}</p>
             <p className="truncate font-mono font-semibold text-orange-700">
-              {reused.shortUrl.replace(/^https?:\/\//, "")}
+              {latest.link.shortUrl.replace(/^https?:\/\//, "")}
             </p>
           </div>
-          <div className="flex gap-2">
-            <CopyButton text={reused.shortUrl} />
+          <div className="flex flex-wrap gap-2">
+            <CopyButton text={latest.link.shortUrl} />
+            <ShareButtons shortUrl={latest.link.shortUrl} />
+            {latest.link.id && (
+              <Link
+                href={`/dashboard/links/${latest.link.id}`}
+                className="rounded-lg border border-zinc-200 bg-white px-3 py-2 text-sm font-medium text-zinc-800 hover:bg-zinc-50"
+              >
+                QR &amp; stats
+              </Link>
+            )}
             <button
               type="button"
-              onClick={() => setReused(null)}
+              onClick={() => setLatest(null)}
               aria-label="Close"
               className="rounded-lg px-3 py-2 text-sm text-zinc-500 hover:bg-orange-100"
             >

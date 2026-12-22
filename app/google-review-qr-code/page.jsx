@@ -16,7 +16,7 @@ export const metadata = pageMetadata({ title, description, path });
 const STEPS = [
   ["Copy your review link", "On a computer, open your Google Business Profile, click \"Read reviews\", then \"Get more reviews\", and press \"Copy\"."],
   ["Shorten it here", "Paste the link in the box above and press Shorten. In \"Advanced options\" you can pick a name like review-yourshop."],
-  ["Design and download", "Add your logo and brand colours to the QR code, then press Download PNG."],
+  ["Design and download", "Add your logo and brand colours to the QR code, then download it (choose SVG for printing)."],
   ["Print it and track scans", "Put it on the counter, the bill folder or the takeaway bag. With a free account you see how many times it was scanned."],
 ];
 

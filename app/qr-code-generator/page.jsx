@@ -7,14 +7,14 @@ import { pageMetadata } from "@/lib/site";
 const path = "/qr-code-generator";
 const title = "Free QR Code Generator with Logo & Scan Tracking · CometURL";
 const description =
-  "Make a free QR code for any link in seconds. Add your colours and logo, download a high-resolution PNG, and see how many people scanned it.";
+  "Make a free QR code for any link in seconds. Add your colours and logo, download a PNG, SVG or JPG, and see how many people scanned it.";
 
 export const metadata = pageMetadata({ title, description, path });
 
 const STEPS = [
   ["Paste your link", "Put the web address you want people to open in the box above and press Shorten."],
   ["Design the QR code", "Pick colours, add your logo and choose a size from 128 to 1024 pixels."],
-  ["Download and print", "Download the PNG and put it on posters, menus, ID cards or slides."],
+  ["Download and print", "Download a PNG or JPG for screens, or an SVG that stays sharp on posters of any size."],
   ["Track the scans", "Sign up free to see scans by day, country and device, separate from normal clicks."],
 ];
 
@@ -30,6 +30,10 @@ const QR_FAQ = [
   [
     "Can I count how many people scanned it?",
     "Yes. Scans are counted separately from normal clicks, without storing anyone's IP address.",
+  ],
+  [
+    "Which file type should I download for printing?",
+    "SVG. It has no pixels, so it stays sharp from a visiting card to a banner. For WhatsApp, slides or a website, PNG is fine; use JPG when an app does not accept PNG.",
   ],
   [
     "Can I add my logo?",

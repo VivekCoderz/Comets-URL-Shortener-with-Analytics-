@@ -5,7 +5,8 @@ import { LEGAL_UPDATED, pageMetadata } from "@/lib/site";
 
 // /privacy: what we collect and why. Keep this in step with the code:
 // models/*.js, lib/enrich.js (visitor hash), lib/clicks.js, models/Click.js (180-day TTL),
-// models/AuditLog.js (90-day TTL), lib/safeBrowsing.js, lib/analytics.js (optional
+// models/AuditLog.js (90-day TTL), lib/siteVisits.js + components/SiteTracker.jsx
+// (visits to our own pages; models/SiteEvent.js has the 90-day TTL), lib/safeBrowsing.js, lib/analytics.js (optional
 // Google Analytics, only after consent).
 const title = "Privacy Policy · CometURL";
 const description = "What CometURL collects, why, how long we keep it, and your choices. We never store IP addresses.";
@@ -40,6 +41,35 @@ export default function PrivacyPage() {
           <li>The country and city (from our hosting provider&apos;s location headers), device type, browser, operating system and the website the visitor came from (the domain only, not the full page address).</li>
           <li>To count unique visitors, a one-way hash of the IP address, browser and a secret salt that changes every day. The IP address itself is held only for a few seconds while the click is processed and is never saved.</li>
           <li>Raw click records are deleted automatically after 180 days. Daily totals (numbers only) are kept so your charts keep working.</li>
+        </ul>
+
+        <h2>When you visit our website</h2>
+        <p>
+          We count visits to our own pages ourselves, to see which pages and tools people use, where they find us, and how many people
+          are on the site right now. Only the CometURL team can see this.
+        </p>
+        <ul>
+          <li>
+            The pages you open and when, and a few actions: shortening a link, copying a short link, downloading a QR code and pressing a
+            plan button.
+          </li>
+          <li>
+            The country and city (from our hosting provider&apos;s location headers), device type, browser, operating system, the website or app
+            you came from (its name or domain only) and the campaign name if the link you followed had one.
+          </li>
+          <li>
+            If you are logged in, these visits are linked to your account, so the team can see which account opened which page. If you
+            are not logged in, we use the same one-way hash as for clicks. It changes every day and can&apos;t be turned back into an IP address.
+          </li>
+          <li>
+            Nothing is stored in your browser for this: no cookie and no local storage. Page addresses are saved without anything after the
+            &quot;?&quot;, and the addresses of short links and single-link pages are replaced with a general name.
+          </li>
+          <li>These records are deleted automatically after 90 days.</li>
+          <li>
+            We don&apos;t record these visits if your browser sends a &quot;Do Not Track&quot; or Global Privacy Control signal, or if you press Reject
+            in the cookie bar.
+          </li>
         </ul>
 
         <h2>Cookies</h2>
@@ -78,7 +108,7 @@ export default function PrivacyPage() {
         <h2>Services we rely on</h2>
         <ul>
           <li><strong>Vercel</strong> hosts the website.</li>
-          <li><strong>MongoDB Atlas</strong> stores accounts, links and analytics.</li>
+          <li><strong>MongoDB Atlas</strong> stores accounts, links, analytics and website visits.</li>
           <li><strong>Upstash</strong> (Redis) holds short-lived caches, counters and the click queue.</li>
           <li><strong>Google Safe Browsing</strong>: we send the destination address of each link to Google to check it for malware and phishing.</li>
           <li><strong>Google Analytics</strong>: only if you accept analytics cookies (see above).</li>

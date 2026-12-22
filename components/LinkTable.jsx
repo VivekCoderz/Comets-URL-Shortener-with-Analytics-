@@ -107,10 +107,121 @@ const smallButton =
 const selectClass =
   "rounded-xl border border-zinc-300 bg-white px-3 py-2 text-sm outline-none focus:border-orange-500 focus:ring-4 focus:ring-orange-100";
 
+// ---- Parts of one link, used by the cards (phones) and the table (wide) ----
+
+// "/geeta-fest" with its 🔒 and Paused / Expired badge. Opens the link's page.
+function LinkName({ link }) {
+  return (
+    <>
+      <Link href={`/dashboard/links/${link.id}`} className="hover:underline">
+        {/* Custom domain links show their domain (go.brand.com/fest). */}
+        {link.domain && <span className="font-normal text-zinc-500">{link.domain}</span>}/{link.code}
+      </Link>
+      {/* 🔒 = password-protected (screen 06, CMT-44). */}
+      {link.hasPassword && (
+        <span title="Password-protected" aria-label="Password-protected" className="ml-1.5">
+          🔒
+        </span>
+      )}
+      {STATUS_BADGES[link.status] && (
+        <span
+          className={`ml-2 rounded-full px-2 py-0.5 font-sans text-xs font-medium whitespace-nowrap ${STATUS_BADGES[link.status].className}`}
+        >
+          {STATUS_BADGES[link.status].label}
+        </span>
+      )}
+    </>
+  );
+}
+
+// Long URLs are cut short; the full URL shows on hover (PRD FR-14).
+// Tag chips: clicking one shows only links with that tag.
+function Destination({ link, onPickTag }) {
+  return (
+    <div className="min-w-0 text-zinc-600">
+      <div className="truncate" title={link.longUrl}>
+        {link.longUrl.replace(/^https?:\/\//, "")}
+      </div>
+      {link.tags?.length > 0 && (
+        <div className="mt-1.5 flex flex-wrap gap-1">
+          {link.tags.map((tag) => (
+            <button
+              key={tag}
+              type="button"
+              onClick={() => onPickTag(tag)}
+              title={`Show links tagged ${tag}`}
+              className="rounded-full bg-orange-50 px-2 py-0.5 text-xs font-medium text-orange-700 hover:bg-orange-100"
+            >
+              #{tag}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function Safety({ link }) {
+  return (
+    <div className="flex flex-wrap items-center gap-1">
+      <SafetyBadge status={link.safetyStatus} />
+      {/* Link Guardian warning, only when there is something to look at. */}
+      {link.risk && link.risk.level !== "low" && (
+        <Link
+          href="/dashboard/guardian"
+          title={link.risk.reasons.map((reason) => reason.text).join("\n")}
+          className={`rounded-full px-2 py-0.5 text-xs font-medium whitespace-nowrap ${
+            link.risk.level === "high" ? "bg-red-100 text-red-700" : "bg-amber-100 text-amber-800"
+          }`}
+        >
+          {link.risk.level === "high" ? "High risk" : "Check"}
+        </Link>
+      )}
+    </div>
+  );
+}
+
+function LinkActions({ link, pausing, onEdit, onTogglePause, onDelete }) {
+  return (
+    <>
+      <CopyButton text={link.shortUrl} label="" />
+      <Link
+        href={`/dashboard/links/${link.id}`}
+        aria-label={`QR code and stats of /${link.code}`}
+        className={`${smallButton} whitespace-nowrap`}
+      >
+        QR &amp; stats
+      </Link>
+      <button type="button" onClick={onEdit} aria-label={`Edit /${link.code}`} className={smallButton}>
+        Edit
+      </button>
+      <button
+        type="button"
+        onClick={onTogglePause}
+        disabled={pausing}
+        aria-label={`${link.isActive ? "Pause" : "Resume"} /${link.code}`}
+        title={link.isActive ? "Stop the link for now: visitors see the expired page" : "Turn the link back on"}
+        className={`${smallButton} disabled:opacity-60`}
+      >
+        {link.isActive ? "Pause" : "Resume"}
+      </button>
+      <button
+        type="button"
+        onClick={onDelete}
+        aria-label={`Delete /${link.code}`}
+        className={`${smallButton} text-red-600`}
+      >
+        Delete
+      </button>
+    </>
+  );
+}
+
 // Table of the logged-in user's links (screen 06), loaded from GET /api/links.
 // Above it: search, status / tag filters and sort. Each row: short link (with
 // a Paused / Expired badge), destination and tags, safety, clicks, created,
-// and Copy / Edit / Pause or Resume / Delete. Below it: page buttons.
+// and Copy / QR & stats / Edit / Pause or Resume / Delete. Below it: page
+// buttons. Below 1280px each row is a card instead.
 // Change `refreshKey` to load the list again, e.g. after a new link is created.
 // Reads the URL with useSearchParams(), so the page wraps it in <Suspense>.
 export default function LinkTable({ refreshKey = 0 }) {
@@ -221,129 +332,80 @@ export default function LinkTable({ refreshKey = 0 }) {
       <TableMessage>No links yet. Create your first one above.</TableMessage>
     );
   } else {
+    // The same parts in both layouts, so they can't drift apart.
+    const actionsFor = (link) => (
+      <LinkActions
+        link={link}
+        pausing={pausing === link.id}
+        onEdit={() => setEditing(link)}
+        onTogglePause={() => togglePause(link)}
+        onDelete={() => setDeleting(link)}
+      />
+    );
+    const pickTag = (tag) => setFilters({ tag });
+
     content = (
-      <div className="overflow-x-auto rounded-2xl border border-zinc-200 bg-white shadow-sm">
-        <table className="w-full text-left text-sm">
-          <thead className="border-b border-zinc-200 text-xs font-medium tracking-wide text-zinc-500 uppercase">
-            <tr>
-              <th className="px-5 py-3 font-medium">Short link</th>
-              <th className="px-5 py-3 font-medium">Destination</th>
-              <th className="px-5 py-3 font-medium">Safety</th>
-              <th className="px-5 py-3 font-medium">Clicks</th>
-              <th className="px-5 py-3 font-medium">Created</th>
-              <th className="px-5 py-3 text-right font-medium">Actions</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-zinc-100">
-            {state.links.map((link) => (
-              <tr key={link.id}>
-                <td className="px-5 py-4 font-mono font-semibold whitespace-nowrap text-orange-600">
-                  {/* Custom domain links show their domain (go.brand.com/fest). */}
-                  {link.domain && <span className="font-normal text-zinc-500">{link.domain}</span>}
-                  /{link.code}
-                  {/* 🔒 = password-protected (screen 06, CMT-44). */}
-                  {link.hasPassword && (
-                    <span
-                      title="Password-protected"
-                      aria-label="Password-protected"
-                      className="ml-1.5"
-                    >
-                      🔒
-                    </span>
-                  )}
-                  {STATUS_BADGES[link.status] && (
-                    <span
-                      className={`ml-2 rounded-full px-2 py-0.5 font-sans text-xs font-medium ${STATUS_BADGES[link.status].className}`}
-                    >
-                      {STATUS_BADGES[link.status].label}
-                    </span>
-                  )}
-                </td>
-                {/* Long URLs are cut short; the full URL shows on hover (PRD FR-14). */}
-                <td className="max-w-xs px-5 py-4 text-zinc-600">
-                  <div className="truncate" title={link.longUrl}>
-                    {link.longUrl.replace(/^https?:\/\//, "")}
-                  </div>
-                  {/* Tag chips: clicking one shows only links with that tag. */}
-                  {link.tags?.length > 0 && (
-                    <div className="mt-1.5 flex flex-wrap gap-1">
-                      {link.tags.map((tag) => (
-                        <button
-                          key={tag}
-                          type="button"
-                          onClick={() => setFilters({ tag })}
-                          title={`Show links tagged ${tag}`}
-                          className="rounded-full bg-orange-50 px-2 py-0.5 text-xs font-medium text-orange-700 hover:bg-orange-100"
-                        >
-                          #{tag}
-                        </button>
-                      ))}
-                    </div>
-                  )}
-                </td>
-                <td className="px-5 py-4">
-                  <div className="flex flex-wrap items-center gap-1">
-                    <SafetyBadge status={link.safetyStatus} />
-                    {/* Link Guardian warning, only when there is something to look at. */}
-                    {link.risk && link.risk.level !== "low" && (
-                      <Link
-                        href="/dashboard/guardian"
-                        title={link.risk.reasons.map((reason) => reason.text).join("\n")}
-                        className={`rounded-full px-2 py-0.5 text-xs font-medium whitespace-nowrap ${
-                          link.risk.level === "high" ? "bg-red-100 text-red-700" : "bg-amber-100 text-amber-800"
-                        }`}
-                      >
-                        {link.risk.level === "high" ? "High risk" : "Check"}
-                      </Link>
-                    )}
-                  </div>
-                </td>
-                <td className="px-5 py-4 font-semibold">
-                  {numberFormat.format(link.totalClicks)}
-                </td>
-                <td className="px-5 py-4 whitespace-nowrap text-zinc-600">
-                  {dateFormat.format(new Date(link.createdAt))}
-                </td>
-                <td className="px-5 py-4">
-                  <div className="flex justify-end gap-2">
-                    <CopyButton text={link.shortUrl} label="" />
-                    <button
-                      type="button"
-                      onClick={() => setEditing(link)}
-                      aria-label={`Edit /${link.code}`}
-                      className={smallButton}
-                    >
-                      Edit
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => togglePause(link)}
-                      disabled={pausing === link.id}
-                      aria-label={`${link.isActive ? "Pause" : "Resume"} /${link.code}`}
-                      title={
-                        link.isActive
-                          ? "Stop the link for now: visitors see the expired page"
-                          : "Turn the link back on"
-                      }
-                      className={`${smallButton} disabled:opacity-60`}
-                    >
-                      {link.isActive ? "Pause" : "Resume"}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setDeleting(link)}
-                      aria-label={`Delete /${link.code}`}
-                      className={`${smallButton} text-red-600`}
-                    >
-                      Delete
-                    </button>
-                  </div>
-                </td>
+      <>
+        {/* Phones, tablets and small laptops: one card per link, so every
+            button is visible without scrolling sideways. */}
+        <ul className="grid gap-3 md:grid-cols-2 xl:hidden">
+          {state.links.map((link) => (
+            <li key={link.id} className="flex min-w-0 flex-col gap-3 rounded-2xl border border-zinc-200 bg-white p-4 text-sm shadow-sm">
+              <div className="font-mono text-base font-semibold break-all text-orange-600">
+                <LinkName link={link} />
+              </div>
+              <Destination link={link} onPickTag={pickTag} />
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-zinc-600">
+                <Safety link={link} />
+                <span>
+                  <b className="text-zinc-900">{numberFormat.format(link.totalClicks)}</b> clicks
+                </span>
+                <span>{dateFormat.format(new Date(link.createdAt))}</span>
+              </div>
+              <div className="mt-auto flex flex-wrap gap-2">{actionsFor(link)}</div>
+            </li>
+          ))}
+        </ul>
+
+        {/* Wide screens: the table of screen 06. */}
+        <div className="hidden overflow-x-auto rounded-2xl border border-zinc-200 bg-white shadow-sm xl:block">
+          <table className="w-full text-left text-sm">
+            <thead className="border-b border-zinc-200 text-xs font-medium tracking-wide text-zinc-500 uppercase">
+              <tr>
+                <th className="px-4 py-3 font-medium">Short link</th>
+                <th className="px-4 py-3 font-medium">Destination</th>
+                <th className="px-4 py-3 font-medium">Safety</th>
+                <th className="px-4 py-3 font-medium">Clicks</th>
+                <th className="px-4 py-3 font-medium">Created</th>
+                <th className="px-4 py-3 text-right font-medium">Actions</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+            </thead>
+            <tbody className="divide-y divide-zinc-100">
+              {state.links.map((link) => (
+                <tr key={link.id}>
+                  <td className="px-4 py-4 font-mono font-semibold whitespace-nowrap text-orange-600">
+                    <LinkName link={link} />
+                  </td>
+                  {/* w-full + max-w-0: takes the space left over and cuts long URLs. */}
+                  <td className="w-full max-w-0 px-4 py-4">
+                    <Destination link={link} onPickTag={pickTag} />
+                  </td>
+                  <td className="px-4 py-4">
+                    <Safety link={link} />
+                  </td>
+                  <td className="px-4 py-4 font-semibold">{numberFormat.format(link.totalClicks)}</td>
+                  <td className="px-4 py-4 whitespace-nowrap text-zinc-600">
+                    {dateFormat.format(new Date(link.createdAt))}
+                  </td>
+                  <td className="px-4 py-4">
+                    <div className="flex justify-end gap-2">{actionsFor(link)}</div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </>
     );
   }
 

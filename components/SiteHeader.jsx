@@ -3,6 +3,7 @@
 import Link from "next/link";
 import BrandLogo from "@/components/BrandLogo";
 import { useEffect, useState } from "react";
+import LogoutButton from "@/app/dashboard/logout-button";
 import useCurrentUser from "@/components/useCurrentUser";
 import { PLANS } from "@/lib/plans";
 
@@ -11,7 +12,8 @@ import { PLANS } from "@/lib/plans";
 // Guest      → "Log in" + "Sign up free".
 // While we don't know yet, a placeholder of the same size keeps the bar still.
 // Phones (below md) get a ☰ button that opens the NAV links in a dropdown,
-// plus "Sign up free" for guests (that button is hidden in the bar on phones).
+// plus "Sign up free" for guests (that button is hidden in the bar on phones)
+// or "Log out" for logged-in users.
 
 export function Logo({ dark = true }) {
   // Full logo on tablets/desktop, icon only on small phones.
@@ -171,7 +173,7 @@ export default function SiteHeader({
         <nav
           id="site-menu"
           aria-label="Menu"
-          className={`absolute inset-x-0 top-full border-b px-4 pb-4 shadow-2xl md:hidden ${
+          className={`absolute inset-x-0 top-full max-h-[calc(100dvh-100%)] overflow-y-auto overscroll-contain border-b px-4 pb-4 shadow-2xl md:hidden ${
             dark
               ? "border-white/10 bg-[#050B2B]"
               : "border-zinc-200 bg-white"
@@ -198,6 +200,13 @@ export default function SiteHeader({
             >
               Sign up free
             </Link>
+          )}
+          {user && (
+            <div className={`mt-2 flex flex-col border-t pt-2 ${dark ? "border-white/10" : "border-zinc-200"}`}>
+              <LogoutButton
+                className={`rounded-lg px-3 py-3 text-left text-base font-medium disabled:opacity-50 ${muted}`}
+              />
+            </div>
           )}
         </nav>
       )}

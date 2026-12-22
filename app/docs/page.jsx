@@ -1,7 +1,7 @@
 import Link from "next/link";
 import ApiConsole from "@/components/ApiConsole";
-import BrandLogo from "@/components/BrandLogo";
 import Breadcrumbs from "@/components/Breadcrumbs";
+import SiteHeader from "@/components/SiteHeader";
 import { Footer } from "@/components/home/LandingSections";
 import { getEnv } from "@/lib/env";
 import { openApiSpec } from "@/lib/openapi";
@@ -48,32 +48,11 @@ export default function DocsPage() {
   );
 
   return (
-    <div className="relative flex flex-1 flex-col overflow-hidden bg-[#050B2B] text-white">
+    <div className="relative flex flex-1 flex-col overflow-x-clip bg-[#050B2B] text-white">
       <div className="pointer-events-none absolute -top-24 -left-24 h-96 w-96 rounded-full bg-orange-600/25 blur-3xl" />
       <div className="pointer-events-none absolute -top-24 -right-24 h-96 w-96 rounded-full bg-blue-600/20 blur-3xl" />
 
-      <header className="relative mx-auto flex w-full max-w-5xl items-center justify-between px-4 py-5 sm:px-8">
-        <span className="flex items-center gap-3">
-          <BrandLogo tone="dark" size="md" compact />
-          <span className="rounded-md border border-white/15 px-2 py-0.5 text-xs font-medium text-zinc-300">
-            API
-          </span>
-        </span>
-        <nav className="flex gap-2 text-sm font-medium">
-          <a
-            href="/api/v1/openapi.json"
-            className="rounded-lg px-3 py-2 text-zinc-300 hover:text-white"
-          >
-            openapi.json
-          </a>
-          <Link
-            href="/dashboard/api-keys"
-            className="rounded-lg border border-white/30 px-4 py-2 hover:bg-white/10"
-          >
-            Get a key
-          </Link>
-        </nav>
-      </header>
+      <SiteHeader dark />
 
       <main className="relative mx-auto flex w-full max-w-5xl flex-col gap-10 px-4 py-10 sm:px-8">
         <Breadcrumbs
@@ -90,6 +69,20 @@ export default function DocsPage() {
             Create short links and read their analytics from your own app, e.g.
             SMS reminders, an e-commerce backend or a college fest website.
           </p>
+          <div className="flex flex-wrap gap-2 text-sm font-medium">
+            <Link
+              href="/dashboard/api-keys"
+              className="rounded-lg border border-white/30 px-4 py-2 hover:bg-white/10"
+            >
+              Get a key
+            </Link>
+            <a
+              href="/api/v1/openapi.json"
+              className="rounded-lg px-3 py-2 text-zinc-300 hover:text-white"
+            >
+              openapi.json
+            </a>
+          </div>
           <ol className="mt-2 grid gap-3 text-sm sm:grid-cols-3">
             <li className="rounded-xl border border-white/10 bg-white/5 p-4">
               <b className="block">1. Create a key</b>

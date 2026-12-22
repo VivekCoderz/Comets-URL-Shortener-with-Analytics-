@@ -29,7 +29,7 @@ const GROUPS = [
     icon: "🎨",
     items: [
       ["Your colours and logo", "Design the QR code to match your brand. A contrast check makes sure it still scans."],
-      ["High-resolution PNG", "Download from 128 to 1024 pixels for posters, menus and slides."],
+      ["PNG, SVG and JPG", "PNG and JPG from 128 to 1024 pixels for screens and slides, SVG for posters and menus of any size."],
       ["Scan tracking", "QR scans are counted separately from normal clicks."],
     ],
   },
