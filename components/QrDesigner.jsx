@@ -20,6 +20,7 @@ import {
 } from "@/lib/qr";
 import { renderQrSvg } from "@/lib/qrSvg";
 import QrDestination from "@/components/QrDestination";
+import QrTemplates from "@/components/QrTemplates";
 
 // QR designer (PRD FR-10, board task CMT-38): colours, centre logo, live
 // preview, size presets and PNG / SVG / JPG download.
@@ -251,6 +252,7 @@ export default function QrDesigner({
     "rounded-lg px-4 py-2 text-sm font-medium disabled:cursor-not-allowed disabled:opacity-50";
 
   return (
+    <>
     <section className="flex flex-col gap-5 rounded-2xl border border-zinc-200 bg-white p-5 text-zinc-900 sm:flex-row">
       {/* Live preview. Drawn at the real size, shown smaller on screen. */}
       <div className="flex shrink-0 flex-col items-center gap-2">
@@ -439,5 +441,18 @@ export default function QrDesigner({
         )}
       </div>
     </section>
+
+    {/* Print-ready designs (menu, Google review, Instagram, visiting card) with this QR in them. */}
+    <QrTemplates
+      code={code}
+      text={text}
+      shortUrl={shortUrl}
+      fgColor={fgColor}
+      bgColor={bgColor}
+      logoSrc={logoSrc}
+      contrastOk={contrastOk}
+      longUrl={longUrl}
+    />
+    </>
   );
 }

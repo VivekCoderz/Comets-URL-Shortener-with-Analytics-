@@ -14,7 +14,7 @@ export const metadata = pageMetadata({ title, description, path });
 const STEPS = [
   ["Paste your link", "Put the web address you want people to open in the box above and press Shorten."],
   ["Design the QR code", "Pick colours, add your logo and choose a size from 128 to 1024 pixels."],
-  ["Download and print", "Download a PNG or JPG for screens, or an SVG that stays sharp on posters of any size."],
+  ["Download and print", "Download a PNG or JPG for screens, or an SVG that stays sharp on posters of any size. Ready designs for a menu, Google review, Instagram and visiting card download as a print PDF."],
   ["Track the scans", "Sign up free to see scans by day, country and device, separate from normal clicks."],
 ];
 

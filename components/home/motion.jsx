@@ -5,43 +5,32 @@ import { useEffect, useRef, useState } from "react";
 // Small animation helpers for the home page. No library: an
 // IntersectionObserver tells us when a block scrolls into view, and the CSS
 // in app/globals.css does the actual movement.
+//
+// Never hide text until it is scrolled into view: on a phone, a quick scroll
+// then shows an empty page. Only decoration may wait.
 
-// Fades + slides its children in the first time they appear on screen.
-export function Reveal({
-  as: Tag = "div",
-  delay = 0,
-  className = "",
-  children,
-  ...rest
-}) {
+// The bars inside (class "bar") grow the first time they appear on screen.
+export function GrowBars({ className = "", children }) {
   const ref = useRef(null);
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
     const element = ref.current;
     if (!element) return;
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setVisible(true);
-          observer.disconnect(); // animate once
-        }
-      },
-      { threshold: 0.15, rootMargin: "0px 0px -40px 0px" },
-    );
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) {
+        setVisible(true);
+        observer.disconnect(); // animate once
+      }
+    });
     observer.observe(element);
     return () => observer.disconnect();
   }, []);
 
   return (
-    <Tag
-      ref={ref}
-      className={`reveal ${visible ? "is-visible" : ""} ${className}`}
-      style={{ transitionDelay: `${delay}ms` }}
-      {...rest}
-    >
+    <div ref={ref} className={`${visible ? "bars-visible" : ""} ${className}`}>
       {children}
-    </Tag>
+    </div>
   );
 }
 

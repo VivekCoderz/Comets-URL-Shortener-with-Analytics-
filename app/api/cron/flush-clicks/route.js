@@ -1,5 +1,6 @@
 import { createHash, timingSafeEqual } from "node:crypto";
 import { flushClicks } from "@/lib/clicks";
+import { sendDueEmails } from "@/lib/emailAlerts";
 import { enrichClick } from "@/lib/enrich";
 import { getEnv } from "@/lib/env";
 import { apiError } from "@/lib/errors";
@@ -57,6 +58,15 @@ export async function POST(request) {
     result.safety = await recheckLinks();
   } catch (error) {
     console.warn(`[safety] re-check failed: ${error?.message ?? error}`);
+  }
+
+  // Third job: "first click" emails and the weekly report. Does nothing until
+  // the Gmail keys are set (lib/mailer.js).
+  try {
+    const emails = await sendDueEmails();
+    if (emails) result.emails = emails;
+  } catch (error) {
+    console.warn(`[email] job failed: ${error?.message ?? error}`);
   }
 
   // One log line per run, so failures and batch sizes show up in Vercel logs (PRD section 6).

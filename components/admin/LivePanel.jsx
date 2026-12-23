@@ -82,7 +82,7 @@ export default function LivePanel() {
   }
 
   return (
-    <Section title="Live now" note="People with a CometURL page open in the last minute. Updates every 5 seconds.">
+    <Section title="Live now" note="People with a CometURL page in front of them. Updates every 5 seconds. Visitors who pressed Reject in the cookie bar are not shown.">
       <div className="grid gap-3 lg:grid-cols-3">
         <div className="flex flex-col justify-between gap-6 rounded-2xl bg-[#050B2B] p-6 text-white">
           <p className="flex items-center gap-2 text-sm font-medium">
@@ -97,6 +97,12 @@ export default function LivePanel() {
             {number(live.members)} logged in · {number(live.guests)} guests
             <br />
             {number(live.lastHalfHour)} in the last 30 minutes
+            {live.team > 0 && (
+              <>
+                <br />
+                Plus {number(live.team)} from our team (not counted)
+              </>
+            )}
           </p>
         </div>
 
@@ -130,6 +136,7 @@ export default function LivePanel() {
                   <span className="min-w-0 truncate font-medium" title={visitor.name}>
                     {visitor.name}
                     {visitor.team && <span className="ml-2 rounded bg-zinc-100 px-1.5 text-xs font-normal text-zinc-600">team, not counted</span>}
+                    {visitor.open > 1 && <span className="ml-2 rounded bg-emerald-50 px-1.5 text-xs font-normal text-emerald-700">{number(visitor.open)} pages open</span>}
                     {visitor.plan && visitor.plan !== "free" && <span className="ml-2 rounded bg-orange-50 px-1.5 text-xs font-normal text-orange-700 capitalize">{visitor.plan}</span>}
                   </span>
                   <span className="min-w-0 truncate text-zinc-700" title={visitor.path}>On {pageName(visitor.path)}</span>

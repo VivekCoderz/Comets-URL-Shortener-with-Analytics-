@@ -5,8 +5,8 @@ import { LEGAL_UPDATED, pageMetadata } from "@/lib/site";
 
 // /privacy: what we collect and why. Keep this in step with the code:
 // models/*.js, lib/enrich.js (visitor hash), lib/clicks.js, models/Click.js (180-day TTL),
-// models/AuditLog.js (90-day TTL), lib/siteVisits.js + components/SiteTracker.jsx
-// (visits to our own pages; models/SiteEvent.js has the 90-day TTL), lib/safeBrowsing.js, lib/analytics.js (optional
+// models/AuditLog.js (90-day TTL), lib/guestLinks.js (guest cookie), lib/siteVisits.js + components/SiteTracker.jsx
+// (visits to our own pages; models/SiteEvent.js has the 90-day TTL), lib/safeBrowsing.js, lib/emailAlerts.js, lib/analytics.js (optional
 // Google Analytics, only after consent).
 const title = "Privacy Policy · CometURL";
 const description = "What CometURL collects, why, how long we keep it, and your choices. We never store IP addresses.";
@@ -36,6 +36,18 @@ export default function PrivacyPage() {
           <li>An activity log of logins, failed logins and changes to your account, kept for 90 days, so you can spot anything you don&apos;t recognise.</li>
         </ul>
 
+        <h2>Emails we send you</h2>
+        <ul>
+          <li>
+            If you have an account, we may email you when one of your links gets its first click, and once a week with your click
+            numbers. We send no advertising and don&apos;t track whether you open an email.
+          </li>
+          <li>
+            You can turn each one off on the Email alerts page of the dashboard, or with the link at the bottom of every email (no login
+            needed). We save that choice and when we last wrote to you.
+          </li>
+        </ul>
+
         <h2>When someone clicks a short link</h2>
         <ul>
           <li>The country and city (from our hosting provider&apos;s location headers), device type, browser, operating system and the website the visitor came from (the domain only, not the full page address).</li>
@@ -62,7 +74,8 @@ export default function PrivacyPage() {
             are not logged in, we use the same one-way hash as for clicks. It changes every day and can&apos;t be turned back into an IP address.
           </li>
           <li>
-            Nothing is stored in your browser for this: no cookie and no local storage. Page addresses are saved without anything after the
+            Nothing is stored in your browser for this: no cookie and no local storage. While a page is open it has a random number, so
+            we can count how many people are here now; the number is gone when you close or reload the page. Page addresses are saved without anything after the
             &quot;?&quot;, and the addresses of short links and single-link pages are replaced with a general name.
           </li>
           <li>These records are deleted automatically after 90 days.</li>
@@ -74,7 +87,10 @@ export default function PrivacyPage() {
 
         <h2>Cookies</h2>
         <p>
-          We always use one cookie: the login cookie that keeps you signed in. It is HTTP-only, so page scripts can&apos;t read it.
+          We use two cookies of our own. The login cookie keeps you signed in. If you shorten a link without an account, a guest cookie
+          with a random number remembers that this browser made it, so we can show you your recent links with their click count, and move
+          them to your account when you sign up or log in. With each of those links we save only a one-way hash of that number. The guest cookie is
+          deleted when you sign up or log in, or 180 days after your last guest link. Both are HTTP-only, so page scripts can&apos;t read them.
           We don&apos;t use advertising cookies. Google Analytics cookies (below) are used only if you say yes.
         </p>
 
@@ -111,6 +127,7 @@ export default function PrivacyPage() {
           <li><strong>MongoDB Atlas</strong> stores accounts, links, analytics and website visits.</li>
           <li><strong>Upstash</strong> (Redis) holds short-lived caches, counters and the click queue.</li>
           <li><strong>Cloudflare</strong> (1.1.1.1 for Families): we send the domain name of each link&apos;s destination (for example <em>example.com</em>, not the full address) to Cloudflare to check it for malware and phishing.</li>
+          <li><strong>Gmail</strong> (Google) delivers the emails we send you, so it handles your email address and what the email says.</li>
           <li><strong>Google Analytics</strong>: only if you accept analytics cookies (see above).</li>
         </ul>
 

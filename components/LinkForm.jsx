@@ -68,9 +68,15 @@ async function fetchActiveDomains() {
 //     the API (expiresAtSchema, maxClicksSchema). Both can be changed later in
 //     the Edit popup on the links list.
 //
+// Hero variant only (the tabs on the home page, components/home/HomeTools.jsx):
+//   text      other wording: { urlLabel, placeholder, button, loading, advanced,
+//             aliasLabel, aliasPlaceholder, urlError }. Missing ones stay English.
+//   urlField  shown instead of the URL box. It must contain an input named
+//             "longUrl" (the WhatsApp tab builds the address from a number).
+//
 // analyticsSource: "home" | "landing" for the optional Google Analytics event
 // (default: "home" for the hero, "dashboard" for the card).
-export default function LinkForm({ variant = "hero", onCreated, analyticsSource }) {
+export default function LinkForm({ variant = "hero", onCreated, analyticsSource, text = {}, urlField = null }) {
   const formRef = useRef(null);
   const [error, setError] = useState(""); // shown under the URL box
   const [aliasError, setAliasError] = useState(""); // shown under the alias box
@@ -186,7 +192,7 @@ export default function LinkForm({ variant = "hero", onCreated, analyticsSource 
     // are shown at once without a request.
     const parsed = longUrlSchema.safeParse(form.get("longUrl") ?? "");
     if (!parsed.success) {
-      setError(firstIssue(parsed.error));
+      setError(text.urlError ?? firstIssue(parsed.error));
       return;
     }
 
@@ -271,7 +277,7 @@ export default function LinkForm({ variant = "hero", onCreated, analyticsSource 
 
   const urlInput = (
     <label className="relative flex flex-1 items-center">
-      <span className="sr-only">Long URL</span>
+      <span className="sr-only">{text.urlLabel ?? "Long URL"}</span>
       {isHero && (
         <span
           aria-hidden="true"
@@ -288,7 +294,7 @@ export default function LinkForm({ variant = "hero", onCreated, analyticsSource 
         aria-invalid={Boolean(error)}
         placeholder={
           isHero
-            ? "Paste a long link…"
+            ? (text.placeholder ?? "Paste a long link…")
             : "https://example.com/events/geeta-fest-2026"
         }
         className={
@@ -310,9 +316,9 @@ export default function LinkForm({ variant = "hero", onCreated, analyticsSource 
       className="rounded-xl bg-linear-to-r from-orange-500 to-orange-600 px-7 py-3.5 font-semibold text-white shadow-lg shadow-orange-500/30 hover:opacity-90 disabled:opacity-60"
     >
       {loading && !duplicate
-        ? "Shortening…"
+        ? (text.loading ?? "Shortening…")
         : isHero
-          ? "Shorten ⚡"
+          ? (text.button ?? "Shorten ⚡")
           : "Shorten"}
     </button>
   );
@@ -350,8 +356,8 @@ export default function LinkForm({ variant = "hero", onCreated, analyticsSource 
         className="w-full rounded-2xl border border-white/10 bg-white/5 p-3 text-left backdrop-blur"
       >
         {/* One column on phones (screen 03), one row from small screens up (screen 01). */}
-        <div className="flex flex-col gap-3 sm:flex-row">
-          {urlInput}
+        <div className={`flex flex-col gap-3 ${urlField ? "" : "sm:flex-row"}`}>
+          {urlField ?? urlInput}
           {button}
         </div>
         {errorText(error, "url-error")}
@@ -365,7 +371,7 @@ export default function LinkForm({ variant = "hero", onCreated, analyticsSource 
             aria-controls="advanced-options"
             className="text-zinc-300 hover:text-white"
           >
-            ⚙ Advanced options
+            ⚙ {text.advanced ?? "Advanced options"}
           </button>
           {showAdvanced && (
             <label id="advanced-options" className="flex items-center gap-2">
@@ -376,9 +382,9 @@ export default function LinkForm({ variant = "hero", onCreated, analyticsSource 
                 name="alias"
                 autoComplete="off"
                 spellCheck={false}
-                aria-label="Custom alias (optional)"
+                aria-label={text.aliasLabel ?? "Custom alias (optional)"}
                 aria-invalid={Boolean(aliasError)}
-                placeholder="custom-alias (optional)"
+                placeholder={text.aliasPlaceholder ?? "custom-alias (optional)"}
                 className="w-48 rounded-lg border border-dashed border-white/30 bg-white/5 px-3 py-1.5 text-white outline-none placeholder:text-zinc-400 focus:border-orange-400"
               />
             </label>

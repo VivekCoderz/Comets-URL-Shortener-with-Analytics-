@@ -20,7 +20,7 @@ const { pro, business } = PLANS;
 const STEPS = [
   ["Choose what it opens", "Your website, LinkedIn profile, portfolio or a WhatsApp chat with you. Copy the full link."],
   ["Shorten it with your name", "Paste the link above, open \"Advanced options\" and pick a name like your-name. Log in first if you may want to change it later."],
-  ["Match it to your card", `Pick your card's colours, add your logo, and download the largest size (${QR_MAX_SIZE} px) for printing.`],
+  ["Match it to your card", `Pick your card's colours, add your logo, and download the largest size (${QR_MAX_SIZE} px) for printing. No card yet? Use the ready visiting card design under "Ready to print".`],
   ["Test before you print", "Ask the printer for a proof, scan it at the real size, then print your cards."],
 ];
 

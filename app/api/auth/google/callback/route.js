@@ -3,6 +3,7 @@ import { audit } from "@/lib/audit";
 import { createToken, setAuthCookie } from "@/lib/auth";
 import { connectDB } from "@/lib/db";
 import { finishGoogleLogin, GOOGLE_STATE_COOKIE, googleConfig, readGoogleCookie, sameSecret } from "@/lib/googleAuth";
+import { claimGuestLinks } from "@/lib/guestLinks";
 import { ApiKeyModel } from "@/models/ApiKey";
 import { UserModel } from "@/models/User";
 
@@ -82,6 +83,8 @@ export async function GET(request) {
   await user.save();
   await setAuthCookie(await createToken(user._id, user.sessionVersion));
   await audit(user._id, "login", { method: "google" }, request);
+  // The account, new or old, gets the links this browser made as a guest.
+  await claimGuestLinks(user._id);
 
   // ?signin= tells the dashboard which optional analytics event to send
   // (sign_up or login, method "google"; components/DashboardViewTracker.jsx).

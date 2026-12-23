@@ -27,6 +27,10 @@ const siteVisitorSchema = new Schema({
   pages: { type: Number, default: 0 }, // pages opened in this visit
   startedAt: { type: Date, required: true },
   lastSeenAt: { type: Date, required: true },
+  // The pages this visitor has in front of them now: a random number per open
+  // page and when it last said "still here". People who share one visitorHash
+  // (same Wi-Fi, same phone model) are told apart by it.
+  tabs: { type: [{ _id: false, id: String, at: Date }], default: undefined },
 });
 
 siteVisitorSchema.index({ lastSeenAt: 1 }, { expireAfterSeconds: 60 * 60 });

@@ -6,6 +6,10 @@ const linkSchema = new Schema(
     // Owner of the link. null means a guest created it (not logged in).
     userId: { type: Schema.Types.ObjectId, ref: "User", default: null },
 
+    // Guest links only: SHA-256 of the secret in the browser that made the link
+    // (lib/guestLinks.js). Removed when the link moves to an account.
+    guestKey: { type: String, select: false },
+
     // The short code or custom alias. `unique: true` creates the { code: 1 } unique index,
     // so saving a second link with the same code fails with error E11000.
     code: { type: String, required: true, unique: true, lowercase: true, trim: true },
@@ -103,6 +107,9 @@ const linkSchema = new Schema(
     // Incremented by the click flush (bots and refreshes are not counted).
     totalClicks: { type: Number, required: true, default: 0 },
     lastClickedAt: { type: Date },
+    // Set when the first click is saved, removed once the owner got the email
+    // about it (lib/emailAlerts.js). Most links don't have it.
+    firstClickAlertAt: { type: Date },
   },
   { timestamps: true }, // adds createdAt and updatedAt
 );
@@ -117,6 +124,10 @@ linkSchema.index({ safetyStatus: 1 });
 linkSchema.index({ userId: 1, "risk.score": -1 });
 // "My links" filtered by one tag (a multikey index: one entry per tag).
 linkSchema.index({ userId: 1, tags: 1 });
+// One browser's guest links, newest first. Partial: only links that have a guestKey.
+linkSchema.index({ guestKey: 1, createdAt: -1 }, { partialFilterExpression: { guestKey: { $exists: true } } });
+// The email job looks for links with a first click to report (sparse: only those).
+linkSchema.index({ firstClickAlertAt: 1 }, { sparse: true });
 
 // Reuse the model if it already exists, so Next.js hot reload
 // does not throw OverwriteModelError. (We use `mongoose.models` instead of a

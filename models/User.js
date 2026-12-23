@@ -47,6 +47,18 @@ const userSchema = new Schema(
     // PRD lists no default; a new account starts as "active".
     status: { type: String, required: true, enum: ["active", "blocked"], default: "active" },
 
+    // Which of our emails this person wants (lib/emailPrefs.js). Accounts made
+    // before this existed have no value; that counts as "on".
+    emailPrefs: {
+      firstClick: { type: Boolean, default: true },
+      weekly: { type: Boolean, default: true },
+    },
+    // What we sent last, so nothing is sent twice (lib/emailAlerts.js).
+    emailLog: {
+      firstClickAt: { type: Date },
+      weeklyFor: { type: String }, // the Monday that report's week began on
+    },
+
     // Pro billing fields (plan expiry, payment ID) come later, once FR-15 is decided.
   },
   { timestamps: true }, // adds createdAt and updatedAt
