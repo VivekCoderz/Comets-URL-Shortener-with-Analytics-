@@ -17,6 +17,8 @@ import { breadcrumbJsonLd, PUBLIC_PAGES, siteUrl } from "@/lib/site";
 // Public pages that should be found in search, with their exported metadata.
 const INDEXABLE = [
   ["/", () => import("@/app/page")],
+  ["/hi", () => import("@/app/hi/page")],
+  ["/sample-analytics", () => import("@/app/sample-analytics/page")],
   ["/features", () => import("@/app/features/page")],
   ["/pricing", () => import("@/app/pricing/page")],
   ["/docs", () => import("@/app/docs/page")],
@@ -159,7 +161,7 @@ describe("breadcrumbs", () => {
 
 describe("structured data", () => {
   it("describes the brand, the site and the free app", () => {
-    expect(site.organizationJsonLd()).toMatchObject({ "@type": "Organization", name: "CometURL", url: siteUrl() });
+    expect(site.organizationJsonLd()).toMatchObject({ "@type": "Organization", name: "CometURL", url: siteUrl(), sameAs: site.SOCIAL_LINKS.map((account) => account.url) });
     expect(site.websiteJsonLd()).toMatchObject({ "@type": "WebSite", url: siteUrl() });
     const app = site.appJsonLd({ path: "/qr-code-generator" });
     expect(app).toMatchObject({ "@type": "WebApplication", url: `${siteUrl()}/qr-code-generator` });

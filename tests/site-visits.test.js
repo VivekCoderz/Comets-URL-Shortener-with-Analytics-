@@ -237,12 +237,58 @@ describe("the admin page's data", () => {
     expect(JSON.stringify(live)).not.toMatch(/visitorHash|ipHash|passwordHash/);
   });
 
-  it("counts a browser once when it was a guest and a member in the same minute", async () => {
+  it("counts a page once when it was a guest and a member in the same minute", async () => {
+    const page = { ...view("/dashboard"), tab: randomUUID() };
     const before = await getLive();
-    await record(view("/dashboard"), member);
-    await record(view("/")); // logged out
+    await record(page, member, new Date(Date.now() - 1000));
+    await record({ ...page, path: "/" }); // logged out
     expect(await myVisitor()).toHaveLength(2);
-    expect((await getLive()).count).toBe(before.count + (before.visitors.some((v) => v.name === member.email) ? 0 : 1));
+    const live = await getLive();
+    expect(live.guests).toBe(before.guests + 1);
+    expect(live.members).toBe(before.members);
+  });
+
+  it("counts two people with the same phone on the same Wi-Fi as two", async () => {
+    const before = await getLive();
+    await record({ ...view("/"), tab: randomUUID() });
+    await record({ ...view("/pricing"), tab: randomUUID() });
+    expect(await myVisitor()).toHaveLength(1);
+    const live = await getLive();
+    expect(live.count).toBe(before.count + 2);
+    expect(live.lastHalfHour).toBeGreaterThanOrEqual(live.count);
+  });
+
+  it("counts a page once when its network changes", async () => {
+    const page = { ...view("/"), tab: randomUUID() };
+    const before = await getLive();
+    await record(page, null, new Date(Date.now() - 1000));
+    await myVisitor();
+    ip = `test-${randomUUID()}`;
+    await record(page);
+    await myVisitor();
+    expect((await getLive()).count).toBe(before.count + 1);
+  });
+
+  it("takes a page off the live list when it is left, and puts it back on the next beat", async () => {
+    const tab = randomUUID();
+    const before = await getLive();
+    await as(null, POST, visitRequest({ ...view("/"), tab }));
+    await myVisitor();
+    expect((await getLive()).count).toBe(before.count + 1);
+    await as(null, POST, visitRequest({ type: "leave", path: "/", tab }));
+    expect((await getLive()).count).toBe(before.count);
+    const res = await as(null, POST, visitRequest({ type: "beat", path: "/", tab }));
+    expect(await res.json()).toEqual({ known: true });
+    expect((await getLive()).count).toBe(before.count + 1);
+  });
+
+  it("shows the team next to the count, not in it", async () => {
+    const before = await getLive();
+    await record({ ...view("/dashboard/admin"), tab: randomUUID() }, admin);
+    await myVisitor();
+    const live = await getLive();
+    expect(live.count).toBe(before.count);
+    expect(live.team).toBeGreaterThanOrEqual(1);
   });
 
   it("adds up each range and refuses an unknown one", async () => {

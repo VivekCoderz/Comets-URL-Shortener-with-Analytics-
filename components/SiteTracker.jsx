@@ -13,6 +13,12 @@ import { ACTION_EVENT, parseConsent, readConsentRaw } from "@/lib/analytics";
 
 const BEAT_MS = 20_000; // "still here", only while the tab is visible
 
+// A random number for this open page, so two people with the same phone model
+// on the same Wi-Fi are counted as two. It only lives in this variable: a
+// reload makes a new one. (undefined on http pages, where browsers don't offer
+// randomUUID; the server then counts the browser as one person.)
+let tab;
+
 // Where the visitor came from is only known on the first page after loading.
 let arrivalSent = false;
 // React runs effects twice in development: don't count the same page twice.
@@ -31,7 +37,7 @@ async function send(message) {
     const res = await fetch("/api/visit", {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify(message),
+      body: JSON.stringify({ ...message, tab: (tab ??= crypto.randomUUID?.()) }),
       keepalive: true, // still arrives when the visitor leaves the page
     });
     return res.ok ? (await res.json()).known : true;
@@ -64,18 +70,25 @@ export default function SiteTracker() {
 
     async function beat() {
       if (document.visibilityState !== "visible") return;
+      // Also after coming back to the tab, which puts this page on the live list again.
       const known = await send({ type: "beat", path: pathname });
       if (!known) sendView(pathname);
     }
     function onAction(event) {
       send({ type: "action", path: pathname, action: event.detail.name, params: event.detail.params });
     }
+    // Closed, left, or another tab or app in front: not on the site any more.
+    // Phones often fire no other event than this one when a page is closed.
+    function onVisibility() {
+      if (document.visibilityState === "hidden") send({ type: "leave", path: pathname });
+      else beat();
+    }
     const timer = setInterval(beat, BEAT_MS);
-    document.addEventListener("visibilitychange", beat);
+    document.addEventListener("visibilitychange", onVisibility);
     window.addEventListener(ACTION_EVENT, onAction);
     return () => {
       clearInterval(timer);
-      document.removeEventListener("visibilitychange", beat);
+      document.removeEventListener("visibilitychange", onVisibility);
       window.removeEventListener(ACTION_EVENT, onAction);
     };
   }, [pathname]);

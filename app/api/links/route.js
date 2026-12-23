@@ -1,5 +1,6 @@
 import { getCurrentUser } from "@/lib/auth";
 import { apiError, readJson } from "@/lib/errors";
+import { getOrMakeGuest, setGuestCookie } from "@/lib/guestLinks";
 import { createLink, listLinks } from "@/lib/linkService";
 import { clientIp, fixedWindowLimit, hashIp, tooManyResponse } from "@/lib/rateLimit";
 
@@ -47,5 +48,12 @@ export async function POST(request) {
   }
 
   const body = await readJson(request);
-  return createLink({ body, user, ip, request });
+  if (user) return createLink({ body, user, ip, request });
+
+  // A guest's link remembers the browser that made it, so it can show up under
+  // "Your recent links" and move to their account at sign-up or login (lib/guestLinks.js).
+  const { token, guestKey } = await getOrMakeGuest();
+  const response = await createLink({ body, user, guestKey, ip, request });
+  if (response.status === 201) await setGuestCookie(token);
+  return response;
 }

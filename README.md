@@ -12,6 +12,7 @@ Built by **Team Comets** (Elite Batch, Project 1): Tripti Mittal and Vivek Garg.
 - **Fast redirects**: Redis cache in front of MongoDB, 302 so every visit counts, click events queued in Redis and written to MongoDB in batches by a cron flush (the redirect never waits for the database).
 - **Analytics**: total, unique (salted visitor hash, the raw IP is never stored) and QR clicks; bots and refreshes filtered out; daily chart in Indian time; country, city, device, browser, OS and referrer breakdowns; account-wide overview dashboard; CSV export (Pro).
 - **Custom QR codes**: colours, dot style and an uploaded logo, PNG download.
+- **Print-ready QR designs**: menu, Google review, Instagram and visiting card with the link's QR inside, in English or Hindi; PDF with 3 mm bleed or PNG, made in the browser (`lib/qrTemplates.js`, `components/QrTemplates.jsx`).
 - **Public REST API** (`/api/v1`): scoped API keys (stored as SHA-256 hashes), per-key rate limits with `X-RateLimit-*` headers, **OpenAPI 3.1 spec** at `/api/v1/openapi.json` and **interactive docs with a live "Try it" console** at `/docs`.
 - **Safety**: Cloudflare malware/phishing filter (checks the domain) on create, and a weekly re-check by the cron job for links clicked in the last 30 days, other shorteners blocked, SSRF guard (no private/local/IP-literal or credential URLs), login rate limit, strict security headers + CSP.
 - **Plans**: Free and Pro (`/pricing`, test-mode switch) with plan-based link quota, key count and API rate limits.
@@ -19,6 +20,7 @@ Built by **Team Comets** (Elite Batch, Project 1): Tripti Mittal and Vivek Garg.
 - **Smart routing**: per-link rules by device, OS or country ("iPhone → App Store"), an A/B split over 2–4 URLs by weight with real per-variant results, a scheduled start time and a fallback URL that replaces the "expired" page.
 - **Smart insights**: week-over-week trend, a 7-day forecast (least-squares trend with a likely range, labelled as an estimate), spikes (z-score), the best hour to share (IST) and rising links, all computed from real clicks in `lib/insights.js`. Cards only appear when the data supports them.
 - **Admin page** (`/dashboard/admin`, emails in `ADMIN_EMAILS`): who is on the site right now, where they came from (Instagram, LinkedIn, Google…), country, pages and actions, most used services, sign-ups per source. Updates by itself. Our own visits only, no cookies, deleted after 90 days.
+- **Email alerts**: "first click on your link" and a Monday report, sent through the team's Gmail account by the same every-minute cron. Each can be turned off on `/dashboard/emails` or from a link in the email. Off until the Gmail keys are set.
 - **Activity log**: logins, failed logins, API key, plan and link changes on `/dashboard/activity` (90 days, salted IP hash only).
 - **Productivity**: UTM builder with quick picks in the link form, and a Ctrl+K command palette to jump to any page or find a link.
 - **Continue with Google**: OAuth 2.0 code flow with PKCE, state and nonce; Google's ID token verified with `jose` (no extra package). Hidden until the Google keys are set.
@@ -88,6 +90,7 @@ Why this shape: the redirect is the hot path, so it only touches Redis; MongoDB 
 1. **Google sign-in**: Google Cloud Console → APIs & Services → Credentials → *Create OAuth client ID* (Web application). Authorized redirect URI: `<NEXT_PUBLIC_BASE_URL>/api/auth/google/callback`. Put the values in `NEXT_PUBLIC_GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` (Vercel → Settings → Environment Variables), then redeploy (the button is built into the page).
 2. **Search Console**: add the site as a URL-prefix property, pick *HTML tag*, put only the `content` value in `NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION`, redeploy, verify, then submit `/sitemap.xml`.
 3. Optional: `NEXT_PUBLIC_CONTACT_EMAIL` for the legal pages and `security.txt`.
+4. **Emails to users** (optional): on the Gmail account that should send them, turn on 2-Step Verification, create an app password at <https://myaccount.google.com/apppasswords>, put the address in `GMAIL_USER` and the 16 letters in `GMAIL_APP_PASSWORD` (Vercel, *Production* only), then redeploy. Gmail allows about 500 emails a day; we stop at 240 (`lib/emailAlerts.js`). Emails go out from the `/api/cron/flush-clicks` run, so the scheduler must be calling it.
 
 ## Run it on your laptop
 
@@ -214,18 +217,21 @@ This is the contract every member builds against (PRD v1.6, section 9). Change i
 | Method | Path | Auth | What it does | Day |
 |---|---|---|---|---|
 | GET | `/api/health` | — | MongoDB and Redis status, and whether the link safety check works (last lookup ok) | 1 |
-| POST | `/api/auth/signup` | — | `{ email, password, name }` → `{ user }` (JWT set in cookie) | 2 |
-| POST | `/api/auth/login` | — | `{ email, password }` → `{ user }` (JWT set in cookie) | 2 |
+| POST | `/api/auth/signup` | — | `{ email, password, name }` → `{ user }` (JWT set in cookie); this browser's guest links move to the new account | 2 |
+| POST | `/api/auth/login` | — | `{ email, password }` → `{ user }` (JWT set in cookie); this browser's guest links move to the account | 2 |
 | POST | `/api/auth/logout` | JWT | Clears the cookie | 2 |
 | GET | `/api/auth/me` | JWT | Current user, plan, today's remaining link quota | 2 |
 | POST | `/api/links` | JWT or guest | `{ longUrl, alias?, title?, expiresAt?, maxClicks?, password?, qrStyle?, forceNew? }` → link + `shortUrl`, or `{ duplicate: true, existing }` | 3–4, 8–10 |
 | GET | `/api/links` | JWT | List own links; `?page`, `?limit`, `?search`, `?status` | 3 |
+| GET | `/api/links/guest` | — | The last 5 links this browser made as a guest, with click counts (guest cookie, `lib/guestLinks.js`) | added |
 | GET | `/api/links/:id` | JWT | One link with settings | 3 |
 | PATCH | `/api/links/:id` | JWT | Edit destination, title, expiry, password, QR style, isActive; clears cache | 8–10 |
 | DELETE | `/api/links/:id` | JWT | Soft delete; clears cache | 4 |
 | GET | `/[code]` | — | Redirect (302), or send to `/p/[code]`, `/expired` or 404 | 5 |
 | POST | `/api/r/[code]/unlock` | — | Check link password, then 302 to destination | 9 |
 | POST | `/api/cron/flush-clicks` | `CRON_SECRET` | Process queued click events (every minute) | 6 |
+| GET, PATCH | `/api/email/preferences` | JWT | Email alerts on or off: `{ firstClick, weekly }` | added |
+| GET, POST | `/api/email/unsubscribe` | Signed link | "Stop these emails" link in every email; GET shows a button, POST turns them off | added |
 | GET | `/api/links/:id/analytics` | JWT | `?range=7d\|30d\|90d` → totals (clicks, unique, refreshes), daily series, breakdowns | 7 |
 | GET | `/api/analytics/overview` | JWT | Totals across all links, top links | 14 |
 | GET | `/api/links/:id/qr` | JWT | `?size=128–1024&format=…` (`png`, `svg` or `jpg`) → the file with the saved QR style (PNG by default). TBD: how guests get their QR | 10 |
@@ -245,7 +251,7 @@ This is the contract every member builds against (PRD v1.6, section 9). Change i
 | GET | `/api/links/:id/routing` | JWT | Smart routing setup + clicks per A/B variant | added |
 | PUT | `/api/links/:id/routing` | JWT | `{ rules?, variants?, fallbackUrl?, activatesAt? }`; every URL validated and safety checked | added |
 | GET | `/api/analytics/insights` | JWT | Trend, forecast, spikes, peak hour, insight cards | added |
-| POST | `/api/visit` | — | A page of our own site was opened, used or is still open → `{ known }` | added |
+| POST | `/api/visit` | — | A page of our own site was opened, used, is still open or was left → `{ known }` | added |
 | GET | `/api/admin/overview` | Admin | Accounts, links, clicks and activity of the whole site | added |
 | GET | `/api/admin/live` | Admin | Who is on the site now and what just happened; `?visit=` for one visitor's steps | added |
 | GET | `/api/admin/traffic` | Admin | `?range=today\|7d\|30d` → visits, sources, countries, services | added |

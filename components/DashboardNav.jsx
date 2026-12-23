@@ -21,6 +21,7 @@ const NAVIGATION = [
   { label: "Domains", href: "/dashboard/domains", icon: "🌐" },
   { label: "API keys", href: "/dashboard/api-keys", icon: "🔑" },
   { label: "Plan & billing", href: "/dashboard/billing", icon: "⭐" },
+  { label: "Email alerts", href: "/dashboard/emails", icon: "✉️" },
   { label: "Activity", href: "/dashboard/activity", icon: "🕘" },
   { label: "API docs", href: "/docs", icon: "📘" },
 ];
