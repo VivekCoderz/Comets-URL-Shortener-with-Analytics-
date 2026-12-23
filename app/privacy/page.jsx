@@ -62,7 +62,8 @@ export default function PrivacyPage() {
             are not logged in, we use the same one-way hash as for clicks. It changes every day and can&apos;t be turned back into an IP address.
           </li>
           <li>
-            Nothing is stored in your browser for this: no cookie and no local storage. Page addresses are saved without anything after the
+            Nothing is stored in your browser for this: no cookie and no local storage. While a page is open it has a random number, so
+            we can count how many people are here now; the number is gone when you close or reload the page. Page addresses are saved without anything after the
             &quot;?&quot;, and the addresses of short links and single-link pages are replaced with a general name.
           </li>
           <li>These records are deleted automatically after 90 days.</li>

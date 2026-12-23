@@ -245,7 +245,7 @@ This is the contract every member builds against (PRD v1.6, section 9). Change i
 | GET | `/api/links/:id/routing` | JWT | Smart routing setup + clicks per A/B variant | added |
 | PUT | `/api/links/:id/routing` | JWT | `{ rules?, variants?, fallbackUrl?, activatesAt? }`; every URL validated and safety checked | added |
 | GET | `/api/analytics/insights` | JWT | Trend, forecast, spikes, peak hour, insight cards | added |
-| POST | `/api/visit` | — | A page of our own site was opened, used or is still open → `{ known }` | added |
+| POST | `/api/visit` | — | A page of our own site was opened, used, is still open or was left → `{ known }` | added |
 | GET | `/api/admin/overview` | Admin | Accounts, links, clicks and activity of the whole site | added |
 | GET | `/api/admin/live` | Admin | Who is on the site now and what just happened; `?visit=` for one visitor's steps | added |
 | GET | `/api/admin/traffic` | Admin | `?range=today\|7d\|30d` → visits, sources, countries, services | added |
