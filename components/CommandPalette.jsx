@@ -15,6 +15,7 @@ const PAGES = [
   { label: "Domains", hint: "Your own short domain", href: "/dashboard/domains", icon: "🌐" },
   { label: "API keys", hint: "Keys for /api/v1", href: "/dashboard/api-keys", icon: "🔑" },
   { label: "Plan & billing", hint: "Free, Pro or Business", href: "/dashboard/billing", icon: "⭐" },
+  { label: "Email alerts", hint: "First click and weekly report", href: "/dashboard/emails", icon: "✉️" },
   { label: "Activity", hint: "Logins and changes", href: "/dashboard/activity", icon: "🕘" },
   { label: "API docs", hint: "OpenAPI reference", href: "/docs", icon: "📘" },
   { label: "Report a link", hint: "Phishing, malware, spam", href: "/report", icon: "🚩" },

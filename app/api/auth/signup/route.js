@@ -2,12 +2,14 @@ import { audit } from "@/lib/audit";
 import { connectDB } from "@/lib/db";
 import { createToken, hashPassword, publicUser, setAuthCookie } from "@/lib/auth";
 import { apiError, readJson } from "@/lib/errors";
+import { claimGuestLinks } from "@/lib/guestLinks";
 import { loginLimitResponse, checkLoginLimit, clientIp } from "@/lib/rateLimit";
 import { firstIssue, signupSchema } from "@/lib/validators";
 import { UserModel } from "@/models/User";
 
 // POST /api/auth/signup  { email, password, name? }  →  201 { user }
-// Creates the account and logs the user in (sets the cookie).
+// Creates the account and logs the user in (sets the cookie). Links this browser
+// made as a guest move to the new account (lib/guestLinks.js).
 export async function POST(request) {
   // Brute-force protection (PRD FR-11, CMT-67): checked first, before the body
   // is even read, so a blocked IP costs us one Redis call and nothing else.
@@ -34,5 +36,6 @@ export async function POST(request) {
 
   await setAuthCookie(await createToken(user._id, user.sessionVersion));
   await audit(user._id, "signup", {}, request);
+  await claimGuestLinks(user._id);
   return Response.json({ user: publicUser(user) }, { status: 201 });
 }

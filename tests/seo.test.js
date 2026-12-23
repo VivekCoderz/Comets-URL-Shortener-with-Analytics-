@@ -17,6 +17,8 @@ import { breadcrumbJsonLd, PUBLIC_PAGES, siteUrl } from "@/lib/site";
 // Public pages that should be found in search, with their exported metadata.
 const INDEXABLE = [
   ["/", () => import("@/app/page")],
+  ["/hi", () => import("@/app/hi/page")],
+  ["/sample-analytics", () => import("@/app/sample-analytics/page")],
   ["/features", () => import("@/app/features/page")],
   ["/pricing", () => import("@/app/pricing/page")],
   ["/docs", () => import("@/app/docs/page")],

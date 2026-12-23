@@ -101,6 +101,8 @@ describe("alias rules (unit)", () => {
         // QR code and short-link guides.
         "qr-code-kaise-banaye", "whatsapp-link-kaise-banaye", "sms-link-shortener",
         "google-review-qr-code", "restaurant-menu-qr-code", "business-card-qr-code",
+        // Hindi home page and the sample analytics dashboard.
+        "hi", "sample-analytics",
       ].sort(),
     );
     expect(isReserved("Login")).toBe(true);

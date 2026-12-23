@@ -31,10 +31,15 @@ const NAV = [
 
 // Pages that already know the user pass it in (user + controlled), so the
 // header does not ask the server a second time.
+//   text      other wording for the Hindi home page (lib/homeText.js `header`)
+//   langLink  { href, lang, label } of the same page in the other language,
+//             shown as a button; only the home pages have one
 export default function SiteHeader({
   dark = true,
   user: givenUser,
   controlled = false,
+  text = {},
+  langLink = null,
 }) {
   const fetchedUser = useCurrentUser({ skip: controlled });
   const user = controlled ? givenUser : fetchedUser;
@@ -85,12 +90,22 @@ export default function SiteHeader({
               href={item.href}
               className={`rounded-lg px-3 py-2 transition-colors ${muted}`}
             >
-              {item.label}
+              {text.nav?.[item.href] ?? item.label}
             </Link>
           ))}
         </nav>
 
         <div className="flex items-center gap-2 text-sm font-medium">
+          {langLink && (
+            <Link
+              href={langLink.href}
+              hrefLang={langLink.lang}
+              lang={langLink.lang}
+              className={`rounded-lg px-2 py-2 whitespace-nowrap transition ${muted}`}
+            >
+              {langLink.label}
+            </Link>
+          )}
           {user === undefined ? (
             <span
               className={`h-9 w-36 animate-pulse rounded-lg ${dark ? "bg-white/10" : "bg-zinc-100"}`}
@@ -101,7 +116,7 @@ export default function SiteHeader({
                 href="/dashboard"
                 className="group flex items-center gap-1.5 rounded-lg bg-linear-to-r from-orange-500 to-orange-600 px-4 py-2 text-white shadow-lg shadow-orange-500/25 transition hover:shadow-orange-500/40"
               >
-                Dashboard
+                {text.dashboard ?? "Dashboard"}
                 <span
                   aria-hidden="true"
                   className="transition-transform group-hover:translate-x-0.5"
@@ -135,13 +150,13 @@ export default function SiteHeader({
                     : "border-zinc-200 bg-white text-zinc-900 hover:bg-zinc-50"
                 }`}
               >
-                Log in
+                {text.login ?? "Log in"}
               </Link>
               <Link
                 href="/signup"
                 className="hidden rounded-lg bg-linear-to-r from-orange-500 to-orange-600 px-4 py-2 text-white shadow-lg shadow-orange-500/25 transition hover:shadow-orange-500/40 sm:block"
               >
-                Sign up free
+                {text.signup ?? "Sign up free"}
               </Link>
             </>
           )}
@@ -187,7 +202,7 @@ export default function SiteHeader({
                   onClick={() => setMenuOpen(false)}
                   className={`block rounded-lg px-3 py-3 transition-colors ${muted} ${dark ? "hover:bg-white/5" : "hover:bg-zinc-50"}`}
                 >
-                  {item.label}
+                  {text.nav?.[item.href] ?? item.label}
                 </Link>
               </li>
             ))}
@@ -198,7 +213,7 @@ export default function SiteHeader({
               onClick={() => setMenuOpen(false)}
               className="mt-3 block rounded-lg bg-linear-to-r from-orange-500 to-orange-600 px-4 py-3 text-center text-base font-semibold text-white shadow-lg shadow-orange-500/25"
             >
-              Sign up free
+              {text.signup ?? "Sign up free"}
             </Link>
           )}
           {user && (
