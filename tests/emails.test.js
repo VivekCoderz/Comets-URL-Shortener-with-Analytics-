@@ -89,7 +89,7 @@ afterAll(async () => {
 
 describe("switched off", () => {
   it("is off without both Gmail keys, and on a laptop", async () => {
-    expect(emailConfig()).toEqual({ user: "team@example.com", pass: "abcdefghijklmnop" });
+    expect(emailConfig()).toEqual({ provider: "gmail", user: "team@example.com", pass: "abcdefghijklmnop" });
     vi.stubEnv("NEXT_PUBLIC_BASE_URL", "http://localhost:3000");
     expect(emailConfig()).toBeNull();
     switchOn();
