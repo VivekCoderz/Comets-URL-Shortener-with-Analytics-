@@ -120,7 +120,7 @@ describe("POST /api/links/bulk", () => {
     expect(body.results[6]).toMatchObject({ existing: true, code: body.results[0].code });
     expect(body.results[1].error.message).toEqual(expect.any(String));
     expect(body.counts).toEqual({ total: 8, created: 3, existing: 1, failed: 4 });
-    expect(body.quota).toMatchObject({ limit: 50, used: 3, remaining: 47 });
+    expect(body.quota).toMatchObject({ limit: 20, used: 3, remaining: 17 });
     expect(await LinkModel.countDocuments({ userId: alice._id })).toBe(3);
 
     const entry = await AuditLogModel.findOne({ userId: alice._id, action: "link.bulk_created" }).lean();

@@ -47,6 +47,7 @@ const PAGE_NAMES = {
   "/dashboard/api-keys": "API keys",
   "/dashboard/billing": "Plan & billing",
   "/dashboard/domains": "Custom domains",
+  "/dashboard/emails": "Email alerts",
   "/dashboard/guardian": "Link Guardian",
   "/dashboard/activity": "Activity",
   "/dashboard/admin": "Admin",
