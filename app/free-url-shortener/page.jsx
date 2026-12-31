@@ -92,7 +92,7 @@ export default function FreeUrlShortenerPage() {
                 </table>
               </div>
               <p className="text-sm text-zinc-400">
-                Daily limits reset at midnight India time. Pro and Business are free until 31 Dec 2026 in our launch offer: see{" "}
+                Daily limits reset at midnight India time. Pro and Business are free until 31 Jan 2027 in our launch offer: see{" "}
                 <Link href="/pricing" className="text-orange-300 hover:underline">pricing</Link>.
               </p>
             </>

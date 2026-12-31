@@ -9,7 +9,7 @@ import { ApiKeyModel } from "@/models/ApiKey";
 // POST /api/billing/plan  { plan: "free" | "pro" | "business" }  →  200 { user }   (PRD FR-15)
 //
 // LAUNCH OFFER (dates in lib/plans.js, OFFER): there is no payment provider
-// yet (PRD Q11). Until 31 Dec 2026 switching to Pro or Business is free and
+// yet (PRD Q11). Until 31 Jan 2027 switching to Pro or Business is free and
 // instant. After that nobody can move onto a paid plan until checkout is live
 // (CHECKOUT_COMING_SOON); accounts already on one keep it. When payments are
 // added, this route is what the payment webhook calls after a successful
@@ -41,7 +41,7 @@ export async function POST(request) {
     if (!canJoinPaidPlan(phase)) {
       return apiError(
         "CHECKOUT_COMING_SOON",
-        `The launch offer ended on 31 Dec 2026. Paying for ${plan.name} opens soon.`,
+        `The launch offer ended on 31 Jan 2027. Paying for ${plan.name} opens soon.`,
         403,
       );
     }

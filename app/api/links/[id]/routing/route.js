@@ -74,7 +74,8 @@ export async function PUT(request, { params }) {
     request,
   );
   // The redirect reads the cached copy: drop it so the next click uses the new setup.
-  await deleteLinkCache(link.code);
+  const domainsToClear = new Set([null, link.domain ?? null]);
+  await Promise.all([...domainsToClear].map((d) => deleteLinkCache(link.code, d)));
 
   return Response.json({ routing: compactRouting(link.routing) });
 }

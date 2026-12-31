@@ -82,27 +82,40 @@ async function redirect(request, params, result) {
   if (!parsedCode.success) return linkNotFound(request);
 
   const code = parsedCode.data.toLowerCase();
+  const host = request.headers.get("host");
+  const mainSite = isMainHost(host);
+  const cacheDomain = mainSite ? null : host.toLowerCase().replace(/:\d+$/, "");
+
   // null when the link isn't cached OR Redis is down (lib/linkCache.js logs a
   // warning then); both cases read the link from MongoDB below.
-  let link = await getCachedLink(code);
+  let link = await getCachedLink(code, cacheDomain);
 
   if (link !== null && link !== undefined) {
     result.cache = "hit";
     if (link === MISSING_LINK) return linkNotFound(request);
   } else {
     await connectDB();
-    const document = await LinkModel.findOne({ code, isDeleted: false }).select(
-      "+passwordHash",
-    );
+    let document;
+    if (mainSite) {
+      // Prefer main-site link ({ domain: null, code }); if none exists, fall
+      // back to a custom-domain link with the same code so links stay reachable
+      // if a brand's DNS breaks.
+      document =
+        (await LinkModel.findOne({ domain: null, code, isDeleted: false }).select("+passwordHash")) ||
+        (await LinkModel.findOne({ code, isDeleted: false }).select("+passwordHash"));
+    } else {
+      document = await LinkModel.findOne({ domain: cacheDomain, code, isDeleted: false }).select("+passwordHash");
+    }
 
     if (!document) {
-      await cacheMissingLink(code);
+      await cacheMissingLink(code, cacheDomain);
       return linkNotFound(request);
     }
 
     link = {
       id: String(document._id),
       userId: document.userId ? String(document.userId) : null,
+      domain: document.domain ?? null,
       url: document.longUrl,
       active: document.isActive,
       expiresAt: document.expiresAt?.toISOString() ?? null,
@@ -111,14 +124,12 @@ async function redirect(request, params, result) {
       unsafe: document.safetyStatus === "unsafe",
       routing: compactRouting(document.routing),
     };
-    await cacheRedirectLink(code, link);
+    await cacheRedirectLink(code, link, cacheDomain);
   }
 
   // On someone's custom domain (go.brand.com/x) only that owner's links open,
   // so nobody can use another account's domain for their own links.
-  // On the main site every link opens, custom domain or not.
-  const host = request.headers.get("host");
-  if (!isMainHost(host)) {
+  if (!mainSite) {
     await connectDB();
     const owner = await customDomainOwner(host);
     if (!owner || owner !== link.userId) return linkNotFound(request);
@@ -147,10 +158,11 @@ async function redirect(request, params, result) {
   // Password links also only READ it here: the unlock route uses up the click
   // after the RIGHT password, so just opening the password page (or typing a
   // wrong password) never uses up a click.
+  const hitsDomain = link.domain ?? null;
   const readOnly = link.hasPassword || isBot(request);
   const allowed = readOnly
-    ? !(await clickLimitReached(code, link.maxClicks))
-    : await takeClick(code, link.maxClicks);
+    ? !(await clickLimitReached(code, link.maxClicks, hitsDomain))
+    : await takeClick(code, link.maxClicks, hitsDomain);
   if (!allowed) return fallback ? NextResponse.redirect(fallback, 302) : expiredResponse(request);
 
   if (link.hasPassword) {

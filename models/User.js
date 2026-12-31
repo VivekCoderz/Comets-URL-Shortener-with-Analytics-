@@ -33,8 +33,8 @@ const userSchema = new Schema(
     // The ids of PLANS in lib/plans.js.
     plan: { type: String, required: true, enum: ["free", "pro", "business"], default: "free" },
 
-    // Free users get 50 links per day. The Pro value is still TBD in the PRD.
-    dailyLinkLimit: { type: Number, required: true, default: 50 },
+    // Free users get 20 links per day (PLANS.free.dailyLinks in lib/plans.js).
+    dailyLinkLimit: { type: Number, required: true, default: 20 },
 
     // Denormalised counters so the dashboard does not have to count links/clicks.
     stats: {
@@ -59,7 +59,12 @@ const userSchema = new Schema(
       weeklyFor: { type: String }, // the Monday that report's week began on
     },
 
-    // Pro billing fields (plan expiry, payment ID) come later, once FR-15 is decided.
+    // Subscription / billing fields (lib/razorpay.js). All optional so existing
+    // accounts stay valid; null planExpiresAt means no expiry (free or grandfathered).
+    planExpiresAt: { type: Date, default: null },
+    billingCycle: { type: String, enum: ["monthly", "annual", null], default: null },
+    razorpayCustomerId: { type: String, default: null },
+    razorpaySubscriptionId: { type: String, default: null, index: true, sparse: true },
   },
   { timestamps: true }, // adds createdAt and updatedAt
 );

@@ -47,7 +47,7 @@ const exportReq = (id) =>
       params: Promise.resolve({ id: String(id) }),
     },
   );
-// The route reads the clock (the free launch offer ends on 31 Dec 2026,
+// The route reads the clock (the free launch offer ends on 31 Jan 2027,
 // lib/plans.js), so the switch happens on a date inside the offer.
 async function setPlan(plan) {
   vi.useFakeTimers({ toFake: ["Date"] });
