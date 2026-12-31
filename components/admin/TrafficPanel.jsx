@@ -101,7 +101,11 @@ export default function TrafficPanel() {
               <StatCard label="Visits" value={traffic.visits} note={`${number(traffic.views)} pages opened`} />
               <StatCard label="Left after one page" value={percent(traffic.onePageVisits, traffic.visits)} note={`${number(traffic.onePageVisits)} visits`} />
               <StatCard label="Active accounts today" value={traffic.activeUsers.day} note={`${number(traffic.activeUsers.week)} in 7 days · ${number(traffic.activeUsers.month)} in 30 days`} />
-              <StatCard label="Sign-ups" value={traffic.signups} note={`${percent(traffic.signups, traffic.visitors)} of visitors`} />
+              <StatCard
+                label="Sign-ups"
+                value={traffic.signups}
+                note={`${percent(traffic.signups, traffic.visitors)} of visitors${traffic.signupsWithoutSource > 0 ? ` · ${number(traffic.signupsWithoutSource)} without source` : ""}`}
+              />
               <StatCard label="New accounts that made a link" value={percent(traffic.activated, traffic.signups)} note={`${number(traffic.activated)} of ${number(traffic.signups)}`} />
               <StatCard label="Failed logins" value={traffic.failedLogins} note="last 24 hours" />
               <StatCard label="Unsafe links" value={traffic.unsafeLinks} note="found by the safety check" />
@@ -120,7 +124,8 @@ export default function TrafficPanel() {
               <BarList title="Most opened pages" rows={rows(traffic.pages, pageName)} />
               <BarList title="First page of the visit" rows={rows(traffic.landings, pageName)} />
               <BarList
-                title="Cities"
+                title="Cities (approx. from IP)"
+                empty="No city data yet (ISPs may map to a nearby city)."
                 rows={traffic.cities.map((row) => ({ key: `${row.country}-${row.name}`, label: `${row.name}, ${countryName(row.country)}`, count: row.count }))}
               />
               <BarList title="Campaigns (utm_campaign)" rows={rows(traffic.campaigns)} empty="No visits from a link with utm_campaign." />

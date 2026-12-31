@@ -82,7 +82,7 @@ export default function LivePanel() {
   }
 
   return (
-    <Section title="Live now" note="People with a CometURL page in front of them. Updates every 5 seconds. Visitors who pressed Reject in the cookie bar are not shown.">
+    <Section title="Live now" note="People with a CometURL page in front of them. Updates every 5 seconds. Visitors who pressed Reject in the cookie bar are not shown. Locations are approximate (from IP; ISPs may show a nearby city).">
       <div className="grid gap-3 lg:grid-cols-3">
         <div className="flex flex-col justify-between gap-6 rounded-2xl bg-[#050B2B] p-6 text-white">
           <p className="flex items-center gap-2 text-sm font-medium">
