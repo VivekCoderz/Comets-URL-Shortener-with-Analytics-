@@ -56,5 +56,8 @@ export function useLive(url, everyMs) {
     };
   }, [url, everyMs]);
 
+  if (state.url !== url) {
+    return { data: null, error: "", missing: false };
+  }
   return state;
 }
