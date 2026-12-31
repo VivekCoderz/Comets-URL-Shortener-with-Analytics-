@@ -2,11 +2,11 @@ import { randomUUID } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
 // The free Pro launch offer is only for Google-linked accounts
-// (app/api/billing/plan/route.js, GOOGLE_REQUIRED), and only until 31 Dec 2026.
+// (app/api/billing/plan/route.js, GOOGLE_REQUIRED), and only until 31 Jan 2027.
 // After that, paid plans wait for checkout (CHECKOUT_COMING_SOON).
 // The route reads the clock, so each call pins the date (see setPlan).
 const DURING_OFFER = "2026-12-25T12:00:00+05:30";
-const AFTER_OFFER = "2027-01-01T00:00:00+05:30"; // the first second after it
+const AFTER_OFFER = "2027-02-01T00:00:00+05:30"; // the first second after it
 
 const cookieJar = new Map();
 vi.mock("next/headers", () => ({
@@ -137,7 +137,7 @@ describe("Pro launch offer needs Google", () => {
   });
 });
 
-describe("after the launch offer (from 1 Jan 2027)", () => {
+describe("after the launch offer (from 1 Feb 2027)", () => {
   let afterUser, keptUser;
 
   beforeAll(async () => {
@@ -180,8 +180,8 @@ describe("after the launch offer (from 1 Jan 2027)", () => {
     expect((await again.json()).error.code).toBe("CHECKOUT_COMING_SOON");
   });
 
-  it("the last second of 31 Dec 2026 is still the offer", async () => {
-    const res = await setPlan(afterUser, "pro", "2026-12-31T23:59:59+05:30");
+  it("the last second of 31 Jan 2027 is still the offer", async () => {
+    const res = await setPlan(afterUser, "pro", "2027-01-31T23:59:59+05:30");
     expect(res.status).toBe(200);
   });
 });

@@ -10,16 +10,14 @@ const linkSchema = new Schema(
     // (lib/guestLinks.js). Removed when the link moves to an account.
     guestKey: { type: String, select: false },
 
-    // The short code or custom alias. `unique: true` creates the { code: 1 } unique index,
-    // so saving a second link with the same code fails with error E11000.
-    code: { type: String, required: true, unique: true, lowercase: true, trim: true },
+    // The short code or custom alias. Unique per domain via the compound index
+    // { domain: 1, code: 1 } below, so go.brand.in/sale and /sale do not clash.
+    code: { type: String, required: true, lowercase: true, trim: true },
 
     isCustomAlias: { type: Boolean, required: true, default: false },
 
     // The owner's custom domain this link is shared on, e.g. "go.brand.com"
-    // (models/Domain.js). null = the main site. Codes stay unique across ALL
-    // domains, so /fest is one link whichever host it is opened on; on a
-    // custom host only links of that domain's owner open (app/[code]/route.js).
+    // (models/Domain.js). null = the main site.
     domain: { type: String, lowercase: true, trim: true, default: null },
 
     // The API routes validate the URL with Zod first; this is a second safety net.
@@ -114,6 +112,9 @@ const linkSchema = new Schema(
   { timestamps: true }, // adds createdAt and updatedAt
 );
 
+// Each short code is unique within its domain (null = main site).
+// Allows go.brand.in/sale and cometurl.vercel.app/sale to coexist.
+linkSchema.index({ domain: 1, code: 1 }, { unique: true });
 // "My links" on the dashboard, newest first.
 linkSchema.index({ userId: 1, createdAt: -1 });
 // Check if this user already shortened the same long URL.

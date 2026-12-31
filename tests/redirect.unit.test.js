@@ -131,7 +131,7 @@ describe("GET /[code]", () => {
     expect(await response.json()).toEqual({
       error: { code: "LINK_EXPIRED", message: "This link has expired." },
     });
-    expect(mocks.getLinkHits).toHaveBeenCalledWith("short-code");
+    expect(mocks.getLinkHits).toHaveBeenCalledWith("short-code", null);
     expect(mocks.incrementLinkHits).not.toHaveBeenCalled();
   });
 

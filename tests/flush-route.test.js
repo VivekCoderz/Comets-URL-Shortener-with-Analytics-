@@ -6,7 +6,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 // it passes an enrich function and returns the result.
 
 const flushClicks = vi.fn(async () => ({ moved: 2, saved: 2, duplicates: 0 }));
-vi.mock("@/lib/clicks", () => ({ flushClicks }));
+vi.mock("@/lib/clicks", () => ({ BATCH_SIZE: 500, flushClicks }));
 
 // enrichClick is tested in tests/enrich.test.js (CMT-24); here we only check
 // that the route passes the redirect's raw event to it correctly.
@@ -23,7 +23,8 @@ async function call(authorization) {
 }
 
 beforeEach(() => {
-  flushClicks.mockClear();
+  flushClicks.mockReset();
+  flushClicks.mockImplementation(async () => ({ moved: 2, saved: 2, duplicates: 0 }));
   vi.resetModules(); // so lib/env.js re-reads process.env in each test
   process.env.CRON_SECRET = SECRET;
 });
@@ -51,10 +52,41 @@ describe("POST /api/cron/flush-clicks", () => {
     const { res, body } = await call(`Bearer ${SECRET}`);
 
     expect(res.status).toBe(200);
-    expect(body).toMatchObject({ moved: 2, saved: 2, duplicates: 0 });
+    expect(body).toMatchObject({ moved: 2, saved: 2, duplicates: 0, batches: 1 });
     expect(flushClicks).toHaveBeenCalledTimes(1);
     const { enrich } = flushClicks.mock.calls[0][0];
     expect(typeof enrich).toBe("function");
+  });
+
+  it("drains multiple full batches until the queue is below BATCH_SIZE", async () => {
+    flushClicks
+      .mockResolvedValueOnce({ moved: 500, saved: 495, duplicates: 5 })
+      .mockResolvedValueOnce({ moved: 500, saved: 500, duplicates: 0, capped: 3 })
+      .mockResolvedValueOnce({ moved: 120, saved: 120, duplicates: 0 });
+
+    const { res, body } = await call(`Bearer ${SECRET}`);
+
+    expect(res.status).toBe(200);
+    expect(flushClicks).toHaveBeenCalledTimes(3);
+    expect(body).toMatchObject({ moved: 1120, saved: 1115, duplicates: 5, capped: 3, batches: 3 });
+  });
+
+  it("stops early at MAX_BATCHES (5) on sustained traffic bursts", async () => {
+    flushClicks.mockResolvedValue({ moved: 500, saved: 500, duplicates: 0 });
+    const { res, body } = await call(`Bearer ${SECRET}`);
+
+    expect(res.status).toBe(200);
+    expect(flushClicks).toHaveBeenCalledTimes(5);
+    expect(body).toMatchObject({ moved: 2500, saved: 2500, duplicates: 0, batches: 5 });
+  });
+
+  it("passes through skipped when the first attempt cannot acquire the lock", async () => {
+    flushClicks.mockResolvedValueOnce({ skipped: true });
+    const { res, body } = await call(`Bearer ${SECRET}`);
+
+    expect(res.status).toBe(200);
+    expect(flushClicks).toHaveBeenCalledTimes(1);
+    expect(body.skipped).toBe(true);
   });
 
   it("passes each raw click event to enrichClick (CMT-24)", async () => {
