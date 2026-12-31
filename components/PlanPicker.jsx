@@ -8,9 +8,9 @@ import { canJoinPaidPlan, offerPhase, percentOff, PLANS, priceInPhase } from "@/
 // Free, Pro and Business cards (PRD FR-15, page /pricing and /dashboard/billing).
 // Logged-in users can switch plans here; guests are sent to sign up.
 // Prices follow the dated launch offer in lib/plans.js (OFFER):
-//   until 31 Dec 2026  paid plans free (needs a Google-linked account,
+//   until 31 Jan 2027  paid plans free (needs a Google-linked account,
 //                      me.googleLinked; others are sent to Google first)
-//   1 Jan–31 Dec 2027  introductory price, normal price struck through
+//   1 Feb–31 Dec 2027  introductory price, normal price struck through
 //   after that         normal price
 // After the offer, paid plans say "Coming soon" until checkout is live
 // (app/api/billing/plan/route.js refuses them too).
@@ -149,7 +149,7 @@ export default function PlanPicker({ dark = false }) {
                       {paid && price === 0 ? (
                         <>
                           <span className="text-3xl font-bold text-emerald-500">Free</span>
-                          <span className={`text-sm ${muted}`}> till 31 Dec 2026</span>
+                          <span className={`text-sm ${muted}`}> till 31 Jan 2027</span>
                         </>
                       ) : (
                         <>
@@ -197,7 +197,7 @@ export default function PlanPicker({ dark = false }) {
                     Checkout coming soon
                   </span>
                   <p className={`text-xs ${muted}`}>
-                    The free launch offer ended on 31 Dec 2026.
+                    The free launch offer ended on 31 Jan 2027.
                   </p>
                 </div>
               ) : me === null ? (
@@ -276,7 +276,7 @@ export default function PlanPicker({ dark = false }) {
       {phase !== null && (
         <p className={`text-xs ${muted}`}>
           {phase === "launch"
-            ? `Launch offer: ${pro.name} and ${business.name} are free until 31 Dec 2026 (midnight India time) for accounts that sign in with Google, no card needed. Accounts that take a plan now keep it after the offer ends. Nothing is ever charged without you choosing to pay.`
+            ? `Launch offer: ${pro.name} and ${business.name} are free until 31 Jan 2027 (midnight India time) for accounts that sign in with Google, no card needed. Accounts that take a plan now keep it after the offer ends. Nothing is ever charged without you choosing to pay.`
             : phase === "intro"
               ? `Introductory price until 31 Dec 2027: ${pro.name} ₹${pro.introPriceInr} and ${business.name} ₹${business.introPriceInr} a month (normally ₹${pro.priceInr} and ₹${business.priceInr}). Accounts that took a plan in the launch offer keep it.`
               : canJoinPaidPlan(phase)

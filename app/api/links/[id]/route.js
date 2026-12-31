@@ -91,6 +91,7 @@ export async function PATCH(request, { params }) {
     // Setting it to undefined makes Mongoose remove the field.
     link.health = undefined;
   }
+  const previousDomain = link.domain ?? null;
   for (const [field, value] of Object.entries(fields)) {
     if (value !== undefined) link[field] = value;
   }
@@ -99,7 +100,14 @@ export async function PATCH(request, { params }) {
   // Setting the field to undefined makes Mongoose remove it from the document.
   if (password === null) link.passwordHash = undefined;
   else if (password !== undefined) link.passwordHash = await hashPassword(password);
-  await link.save();
+  try {
+    await link.save();
+  } catch (error) {
+    if (error?.code === 11000 && (error.keyPattern?.code || error.keyPattern?.domain)) {
+      return apiError("ALIAS_TAKEN", "This alias is already used on the target domain.", 409);
+    }
+    throw error;
+  }
   // Field names only: never the password or its hash.
   await audit(user._id, "link.updated", { code: link.code, fields: Object.keys(parsed.data).filter((k) => parsed.data[k] !== undefined) }, request);
 
@@ -107,7 +115,8 @@ export async function PATCH(request, { params }) {
   // new active/disabled state, or the new expiry date / click limit (CMT-32) on
   // the very next click (PRD FR-05, T6). Same for a password that was set or
   // removed: the cached copy holds hasPassword (CMT-44).
-  await deleteLinkCache(link.code);
+  const domainsToClear = new Set([null, previousDomain, link.domain ?? null]);
+  await Promise.all([...domainsToClear].map((d) => deleteLinkCache(link.code, d)));
   return Response.json({ link: publicLink(link) });
 }
 
@@ -127,6 +136,7 @@ export async function DELETE(request, { params }) {
   await audit(user._id, "link.deleted", { code: link.code }, request);
 
   // Remove the cached copy so a deleted link stops redirecting right away.
-  await deleteLinkCache(link.code);
+  const domainsToClear = new Set([null, link.domain ?? null]);
+  await Promise.all([...domainsToClear].map((d) => deleteLinkCache(link.code, d)));
   return Response.json({ ok: true });
 }

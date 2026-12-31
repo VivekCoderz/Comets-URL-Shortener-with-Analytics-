@@ -102,7 +102,13 @@ export async function POST(request, { params }) {
   if (linkLock > 0) return linkLockedResponse(code, linkLock);
 
   await connectDB();
-  const link = await LinkModel.findOne({ code, isDeleted: false }).select("+passwordHash");
+  const host = request.headers.get("host");
+  const isCustomHost = host && !/^(?:localhost|127\.0\.0\.1)(?::\d+)?$/i.test(host) && !/\.vercel\.app(?::\d+)?$/i.test(host);
+  const customDomain = isCustomHost ? host.toLowerCase().replace(/:\d+$/, "") : null;
+  const link = customDomain
+    ? await LinkModel.findOne({ domain: customDomain, code, isDeleted: false }).select("+passwordHash")
+    : (await LinkModel.findOne({ domain: null, code, isDeleted: false }).select("+passwordHash")) ||
+      (await LinkModel.findOne({ code, isDeleted: false }).select("+passwordHash"));
   if (!link || !link.passwordHash) return apiError("NOT_FOUND", "Link not found", 404);
 
   // A disabled, expired or unsafe link stays closed even with the right password.
@@ -133,7 +139,7 @@ export async function POST(request, { params }) {
   // Click limit: use up one click now (same key and rules as the redirect,
   // lib/clickLimit.js). Over the limit → the owner's fallback URL if set,
   // else "expired", like the redirect. No click is recorded then.
-  if (!(await takeClick(code, link.maxClicks))) {
+  if (!(await takeClick(code, link.maxClicks, link.domain ?? null))) {
     const fallback = routed.routing?.fallbackUrl;
     if (!fallback) return expiredResponse(request);
     if (wantsJson(request)) return Response.json({ url: fallback });

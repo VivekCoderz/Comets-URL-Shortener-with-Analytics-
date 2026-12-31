@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  annualPriceInPhase,
   canJoinPaidPlan,
   OFFER,
   offerPhase,
@@ -13,13 +14,13 @@ import {
 // Times are India time (+05:30).
 
 describe("offerPhase", () => {
-  it("is the launch offer up to the last second of 31 Dec 2026", () => {
+  it("is the launch offer up to the last second of 31 Jan 2027", () => {
     expect(offerPhase(new Date("2026-12-21T10:00:00+05:30"))).toBe("launch");
-    expect(offerPhase(new Date("2026-12-31T23:59:59+05:30"))).toBe("launch");
+    expect(offerPhase(new Date("2027-01-31T23:59:59+05:30"))).toBe("launch");
   });
 
-  it("is the introductory price from 1 Jan to 31 Dec 2027", () => {
-    expect(offerPhase(new Date("2027-01-01T00:00:00+05:30"))).toBe("intro");
+  it("is the introductory price from 1 Feb to 31 Dec 2027", () => {
+    expect(offerPhase(new Date("2027-02-01T00:00:00+05:30"))).toBe("intro");
     expect(offerPhase(new Date("2027-12-31T23:59:59+05:30"))).toBe("intro");
   });
 
@@ -46,6 +47,13 @@ describe("priceInPhase", () => {
     expect(percentOff(699, 999)).toBe(30);
   });
 
+  it("annual: 2 months free in intro and list phases", () => {
+    expect(annualPriceInPhase(PLANS.pro, "intro")).toEqual({ price: 1990, was: 2990 });
+    expect(annualPriceInPhase(PLANS.business, "intro")).toEqual({ price: 6990, was: 9990 });
+    expect(annualPriceInPhase(PLANS.pro, "list")).toEqual({ price: 2990, was: null });
+    expect(annualPriceInPhase(PLANS.free, "intro")).toEqual({ price: 0, was: null });
+  });
+
   it("list: the normal price, nothing struck through", () => {
     expect(priceInPhase(PLANS.pro, "list")).toEqual({ price: 299, was: null });
   });
@@ -64,6 +72,14 @@ describe("priceInPhase", () => {
   });
 });
 
+describe("plan packaging", () => {
+  it("keeps Pro customDomains lower than Business for a clear upgrade ladder", () => {
+    expect(PLANS.free.customDomains).toBe(0);
+    expect(PLANS.pro.customDomains).toBe(3);
+    expect(PLANS.business.customDomains).toBeGreaterThan(PLANS.pro.customDomains);
+  });
+});
+
 describe("canJoinPaidPlan", () => {
   it("is open in the launch offer and closed after it until checkout is live", () => {
     expect(OFFER.checkoutLive).toBe(false);
@@ -74,13 +90,14 @@ describe("canJoinPaidPlan", () => {
 });
 
 describe("offerSummary", () => {
-  it("names the dates and both prices, so it stays true after 1 Jan 2027", () => {
+  it("names the dates and prices", () => {
     const text = offerSummary();
-    expect(text).toContain("31 Dec 2026");
+    expect(text).toContain("31 Jan 2027");
     expect(text).toContain("31 Dec 2027");
     expect(text).toContain("₹199");
     expect(text).toContain("₹699");
     expect(text).toContain("₹299");
     expect(text).toContain("₹999");
+    expect(text).toContain("₹1990/yr");
   });
 });
