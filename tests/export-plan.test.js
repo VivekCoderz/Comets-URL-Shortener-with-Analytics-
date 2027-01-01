@@ -50,6 +50,7 @@ const exportReq = (id) =>
 // The route reads the clock (the free launch offer ends on 31 Jan 2027,
 // lib/plans.js), so the switch happens on a date inside the offer.
 async function setPlan(plan) {
+  const previousToken = cookieJar.get(AUTH_COOKIE);
   vi.useFakeTimers({ toFake: ["Date"] });
   vi.setSystemTime(new Date("2026-12-25T12:00:00+05:30"));
   try {
@@ -63,6 +64,8 @@ async function setPlan(plan) {
     );
   } finally {
     vi.useRealTimers();
+    if (previousToken) cookieJar.set(AUTH_COOKIE, previousToken);
+    else cookieJar.delete(AUTH_COOKIE);
   }
 }
 

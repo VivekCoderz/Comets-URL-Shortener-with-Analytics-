@@ -74,7 +74,7 @@ const GROUPS = [
     items: [
       ["REST API", "Create links and read analytics from your own app with scoped API keys."],
       ["OpenAPI spec and live docs", "Try every endpoint in the browser at /docs."],
-      ["Rate-limit headers", "60 requests a minute on Free, 600 on Pro, 2,000 on Business, with X-RateLimit headers on every answer."],
+      ["Rate-limit headers", "30 requests a minute on Free, 600 on Pro, 2,000 on Business, with X-RateLimit headers on every answer."],
     ],
   },
 ];
