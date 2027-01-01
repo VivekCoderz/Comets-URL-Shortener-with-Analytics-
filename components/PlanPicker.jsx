@@ -17,11 +17,23 @@ import { canJoinPaidPlan, offerPhase, percentOff, PLANS, priceInPhase } from "@/
 // Pro is the highlighted card ("Most popular").
 const HIGHLIGHT = "pro";
 
-const priceFormat = new Intl.NumberFormat("en-IN", {
+const inrFormat = new Intl.NumberFormat("en-IN", {
   style: "currency",
   currency: "INR",
   maximumFractionDigits: 0,
 });
+const usdFormat = new Intl.NumberFormat("en-US", {
+  style: "currency",
+  currency: "USD",
+  maximumFractionDigits: 0,
+});
+const INR_PER_USD = 85; // reference rate for global preview; actual billing is in INR until USD checkout is live.
+
+function formatMoney(amountInr, currency) {
+  if (amountInr === 0) return currency === "USD" ? usdFormat.format(0) : inrFormat.format(0);
+  if (currency === "USD") return `~${usdFormat.format(Math.max(1, Math.round(amountInr / INR_PER_USD)))}`;
+  return inrFormat.format(amountInr);
+}
 
 // The offer phase needs today's date, and only the browser should read it:
 // this page is built once, so a date read while building would be frozen
@@ -34,6 +46,7 @@ const phaseWhileBuilding = () => null;
 export default function PlanPicker({ dark = false }) {
   // undefined = still loading, null = guest
   const [me, setMe] = useState(undefined);
+  const [currency, setCurrency] = useState("INR");
   const [busy, setBusy] = useState(null);
   const [message, setMessage] = useState(null);
   // "launch", "intro", "list", or null until the page has loaded
@@ -97,6 +110,38 @@ export default function PlanPicker({ dark = false }) {
 
   return (
     <div className="flex flex-col gap-4">
+      <div className="flex flex-wrap items-center justify-end gap-2">
+        {currency === "USD" && (
+          <span className={`text-xs ${muted}`}>Approx. USD reference (1 USD ≈ ₹{INR_PER_USD})</span>
+        )}
+        <div
+          role="group"
+          aria-label="Currency"
+          className={`inline-flex rounded-xl border p-0.5 text-xs font-semibold ${dark ? "border-white/15 bg-white/5" : "border-zinc-200 bg-zinc-50"}`}
+        >
+          {[
+            ["INR", "₹ INR"],
+            ["USD", "$ USD"],
+          ].map(([code, label]) => (
+            <button
+              key={code}
+              type="button"
+              aria-pressed={currency === code}
+              onClick={() => setCurrency(code)}
+              className={`rounded-lg px-3 py-1.5 transition-colors ${
+                currency === code
+                  ? "bg-orange-500 text-white"
+                  : dark
+                    ? "text-zinc-300 hover:bg-white/10"
+                    : "text-zinc-600 hover:bg-white"
+              }`}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+      </div>
+
       <div className="grid gap-4 md:grid-cols-3">
         {Object.values(PLANS).map((plan) => {
           const current = me?.plan === plan.id;
@@ -109,7 +154,7 @@ export default function PlanPicker({ dark = false }) {
           const comingSoon = paid && phase !== null && !canJoinPaidPlan(phase);
 
           let badge = paid && highlight ? "Most popular" : null;
-          if (paid && phase === "launch") badge = "Launch offer · Free till 31 Dec";
+          if (paid && phase === "launch") badge = "Launch offer · Free till 31 Jan";
           if (paid && was && phase === "intro") badge = `${percentOff(price, was)}% off till 31 Dec 2027`;
 
           return (
@@ -143,7 +188,7 @@ export default function PlanPicker({ dark = false }) {
                       {was && (
                         // The normal price struck through, next to today's price.
                         <span className={`mr-2 text-xl line-through ${muted}`}>
-                          {priceFormat.format(was)}
+                          {formatMoney(was, currency)}
                         </span>
                       )}
                       {paid && price === 0 ? (
@@ -154,7 +199,7 @@ export default function PlanPicker({ dark = false }) {
                       ) : (
                         <>
                           <span className={`text-3xl font-bold ${was ? "text-emerald-500" : ""}`}>
-                            {priceFormat.format(price)}
+                            {formatMoney(price, currency)}
                           </span>
                           <span className={`text-sm ${muted}`}> / month</span>
                         </>
@@ -164,7 +209,7 @@ export default function PlanPicker({ dark = false }) {
                 </p>
                 {paid && was && phase === "intro" && (
                   <p className={`mt-1 text-xs ${muted}`}>
-                    Introductory price until 31 Dec 2027, then {priceFormat.format(was)} a month.
+                    Introductory price until 31 Dec 2027, then {formatMoney(was, currency)} a month.
                   </p>
                 )}
               </div>
